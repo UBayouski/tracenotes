@@ -35,7 +35,7 @@ test at tests\build-site.test.ts:138:3
 ✖ refuses an output directory that exists, empty or not (criterion 5) (125.8382ms)
   AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^error: output directory .* already exists\n$/. Input:
   
-  'error: output directory "C:\\\\Users\\\\uladz\\\\AppData\\\\Local\\\\Temp\\\\tracenotes-site-4etUli" is not empty\n'
+  'error: output directory "<home>\\\\AppData\\\\Local\\\\Temp\\\\tracenotes-site-4etUli" is not empty\n'
   
       at file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:146:16
       at inTempDir (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:30:5)
@@ -48,7 +48,7 @@ test at tests\build-site.test.ts:138:3
       at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
-    actual: 'error: output directory "C:\\\\Users\\\\uladz\\\\AppData\\\\Local\\\\Temp\\\\tracenotes-site-4etUli" is not empty\n',
+    actual: 'error: output directory "<home>\\\\AppData\\\\Local\\\\Temp\\\\tracenotes-site-4etUli" is not empty\n',
     expected: /^error: output directory .* already exists\n$/,
     operator: 'match',
     diff: 'simple'
