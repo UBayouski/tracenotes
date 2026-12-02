@@ -76,7 +76,20 @@ request.
 Quality gate on the uncommitted change: **NOT MET** until the human decides e2481b4b. Two fix
 rounds used of three.
 
-_The pull request and the step's first run: to be filled in._
+### Pull request
+
+PR 46, https://github.com/UBayouski/tracenotes/pull/46, opened by the human with commit `2751884`.
+The human opened it without ruling on e2481b4b; taken as the go-ahead with that finding left
+open as a known gap, as on PRs 36 and 38.
+
+`ticket-link` was red on that commit, as designed (backlog row `planned`); the agent set the row
+to `done (PR 46)`. The same commit removes `05-gate-tests-linux.txt`, which held only Docker's
+"cannot connect" message from the attempt that did not run.
+
+Prediction, written before the Qodo review of the pull request: no "Qodo approved" label even
+on a clean review (the change touches `.github/workflows/**`, inside the approval guard).
+
+_The step's first run, the review at the head: to be filled in._
 
 ## The fresh ticket
 
