@@ -401,11 +401,78 @@ run had each found a real fault in worked on its first real run.
 
 ## The fresh ticket
 
-_To be filled in._
+T-040, the label lane: the lane where the human does least. Ticket
+`tickets/T-040-whitespace-record-malformed.md`, issue #52. The fault was found on Day 19 and
+left open: a record of the git log stream that holds only whitespace disappeared without a
+trace, against the reader's own first promise.
+
+What happened, with who did it:
+
+| Step | Who | What |
+|---|---|---|
+| Ticket with Investigation | agent, in the session | The fault reproduced through the CLI (`evidence/day21/t040/01-investigation.txt`). Corrected once before the issue existed: the first version said no test of the site build changes; one does, and one of the release script. |
+| Issue #52 | agent, after the human's "go" | `gh issue create` from the ticket file. |
+| Label `ready-for-agent` | agent, after the human's "go for label" | Added Dec 2, 08:42 UTC. The human had held it back until PR 51 was merged, because the ticket changes a message a test of PR 51 pins. |
+| Guard | workflow | The issue has an Investigation section; the run started. |
+| Implementation | bot (`agent-ticket.yml`) | 2 min 58 s. One commit, `23c9e76`, `fix(gitlog): report a whitespace-only record as malformed (#52)`, on `agent/issue-52-t-040-the-git-log-reader`: `src/gitlog.ts`, three test files, the hand-run output under `evidence/day21/t040/02-after.txt`. Its report on the issue goes through the seven criteria one by one and names two decisions the ticket left open (what `raw` holds for a blank record; that the reader now reports the case before the scripts' own count does). It did not write the journal and said so. |
+| Pull request | human | _next_ |
+
+This was the first label run since T-034 and T-035 changed the agent workflows (pinned
+actions, no stored credentials). It ran without a retry.
 
 ## Fresh setup
 
-_To be filled in._
+Ticket `tickets/T-045-readme-fresh-setup.md`, issue #54. The README still said "As of Day 10
+of 23", had no setup steps, showed two of six commands and listed as "not yet" things that
+exist. Rewritten: what the tool is, the live page and the release with a picture, the four
+places the factory runs the tool, a quick start, every command, and a table of what the
+factory needs that is not in the repository.
+
+Then a fresh agent session, with no context and the instruction to read nothing but
+`README.md`, followed it in a clean clone (`evidence/day21/t045/01-fresh-session-report.md`).
+Every command worked as written, exit 0, nothing had to be changed: install, 475 tests with 0
+failing, notes, next version (the first eight lines of its output identical to the README's),
+commit check, help, the `log` and `parse` examples. It still reported seventeen gaps. Twelve
+were fixed in the README, among them: three skipped tests on Windows against "everything green", no
+expected output for two commands, outputs that depend on what is on `main`, a Git Bash claim
+stronger than needed (the same works in PowerShell), "ignored" unexplained, "all commands read
+stdin" wrong for `parse`, and no word that there is no installed binary. The other five were
+written down and left: examples for `group`, `--config`, `--repo-url` and `--format json`
+(`--help` has them), and what happens without an `origin` remote or without the tag locally.
+
+What stays manual, named in the README and not walked through: the Qodo CLI and app, the
+`CLAUDE_CODE_OAUTH_TOKEN` secret and the Claude GitHub app, the `ready-for-agent` label, branch
+protection with three required checks, Pages with source "GitHub Actions", the two monitors,
+and making a release.
+
+Limits: the candidate README was copied into the clone because it was not on GitHub yet, so
+the fresh session did not run the clone step; Windows only.
+
+Qodo local review, issue #54 as the ticket (`evidence/day21/t045/local-review-1.json`, `-2.json`):
+
+| Review | Finding | Level | What it said | Outcome |
+|---|---|---|---|---|
+| 1 | 0cfd1898 | Medium | The quick start fixes its range at `v0.1.0`; after the next release it is stale. | The range starts at the last version tag, asked from git. Run again as written. Resolved. The fresh session could not have found this: on the day it ran, the commands were right. |
+| 1 | 4dde2548 | Low | "Every other type is named as written" is wrong for `perf` and `revert`. | Corrected. Resolved. (The T-044 ticket has the same slip in its investigation; the page folds those two sections like the minor ones, which is harmless.) |
+| 1 | 6bbc01a4 | Low | The note on skipped tests promises counts that differ by platform. | No counts any more. Resolved. |
+| 1, 2 | 04c14de9 | Medium | `assets/page.png` is not in the diff. | It is in the working tree and in the commit list; a local diff does not carry image bytes. To be read again on the pull request. |
+| 2 | a1cb249d | Medium | The last tag need not be a release (a refused tag, a tag from elsewhere). | The command takes version tags on the first-parent line only, and the README says the quick start is a demonstration and where the release procedure is. |
+
+Two fix rounds. The reviewer also asked for a second fresh pass from a real clone of the pushed
+branch; planned once the branch is on GitHub.
+
+PR 55, https://github.com/UBayouski/tracenotes/pull/55, opened by the human (body `Closes #54`).
+The agent set the backlog row to `done (PR 55)`.
+
+At `1bb387c`: the three checks green; Qodo's review complete with no finding
+(`evidence/day21/pr55/review-1-extended.json`); the image finding of the local reviews did not
+come back, the file is in the branch.
+
+Second fresh pass, this time from GitHub (second half of
+`evidence/day21/t045/01-fresh-session-report.md`): a new session cloned the pushed branch into an
+empty folder and followed the README. Every step worked as written, clone included; the image
+is in the clone. Six small gaps, two fixed (the `version` sample shows what follows; the `log`
+example no longer names a tag).
 
 ## Where the human stepped in
 
