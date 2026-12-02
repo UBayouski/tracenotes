@@ -5,14 +5,15 @@
 # and Windows, on every pull request and on every push to main. It needs no secret and no write
 # access.
 #
-# The paperwork check for ticket pull requests is a separate workflow, ticket-link.yml, so that
-# editing a pull request's title or body does not rerun or cancel these jobs.
+# The paperwork check for ticket pull requests is a separate workflow, ticket-link.yml.
 #
-# One edit does rerun them: a change of the base branch. The jobs test the merge of the pull
-# request into its base, and the commit check reads the commits between the two, so a result
-# from the old base says nothing about the new one (Qodo finding b7394c5f on pull request 46).
-# GitHub sends a retarget as `edited` with `changes.base` set. Every other edit starts a run
-# whose job is skipped; it has a concurrency group of its own, so it cancels nothing.
+# The jobs run on `edited` too. A change of the base branch arrives as an edit, and it matters:
+# the jobs test the merge of the pull request into its base, and the commit check reads the
+# commits between the two, so a result from the old base says nothing about the new one (Qodo
+# finding b7394c5f on pull request 46). An edit of the title or body reruns them as well, with
+# the same result. Running the job only for a change of the base was tried and taken back: a
+# skipped matrix job reports neither required name, and GitHub then blocks the merge although
+# both are green on the commit (finding 124b698b, evidence/day21/pr46/05-body-edit-test.txt).
 #
 # These become "required" only through branch protection on main (a repository setting):
 # contexts `check (ubuntu-latest)`, `check (windows-latest)` and `ticket-link`.
@@ -28,15 +29,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: check-${{ github.event.pull_request.number || github.sha }}${{ github.event.action == 'edited' && github.event.changes.base == null && '-edit' || '' }}
-  # A new push to a pull request replaces its running check. Runs on main have one group per
+  group: check-${{ github.event.pull_request.number || github.sha }}
+  # A new push to a pull request, or an edit of it, replaces its running check. Runs on main have one group per
   # commit and are never cancelled: two merges in a row must each get their own result.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
     name: check (${{ matrix.os }})
-    if: github.event.action != 'edited' || github.event.changes.base != null
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:

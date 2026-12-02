@@ -84,30 +84,25 @@ describe('the commit check in check.yml', () => {
 // Qodo finding b7394c5f on pull request 46 (e2481b4b in the local reviews): a pull request
 // retargeted to another base without a push kept the result it got against the old base.
 describe('a retargeted pull request is checked again', () => {
-  const BASE_CHANGED = "github.event.action != 'edited' || github.event.changes.base != null";
-
   test('the workflow listens to edits of a pull request', () => {
     assert.ok(workflow.includes('    types: [opened, reopened, synchronize, edited]'));
   });
 
-  test('of the edits, only a change of the base runs the job', () => {
+  // Qodo finding 124b698b: the first fix ran the job only when the base had changed. Any other
+  // edit then started a run whose matrix job was skipped before it had its two names, and
+  // GitHub blocked the merge although both required checks were still green on the commit
+  // (evidence/day21/pr46/05-body-edit-test.txt). So every edit runs the job.
+  test('no edit skips the job: it has no condition of its own', () => {
     const at = workflow.indexOf('  check:');
     assert.notEqual(at, -1);
     const job = workflow.slice(at + 1, workflow.indexOf('    steps:'));
-    assert.ok(job.includes(`    if: ${BASE_CHANGED}`), 'the job needs its condition');
+    assert.deepEqual(job.filter(line => /^ {4}if:/.test(line)), []);
   });
 
-  test('an edit of the title or body does not cancel a running check', () => {
-    // Such an edit starts a run whose job is skipped. In the same concurrency group it would
-    // cancel the run of the last push, so it gets a group of its own.
+  test('every run of a pull request is in one concurrency group, so the last one reports', () => {
     const at = workflow.indexOf('concurrency:');
     assert.notEqual(at, -1);
-    const group = workflow[at + 1] ?? '';
-    assert.match(group, /^ {2}group: check-\$\{\{ github\.event\.pull_request\.number \|\| github\.sha \}\}/);
-    assert.ok(
-      group.endsWith("${{ github.event.action == 'edited' && github.event.changes.base == null && '-edit' || '' }}"),
-      group,
-    );
+    assert.equal(workflow[at + 1], '  group: check-${{ github.event.pull_request.number || github.sha }}');
   });
 });
 

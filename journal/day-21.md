@@ -126,10 +126,38 @@ fail):
   of its own (`-edit`), or it would cancel the run of the last push.
 
 What the tests cannot show: they read the workflow file; GitHub's expression evaluation and
-what a skipped matrix job reports are only visible on a real edit. Two things to see on the
-pull request before the merge: an edit of the body leaves `check (ubuntu-latest)` and
-`check (windows-latest)` as they were (a skipped job must not replace a red result with a
-green one), and a retarget reruns both.
+what a skipped matrix job reports are only visible on a real edit.
+
+At `321419e` (agent commit, fix round 1): all three required checks green; the commit check
+printed `checked 3: 3 passed` (`08-commit-check-step-321419e.log`). Qodo review 2 (run 2261313, standard, complete at `321419e`;
+`review-2-extended.json`):
+
+| Finding | Level | What it said | State |
+|---|---|---|---|
+| b7394c5f | Medium | Retargeted pull requests keep stale checks. | Marked implemented by Qodo. |
+| 124b698b | High, new | The job condition skips the matrix before its two checks exist. After an edit of the title or body the pull request can wait for checks that run will never report. | **Valid. The agent thought it was not.** |
+| 6d3e3bd8 | Low | As before. | Reported, unchanged. |
+
+The agent expected 124b698b to be wrong: the green results of the last push stay on the commit,
+and branch protection reads the latest result per name. It said so to the human and asked how to
+settle it; the human chose one real edit of the body as the test
+(`evidence/day21/pr46/05-body-edit-test.txt`):
+
+- Before the edit: three required checks green, merge state `CLEAN`.
+- The edit started a `Check` run with one skipped job named `check (${{ matrix.os }})`,
+  the name before the matrix is filled in.
+- After the edit: the same three required checks still green on the commit, rollup `SUCCESS`,
+  and merge state `BLOCKED`. Ten minutes later still `BLOCKED`.
+
+So the finding is right and the first fix would have locked every pull request whose title or
+body is edited after its last push, this one included. The reviewer read GitHub's behaviour
+correctly; the agent reasoned from the API's view of check runs and was wrong.
+
+Fix round 2, test first (`06-tests-red-124b698b.txt`, 2 of 9 fail): the job condition and the
+second concurrency group are gone. `check.yml` reruns on every edit of a pull request. An edit
+of the title costs one more run of about 40 seconds; a retarget gets the run it needs. The
+reason `ticket-link` was a separate workflow (edits should not rerun the test jobs) no longer
+holds, and the comments in both workflow files say so.
 
 ## The fresh ticket
 

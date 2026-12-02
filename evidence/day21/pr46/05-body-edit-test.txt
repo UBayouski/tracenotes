@@ -1,0 +1,36 @@
+## before the edit (head 321419e)
+check (ubuntu-latest)	pass	21s	https://github.com/UBayouski/tracenotes/actions/runs/46828864472/job/143280653912	
+check (windows-latest)	pass	40s	https://github.com/UBayouski/tracenotes/actions/runs/46828864472/job/143280653445	
+ticket-link	pass	5s	https://github.com/UBayouski/tracenotes/actions/runs/46828864811/job/143280654848	
+{"headRefOid":"321419e4deadd50368c2c78d79cff1988b3bfc57","mergeStateStatus":"CLEAN"}
+
+## runs after the edit
+46829435048	Check	completed	skipped	321419e	2026-12-02T07:02:42Z
+46829435185	Ticket link	completed	success	321419e	2026-12-02T07:02:42Z
+46829152645	Agent fixes review findings	completed	skipped	321419e	2026-12-02T07:00:39Z
+46828864811	Ticket link	completed	success	321419e	2026-12-02T06:58:32Z
+
+## after the edit
+ticket-link	pass	5s	https://github.com/UBayouski/tracenotes/actions/runs/46829435185/job/143282537652	
+check (${{ matrix.os }})	skipping	0	https://github.com/UBayouski/tracenotes/actions/runs/46829435048/job/143282539368	
+check (ubuntu-latest)	pass	21s	https://github.com/UBayouski/tracenotes/actions/runs/46828864472/job/143280653912	
+check (windows-latest)	pass	40s	https://github.com/UBayouski/tracenotes/actions/runs/46828864472/job/143280653445	
+{"headRefOid":"321419e4deadd50368c2c78d79cff1988b3bfc57","mergeStateStatus":"BLOCKED"}
+
+## check runs on the head commit (name, status, conclusion, started)
+check (${{ matrix.os }})	completed	skipped	2026-12-02T07:02:43Z	143282539368
+ticket-link	completed	success	2026-12-02T07:02:44Z	143282537652
+fix	completed	skipped	2026-12-02T07:00:40Z	143281602252
+ticket-link	completed	success	2026-12-02T06:58:35Z	143280654848
+check (ubuntu-latest)	completed	success	2026-12-02T06:58:35Z	143280653912
+check (windows-latest)	completed	success	2026-12-02T06:58:35Z	143280653445
+
+## ten minutes later, nothing else changed
+mergeable=true mergeable_state=blocked head=321419e
+required contexts (branch protection): check (ubuntu-latest), check (windows-latest), ticket-link; all three SUCCESS and isRequired=true in the rollup, rollup state SUCCESS
+check suites of github-actions on the head commit (id, status, conclusion, created):
+126644736720	completed	success	2026-12-02T06:58:32Z
+126644737615	completed	success	2026-12-02T06:58:32Z
+126645497022	completed	skipped	2026-12-02T07:00:39Z
+126646251304	completed	skipped	2026-12-02T07:02:42Z
+126646251685	completed	success	2026-12-02T07:02:42Z

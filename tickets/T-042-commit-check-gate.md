@@ -92,9 +92,9 @@ title; a release step that uses `tracenotes version` (T-025); any change to `che
 
 **Added on the pull request (human, Dec 1).** Rerunning the check when a pull request is
 retargeted to another base without a push was out of scope at first. Qodo raised it again on
-PR 46 (b7394c5f) and the human chose to fix it there: `check.yml` listens to `edited` and runs
-its job only when the base changed; any other edit starts a skipped run in a concurrency group
-of its own.
+PR 46 (b7394c5f) and the human chose to fix it there: `check.yml` listens to `edited` and
+reruns its jobs on every edit. A first version ran them only when the base had changed; a
+skipped matrix job blocked the merge (124b698b), so it was taken back.
 
 **Verification.** `npm run check` (new test for criterion 4; the pin and credential tests read
 the workflow). By hand: the pipe of criterion 1 on this branch's range (exit 0) and on #38's
