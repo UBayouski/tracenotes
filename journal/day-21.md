@@ -392,7 +392,7 @@ intentional with the evidence file as the explanation (`evidence/day21/pr53/revi
 ### The first release
 
 With PR 51 merged the human asked tracenotes for the number and pushed `v0.1.0` on `b2c72a3`.
-The release workflow ran for the first time, both jobs green in 15 seconds
+The release workflow ran for the first time, both jobs green in 18 seconds
 (`evidence/day21/t025/10-release-run.txt`), and the release is public:
 https://github.com/UBayouski/tracenotes/releases/tag/v0.1.0. Its body starts "Version 0.1.0,
 after 0.0.0. Rule `feat`" and names the 16 commits that triggered it
