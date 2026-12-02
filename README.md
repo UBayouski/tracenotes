@@ -107,6 +107,24 @@ are listed under "Unclassified".
 - `--config <path>` on `group`, `render` and `version`: ignore patterns; ignored commits stay
   counted and a breaking change is never ignored.
 
+Two more examples:
+
+```sh
+# the same notes as a JSON document, links built from a URL you give
+git log --format='%H%x1f%an%x1f%aI%x1f%B%x1e' -20 | node src/cli.ts render --format json --repo-url https://github.com/UBayouski/tracenotes
+
+# leave documentation commits out of the notes; they are still counted, as ignored
+echo '{"ignore": ["^docs"]}' > ignore.json
+git log --format='%H%x1f%an%x1f%aI%x1f%B%x1e' -20 | node src/cli.ts group --config ignore.json
+rm ignore.json
+```
+
+The Markdown notes always start with the heading `## Unreleased` (in the JSON document it is
+`"title": "Unreleased"`): tracenotes describes the commits it
+is given and leaves naming the release to whoever cuts it (the release workflow puts a line with the version in its
+place). And `--help` writes `tracenotes <command>`, the tool's name; in
+this repository that is `node src/cli.ts <command>`.
+
 Not built: writing `CHANGELOG.md` into the repository, an MCP server.
 
 ### The stream format

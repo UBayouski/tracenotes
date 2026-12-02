@@ -9,6 +9,11 @@
 # permissions Pages needs and runs nothing from the repository: it only hands the artifact of
 # the build job to Pages.
 #
+# T-046: the page names the latest release. Which version tags have a GitHub Release is asked
+# in the first step, before the checkout: the only step with a token, and it runs nothing from
+# the repository. A release is made with the workflow's own token and so starts no workflow:
+# the page names the release that existed at its last build, and says so.
+#
 # scripts/build-site.ts refuses a history it could not fully read. The step before it refuses a
 # shallow clone, which would otherwise publish notes with a single entry and a green run.
 name: Pages
@@ -31,6 +36,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Which version tags have a release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api "repos/$REPO/releases" --paginate --jq '.[] | select(.draft | not) | .tag_name' > "$RUNNER_TEMP/released"
+
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
@@ -51,8 +64,31 @@ jobs:
           COMMIT: ${{ github.sha }}
           REPO_URL: ${{ github.server_url }}/${{ github.repository }}
         run: |
+          # The latest release: the nearest tag on this commit's own line that is a plain
+          # v<major>.<minor>.<patch> and has a release, found as release.yml finds the previous
+          # release. A nearer tag without a release (refused, or still being released) is passed
+          # over. With none, the page has no line for it; nothing here stops the deployment.
+          git rev-list --first-parent "$COMMIT" > "$RUNNER_TEMP/first-parent"
+          tag=''
+          nearest=0
+          while IFS= read -r candidate; do
+            if ! [[ "$candidate" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then continue; fi
+            if ! grep -qxF -- "$candidate" "$RUNNER_TEMP/released"; then continue; fi
+            at="$(git rev-parse --verify --quiet "refs/tags/$candidate^{commit}" || true)"
+            if [ -z "$at" ]; then continue; fi
+            line="$(grep -nxF -- "$at" "$RUNNER_TEMP/first-parent" | cut -d: -f1 || true)"
+            if [ -z "$line" ]; then continue; fi
+            if [ "$nearest" = 0 ] || [ "$line" -lt "$nearest" ]; then
+              nearest="$line"
+              tag="$candidate"
+            fi
+          done < <(git tag --merged "$COMMIT" --list 'v*')
+          release=()
+          if [ -n "$tag" ]; then
+            release=(--release "$tag")
+          fi
           git log --format='%H%x1f%an%x1f%aI%x1f%B%x1e' "$COMMIT" \
-            | node scripts/build-site.ts --commit "$COMMIT" --repo-url "$REPO_URL" --out _site
+            | node scripts/build-site.ts --commit "$COMMIT" --repo-url "$REPO_URL" --out _site "${release[@]}"
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

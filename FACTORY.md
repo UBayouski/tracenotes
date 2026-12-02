@@ -79,6 +79,34 @@ flowchart TD
   classDef planned stroke-dasharray: 5 5
 ```
 
+## How the product became part of the factory
+
+tracenotes is what this factory builds, and since the last days of the hackathon it is also
+one of the things the factory runs on every change. It got there in four steps, each a ticket
+that went through the gates below like any other.
+
+| When | Ticket | What the factory started to use the tool for |
+|---|---|---|
+| Nov 18 (Day 13) | T-032, pull request #30 | On request: the `release-notes-audit` skill renders the notes of a git range and proves every commit is in them exactly once. |
+| Nov 27 (Day 20) | T-041, pull request #44 | After every merge: `tracenotes render` writes the notes of the whole history and Pages publishes them; two outside monitors read the result. |
+| Dec 1 | T-042, pull request #46 | Before every merge: `tracenotes check` reads the pull request's commits inside the required `check` job. |
+| Dec 2 | T-025, pull request #51 | At every release: a version tag becomes a GitHub Release only at the number `tracenotes version` computes, with the notes `tracenotes render` writes. `v0.1.0` was the first. |
+
+What turned it from a product into a part: on Dec 1, with two days left, the human asked
+whether the tool was in the factory at all. It published and it audited, but no gate depended
+on it; `AGENTS.md` asked for Conventional Commits and nothing enforced that. The gate and the
+release were built in answer, before the last ticket.
+
+So two of the four uses are two days old, and that should be read with them: the commit check
+has passed every pull request since and, as of Dec 2 (`d70ffc9`), has not yet had to block
+one, and the release has run once. What is not new is the direction. The last ticket of the hackathon, T-040 (pull request #56), was a
+fault in the reader all four uses share; a bot fixed it, the tool checked the bot's commits
+before the merge, and the tool published the fix after it (`journal/day-21.md`).
+
+The tool also misreads its own factory in one place, and the page shows it: the bot's commit
+for T-040 ends with the issue number, `(#52)`, which the tool takes for the pull request. The
+bot's instruction was the fault and is corrected (T-046); the published entry stays as it is.
+
 ## The gates
 
 | Gate | What must pass | Evidence the agent uses | When it fails | Who decides |

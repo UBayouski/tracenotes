@@ -51,6 +51,7 @@ change through one of these tickets. Tickets are specified in `tickets/` as they
 | T-043 | The published page shows the release notes themselves, every entry linked to its commit, every value from the history escaped (`scripts/build-site.ts`) | Final 3 days, Dec 2 (issue #47; inside the approval guard) | done (PR 49) |
 | T-044 | The published page explains the product at a glance: tiles, coloured main sections, minor sections folded, a strip on how the page is made (`scripts/build-site.ts`) | Final 3 days, Dec 2 (issue #50; inside the approval guard) | done (PR 53) |
 | T-045 | README: from a clean checkout to a working tool, followed by a fresh agent session; what the factory needs outside the repository | Final 3 days, Dec 2 (issue #54) | done (PR 55) |
+| T-046 | Loose ends of the final run: the page names the latest release and wraps at a phone width; the bot no longer ends a subject with an issue number; how the product became part of the factory (`FACTORY.md`); README examples | After the submission, Dec 2 (issue #59; inside the approval guard) | done (PR 60) |
 
 Process-only days: Day 02 (AGENTS.md), Day 22 (reproducibility pass), Day 23 (submission).
 
