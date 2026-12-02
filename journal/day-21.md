@@ -379,6 +379,23 @@ No open finding is about the code. One fix round used.
 PR 53, https://github.com/UBayouski/tracenotes/pull/53, opened by the human (body `Closes #50`).
 The agent set the backlog row to `done (PR 53)`.
 
+Checks at `0f7cb42` green. Qodo PR review at that head (`evidence/day21/pr53/review-1-extended.json`):
+the screenshots finding is implemented; one new Medium.
+
+| Finding | What it said | Outcome |
+|---|---|---|
+| 27edc7e4 | In the red run the tiles test failed on my wrong `shown` count, before it reached the markup assertion; the tile markup was never seen failing. | Right. The final tests were run against `scripts/build-site.ts` of main: 8 fail, the tiles test on its markup assertion (`evidence/day21/pr53/02-tests-red-against-main.txt`). The code is unchanged. |
+
+### The first release
+
+With PR 51 merged the human asked tracenotes for the number and pushed `v0.1.0` on `b2c72a3`.
+The release workflow ran for the first time, both jobs green in 15 seconds
+(`evidence/day21/t025/10-release-run.txt`), and the release is public:
+https://github.com/UBayouski/tracenotes/releases/tag/v0.1.0. Its body starts "Version 0.1.0,
+after 0.0.0. Rule `feat`" and names the 16 commits that triggered it
+(`09-release-v0.1.0.txt`). A workflow that three local reviews, one PR review and one red Linux
+run had each found a real fault in worked on its first real run.
+
 ## The fresh ticket
 
 _To be filled in._
