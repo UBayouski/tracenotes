@@ -1,0 +1,63 @@
+▶ releaseNotes
+  ✔ the notes are the version line, what render prints without its heading, and a closing line (criterion 3) (2.3921ms)
+  ✔ a fix after a release is a patch; several triggering commits are counted (criterion 3) (0.1937ms)
+  ✔ refuses a tag that is not the version tracenotes computes, and names both (criterion 2) (0.5959ms)
+  ✔ refuses a range that makes no new version (criterion 2) (0.1196ms)
+  ✔ refuses a package version that is not the tag (criterion 2) (0.1422ms)
+  ✔ refuses a tag that is not v and three numbers, as received (criterion 2, rule 6) (0.2378ms)
+  ✔ refuses a current version that version itself rejects (criterion 2) (0.1321ms)
+  ✔ refuses what the site build refuses: the same history checks (criterion 2) (0.3207ms)
+✔ releaseNotes (4.9774ms)
+▶ release command
+  ✔ writes the notes to the file and prints nothing (criterion 1) (76.9425ms)
+  ✔ a refusal prints one line, exits 1 and writes nothing (criterion 1) (88.0252ms)
+  ✔ does not write over a file that exists (criterion 1) (75.1416ms)
+  ✔ a write that fails part-way leaves no file behind (criterion 1) (1.3164ms)
+  ✖ a file that cannot be closed is removed too (criterion 1) (1.5199ms)
+  ✔ a path that is taken is left alone: the writer is not called and nothing is removed (criterion 1) (1.1734ms)
+  ✔ input that is not valid UTF-8 is refused, not repaired (criterion 2, rule 6) (0.7415ms)
+  ✔ usage errors exit 2 and keep the value on one line (criterion 1) (0.1636ms)
+✖ release command (245.4061ms)
+▶ release.yml
+  ✔ it runs on a pushed version tag and on nothing else (criterion 4) (0.0965ms)
+  ✔ the workflow and the notes job can only read; only the release job can write (criterion 4) (0.1521ms)
+  ✔ the release job checks nothing out and runs no code of the repository (criterion 4) (0.1954ms)
+  ✔ the release job makes the release only if the tag still points at the checked commit (criterion 4) (0.0765ms)
+  ✔ no expression is written into a script; values come through env (criterion 4) (0.0883ms)
+  ✔ the notes job asks GitHub which tags are releases, before anything is checked out (criterion 4) (0.5124ms)
+  ✔ the notes job fetches the whole history, keeps no credential and uses bash with pipefail (criterion 4) (0.1019ms)
+✔ release.yml (1.3814ms)
+﹣ the notes job script on a real repository (0.0216ms) # SKIP
+ℹ tests 23
+ℹ suites 4
+ℹ pass 22
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 366.5089
+
+✖ failing tests:
+
+test at tests\release.test.ts:162:3
+✖ a file that cannot be closed is removed too (criterion 1) (1.5199ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:171:14
+      at inTempDir (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:37:5)
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:163:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

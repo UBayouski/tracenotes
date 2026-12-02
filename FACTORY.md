@@ -70,6 +70,9 @@ flowchart TD
   PUB --> MON["Two outside monitors, on a schedule<br/>Checkly: notes.json holds a known entry (PR 19)<br/>Better Stack: notes.md holds that entry's link<br/>a failed check sends an email"]:::taken
   MON --> MR{{"Human reads the alert<br/>first: build.json and the response body,<br/>then the last Pages run on main,<br/>then GitHub Pages status"}}:::taken
   MR -- "fix: a new ticket" --> T
+  MAIN --> TAG{{"Human pushes a version tag on main<br/>after asking tracenotes version for the number"}}:::taken
+  TAG --> REL["Release (T-025)<br/>release.yml, job notes (read only): tracenotes computes the version<br/>from the commits since the previous tag and renders their notes;<br/>refuses a tag that is another number, a tag not on main,<br/>a package.json that disagrees, a history it could not read<br/>job release (contents: write, no checkout): GitHub Release for the tag"]:::taken
+  REL -- "refused: no release; fix is a new ticket or a new tag" --> T
   G4 -. "planned" .-> AP["PLANNED<br/>Arnica checks and comments on the pull request<br/>needs the repository itself in an organization"]:::planned
 
   classDef taken stroke-width:3px
@@ -90,6 +93,7 @@ flowchart TD
 | Qodo workflow and approval guard (Day 14) | Qodo's complete review of the head has no finding of Medium or higher (every category and finding type), and no approval guard matches. The guard covers `.github/workflows/**` and, since Nov 20, `scripts/**` in this repository. | The `labeled` event on the pull request (`gh api repos/<repo>/issues/<n>/events`, actor `qodo-code-review[bot]`) and the PR Triage panel ("Reviewed on <sha>", findings open). PR Triage shows no workflow or guard entry of its own. | No label. A Medium+ finding goes through the fix loop of 5a and 5b; a guarded change waits for the human whatever the review says. | Qodo adds the label; the human reads every guarded change and still merges every pull request. The label is the workflow's verdict only: it says nothing about 5a, about a disputed or stale finding, or about the acceptance criteria. |
 | Merge | 5a green and the gate report says MET. | The gate report. | — | The human. |
 | Security scan (Day 16) | Arnica's four scans of `main` have completed (SCA/license, secrets, IaC, SAST), and every finding has a decision. Not a merge gate: it runs after the merge, on a copy. | Arnica's job list (status, time and count per scan) and findings table, saved under `evidence/`; `gh api` proof that the fork and `main` are the same commit and tree. | A finding is investigated against the code and the run logs before it is believed. A fix is a new ticket and goes through every gate above. | The human: fix, investigate further, or dismiss with a reason. |
+| Release (T-025) | The tag is the version `tracenotes version` computes from the commits since the previous version tag, `package.json` says the same, the tag's commit is on `main`, and the history was read in full. Not a merge gate: it runs when the human pushes a tag. | The run of `release.yml`; the release body starts with the version, the version before and the rule. | A refused tag leaves no release, and a later run does not count it as a previous release. A rerun of the same run reads the same commit again, so it helps only when the reason was outside that commit (the commit was not on `main` yet, GitHub failed). For a wrong number, a `package.json` that disagrees or a history that makes no version, the fix is a commit through every gate above and then a tag on the fixed commit; the human decides the tag and whether to delete the refused one. | The human tags. tracenotes decides the number. |
 | Published notes (Day 20) | The Pages run for the commit on `main` is green, and the two monitors find the known entry in the published files. Not a merge gate: it runs after the merge, on the deployed files. | The Pages run; `build.json` (which commit is live); the monitors' run history and alert emails, saved under `evidence/`. | An alert is read against `build.json` and the response body first, then the last Pages run. A fix is a new ticket and goes through every gate above. | The human. |
 
 Who makes the fix commit on a pull request depends on the lane. In a session the agent commits
@@ -177,6 +181,13 @@ fix all four. Evidence: `evidence/day16/`.
   commit: the message has to be reworded, which only the human does. A pull request retargeted
   to another base is checked again without a push: `check.yml` runs on every edit of a pull
   request, as `ticket-link` always did (Qodo findings b7394c5f and 124b698b on PR 46).
+- **Nothing protects tags.** Anyone with write access can push, move or delete a version tag;
+  `release.yml` only refuses to make a release from a wrong one. The release job asks GitHub
+  which commit the tag points at just before it creates the release; a tag moved in the moment
+  between those two calls is not caught. A release that exists is not
+  checked again, and `gh release create` fails on a second run for the same tag, so a release
+  is corrected by hand. `package.json`'s version is changed by hand in a pull request before
+  the tag; the workflow only compares.
 - **The monitors check one known entry, not freshness.** A Pages build that stops running leaves
   the old files in place, and both monitors stay green. `build.json` names the commit that is
   live; nothing compares it with `main` yet. The monitors' configuration lives in Checkly and

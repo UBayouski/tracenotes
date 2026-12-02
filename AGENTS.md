@@ -227,6 +227,19 @@ human, and one line: `Quality gate: MET` or `Quality gate: NOT MET`, with the re
   commit and push as a bot on `agent/*` branches without per-push approval; the human's
   `ready-for-agent` label or `@claude` comment is the approval for that run. A human opens the
   pull request from such a branch and decides whether to merge.
+- Releases (T-025). The human releases by pushing a version tag `v<major>.<minor>.<patch>` on a
+  commit of `main`. The number is not the human's to choose and not the agent's:
+  `tracenotes version` computes it from the commits since the previous version tag (`0.0.0`
+  before the first), and `package.json` must say the same. `release.yml` creates the GitHub
+  Release with the notes tracenotes renders, and refuses any other tag. Before tagging, ask for
+  the number: `git log --format='%H%x1f%an%x1f%aI%x1f%B%x1e' <range> | node src/cli.ts version
+  --current <previous version>`, where `<range>` is `<previous tag>..<commit>` and, for the
+  first release, the commit alone (the whole history) with `--current 0.0.0`. `<commit>` is the
+  commit of `main` that gets the tag, not necessarily its tip. Tag what the command says. The
+  previous tag is the nearest version tag on the first-parent line of that commit that has a
+  GitHub Release; a version tag without a release was refused and does not count. After a refusal, a rerun
+  reads the same commit again; a fix needs a new commit and a tag on it. Agents never create, move or delete a
+  tag and never create a release; a tag push is a trigger like a label.
 - Second exception (Day 9): once an interactive agent is working on a pull request the human has
   opened, it may commit and push to that PR's branch on its own, without asking each time: fixes
   for review findings, their tests, and the journal, evidence and docs that belong to that PR. If
