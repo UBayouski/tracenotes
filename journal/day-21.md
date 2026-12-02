@@ -221,6 +221,13 @@ from the real history has no visible escape in it. One fix round used of three.
 Quality gate on the uncommitted change: **MET** after the human's decision on fba75d7d: no open
 High or Medium; one Low reported.
 
+PR 49, https://github.com/UBayouski/tracenotes/pull/49, opened by the human with commit `6a4a4b8`
+(body `Closes #47`). Before it, the human asked whether to push the branch to `main` directly;
+the agent said no: branch protection does not bind an administrator here, so the push would
+have skipped the commit check, `ticket-link` and the Qodo review, and published the page at
+once. `ticket-link` is red on the first commit as designed; the agent set the backlog row to
+`done (PR 49)`. Prediction: no "Qodo approved" label (`scripts/**` is inside the approval guard).
+
 ### T-025: ticket only so far
 
 Issue #48, `tickets/T-025-release-on-tag.md`. The backlog row from Nov 4 said "CHANGELOG on
