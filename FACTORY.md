@@ -174,9 +174,9 @@ fix all four. Evidence: `evidence/day16/`.
 - **The commit check sees pull requests only.** A commit pushed to `main` directly, which is how
   journals and evidence land after a merge, is not checked; 8 of the 12 unconventional commits
   on `main` at `288b828` arrived that way. And a red commit check cannot be fixed by a new
-  commit: the message has to be reworded, which only the human does. Like every required check
-  here, it is tied to the head commit: a pull request retargeted to another base without a push
-  keeps its old result (Qodo local review finding e2481b4b, left open on purpose).
+  commit: the message has to be reworded, which only the human does. A pull request retargeted
+  to another base is checked again without a push (`check.yml` runs on that one kind of edit;
+  Qodo finding b7394c5f on PR 46). `ticket-link` already ran on every edit.
 - **The monitors check one known entry, not freshness.** A Pages build that stops running leaves
   the old files in place, and both monitors stay green. `build.json` names the commit that is
   live; nothing compares it with `main` yet. The monitors' configuration lives in Checkly and

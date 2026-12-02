@@ -89,7 +89,47 @@ to `done (PR 46)`. The same commit removes `05-gate-tests-linux.txt`, which held
 Prediction, written before the Qodo review of the pull request: no "Qodo approved" label even
 on a clean review (the change touches `.github/workflows/**`, inside the approval guard).
 
-_The step's first run, the review at the head: to be filled in._
+At `65a6e2a` (agent commit, backlog row):
+
+- **The gate checked its own pull request.** The step "tracenotes checks the commits of this
+  pull request" ran in `check (ubuntu-latest)` and printed
+  `checked 2: 2 passed, 0 failed, 0 skipped, 0 malformed` (`evidence/day21/pr46/01-commit-check-step.log`).
+  Criterion 7 is met.
+- **First real Linux run of the script tests:** all seven pass on `ubuntu-latest`
+  (`02-script-tests-ubuntu.log`). `check` on Windows is green too.
+- `ticket-link` is still red, and this time not by design: the pull request body repeats the
+  title and has no closing keyword, so GitHub lists no issue this pull request closes. The body
+  is the human's to fix (`Closes #45`); editing it reruns the check.
+- Qodo review 1 (run 2260713, standard, complete at `65a6e2a`;
+  `evidence/day21/pr46/review-1-extended.json`): two findings, no label.
+
+| Finding | Level | What it said | State |
+|---|---|---|---|
+| b7394c5f | Medium | A pull request retargeted to another base without a push keeps its old check result. | The same point as e2481b4b from the local reviews. The agent recommended dismissing it as a documented gap. **The human chose to fix it in this pull request.** |
+| 6d3e3bd8 | Low | The pull request controls the workflow and the checker it is checked by, so an author can weaken both. | Known since Day 10 (282b3a84, dismissed then as intentional): the approval guard sends such a change to a person. Reported, unchanged. |
+
+Quality gate on the pull request at `65a6e2a`: **NOT MET**: one Medium waits for the human's
+decision, and `ticket-link` is red.
+
+The human's answer was "do both". The body was the clear half: with that go the agent set it to
+`Closes #45`, and GitHub now lists issue 45 as closed by the pull request. The finding was not
+clear (dismiss and fix cannot both happen), so the agent asked once more instead of taking its
+own recommendation. Answer: fix in this pull request.
+
+Fix round 1 for b7394c5f, test first (`evidence/day21/pr46/03-tests-red-b7394c5f.txt`, 3 of 9
+fail):
+
+- `check.yml` listens to `edited` as well. GitHub sends a change of the base branch as
+  `edited` with `changes.base` set.
+- The job has a condition: of the edits, only a change of the base runs it.
+- An edit of the title or body starts a run whose job is skipped. It gets a concurrency group
+  of its own (`-edit`), or it would cancel the run of the last push.
+
+What the tests cannot show: they read the workflow file; GitHub's expression evaluation and
+what a skipped matrix job reports are only visible on a real edit. Two things to see on the
+pull request before the merge: an edit of the body leaves `check (ubuntu-latest)` and
+`check (windows-latest)` as they were (a skipped job must not replace a red result with a
+green one), and a retarget reruns both.
 
 ## The fresh ticket
 

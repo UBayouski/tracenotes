@@ -88,8 +88,13 @@ describes on the history that exists. Output: `evidence/day21/t042/01-history-ch
 
 **Out of scope.** Checking pushes to `main`; rewording the twelve old commits; the pull request
 title; a release step that uses `tracenotes version` (T-025); any change to `check` beyond the
-`--no-merge-skip` option; rerunning the check when a pull request is retargeted to another base
-without a push (true of every required check here: they are tied to the head commit).
+`--no-merge-skip` option.
+
+**Added on the pull request (human, Dec 1).** Rerunning the check when a pull request is
+retargeted to another base without a push was out of scope at first. Qodo raised it again on
+PR 46 (b7394c5f) and the human chose to fix it there: `check.yml` listens to `edited` and runs
+its job only when the base changed; any other edit starts a skipped run in a concurrency group
+of its own.
 
 **Verification.** `npm run check` (new test for criterion 4; the pin and credential tests read
 the workflow). By hand: the pipe of criterion 1 on this branch's range (exit 0) and on #38's

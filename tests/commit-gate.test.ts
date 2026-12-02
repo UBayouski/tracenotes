@@ -81,6 +81,36 @@ describe('the commit check in check.yml', () => {
   });
 });
 
+// Qodo finding b7394c5f on pull request 46 (e2481b4b in the local reviews): a pull request
+// retargeted to another base without a push kept the result it got against the old base.
+describe('a retargeted pull request is checked again', () => {
+  const BASE_CHANGED = "github.event.action != 'edited' || github.event.changes.base != null";
+
+  test('the workflow listens to edits of a pull request', () => {
+    assert.ok(workflow.includes('    types: [opened, reopened, synchronize, edited]'));
+  });
+
+  test('of the edits, only a change of the base runs the job', () => {
+    const at = workflow.indexOf('  check:');
+    assert.notEqual(at, -1);
+    const job = workflow.slice(at + 1, workflow.indexOf('    steps:'));
+    assert.ok(job.includes(`    if: ${BASE_CHANGED}`), 'the job needs its condition');
+  });
+
+  test('an edit of the title or body does not cancel a running check', () => {
+    // Such an edit starts a run whose job is skipped. In the same concurrency group it would
+    // cancel the run of the last push, so it gets a group of its own.
+    const at = workflow.indexOf('concurrency:');
+    assert.notEqual(at, -1);
+    const group = workflow[at + 1] ?? '';
+    assert.match(group, /^ {2}group: check-\$\{\{ github\.event\.pull_request\.number \|\| github\.sha \}\}/);
+    assert.ok(
+      group.endsWith("${{ github.event.action == 'edited' && github.event.changes.base == null && '-edit' || '' }}"),
+      group,
+    );
+  });
+});
+
 // The script is bash and runs on the Linux job only. On Windows `bash` may be Git Bash, WSL or
 // nothing, so these tests run where the step runs.
 describe('the step script on a real repository', { skip: process.platform === 'win32' }, () => {
