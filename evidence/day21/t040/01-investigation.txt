@@ -1,0 +1,13 @@
+$ three records: commit, whitespace-only, commit  |  node src/cli.ts check
+checked 2: 2 passed, 0 failed, 0 skipped, 0 malformed
+exit 0
+
+$ three records: commit, whitespace-only, commit  |  node src/cli.ts log  (count and malformed)
+count=2 commits=2 malformed=0
+
+$ one record "junk"  |  node src/cli.ts check
+malformed missing fields
+checked 1: 0 passed, 0 failed, 0 skipped, 1 malformed
+exit 1
+
+main at e12ce8f; src/gitlog.ts is the same on this branch

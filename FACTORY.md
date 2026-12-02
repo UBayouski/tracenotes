@@ -173,6 +173,32 @@ upload anywhere, a read-only token in the two check workflows, and a write token
 agent workflows that the agent action removes before it pushes with its own. The human chose to
 fix all four. Evidence: `evidence/day16/`.
 
+## Checked against T-040 (Dec 2)
+
+Ticket: `tickets/T-040-whitespace-record-malformed.md`, issue #52, pull request #56. Label
+lane, the last ticket of the hackathon, and the first through the commit check (T-042).
+
+| Step | What happened | Evidence |
+|---|---|---|
+| Gate 1 | The fault reproduced through the CLI. The ticket was corrected once before the issue existed: it said no other test would change, and two do. | `evidence/day21/t040/01-investigation.txt` |
+| Human | "go" for the issue, then "go for label"; the label was held until pull request #51 was merged, because the ticket changes a message one of its tests pins. | `journal/day-21.md` |
+| Guard | Investigation section present; the run started. | the run on issue #52 |
+| Gate 2 | The bot: tests first, then the change; 2 min 58 s, no retry. | `23c9e76`, its report on the issue |
+| Gate 3 | Not on this lane: the bot's change is reviewed on the pull request. | — |
+| Gate 4 | The pull request was opened by the session agent with the command the human gave. | pull request #56 |
+| Gate 5a | `check` green on both systems, the commit check included. `ticket-link` red on the first commit as designed, green after the bot set the row (an `@claude` comment, 32 s). | `45d3afc` |
+| Gate 5b | Qodo complete at both heads, no finding. "Qodo approved" label after the first commit; gone after the second push. | `evidence/day21/pr56/` |
+| Merge | The human's, 27 minutes after the label. | `30d6847` |
+| After | Pages green, `build.json` names the merge commit. | `journal/day-21.md` |
+
+What the human did: three approvals (issue, label, the `@claude` comment), one choice (bot or
+session for the backlog commit), the merge. What was not exercised: a finding on the label
+lane, the three-attempt stop, a ticket the guard refuses.
+
+Missing verification found on the way: nothing explains why the "Qodo approved" label left
+the pull request after a documentation-only push; the factory does not rely on it, and nobody
+looked further.
+
 ## Known gaps
 
 - **The commit check sees pull requests only.** A commit pushed to `main` directly, which is how

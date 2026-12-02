@@ -392,7 +392,7 @@ intentional with the evidence file as the explanation (`evidence/day21/pr53/revi
 ### The first release
 
 With PR 51 merged the human asked tracenotes for the number and pushed `v0.1.0` on `b2c72a3`.
-The release workflow ran for the first time, both jobs green in 15 seconds
+The release workflow ran for the first time, both jobs green in 18 seconds
 (`evidence/day21/t025/10-release-run.txt`), and the release is public:
 https://github.com/UBayouski/tracenotes/releases/tag/v0.1.0. Its body starts "Version 0.1.0,
 after 0.0.0. Rule `feat`" and names the 16 commits that triggered it
@@ -415,10 +415,39 @@ What happened, with who did it:
 | Label `ready-for-agent` | agent, after the human's "go for label" | Added Dec 2, 08:42 UTC. The human had held it back until PR 51 was merged, because the ticket changes a message a test of PR 51 pins. |
 | Guard | workflow | The issue has an Investigation section; the run started. |
 | Implementation | bot (`agent-ticket.yml`) | 2 min 58 s. One commit, `23c9e76`, `fix(gitlog): report a whitespace-only record as malformed (#52)`, on `agent/issue-52-t-040-the-git-log-reader`: `src/gitlog.ts`, three test files, the hand-run output under `evidence/day21/t040/02-after.txt`. Its report on the issue goes through the seven criteria one by one and names two decisions the ticket left open (what `raw` holds for a blank record; that the reader now reports the case before the scripts' own count does). It did not write the journal and said so. |
-| Pull request | human | _next_ |
+| Pull request | agent, asked by the human | PR 56, https://github.com/UBayouski/tracenotes/pull/56, body `Closes #52`, opened with the command the human gave. |
+| Checks on `23c9e76` | workflows | Both `check` jobs green; the commit gate read the bot's commit and passed it. `ticket-link` red, as designed: the backlog row said `planned`. |
+| Qodo review | Qodo | Complete at `23c9e76`: 0 bugs, 0 rule violations, 0 requirement gaps. Label "Qodo approved" added, as predicted for a change outside the approval guard (`evidence/day21/pr56/review-1-extended.json`). |
+| Backlog row and ticket file | bot, after an `@claude` comment the human chose over a session commit | 32 s, commit `45d3afc`, `docs(backlog): T-040 done (PR 56)`: the row and `tickets/T-040-whitespace-record-malformed.md` from the issue body, nothing else. |
+| Head `45d3afc` | workflows, Qodo | Three checks green, Qodo complete with no finding (`review-2-extended.json`). The "Qodo approved" label was no longer on the pull request after this push; nobody had asked for that and it blocks nothing. |
+| Merge | human | `30d6847`, Dec 2, 09:09 UTC, 27 minutes after the label. Issue #52 closed by GitHub. |
+| After | workflows | Pages run green; `build.json` names `30d6847`. By hand on `main`: a stream with a blank record now prints `malformed empty record` and exits 1. |
 
 This was the first label run since T-034 and T-035 changed the agent workflows (pinned
-actions, no stored credentials). It ran without a retry.
+actions, no stored credentials). It ran without a retry, and it was the first ticket through
+the commit gate that the same day's T-042 had added: both bot commits had to be Conventional
+Commits to merge, and were.
+
+Where it did not stop: nowhere. What was tried and failed: nothing. The ticket was small on
+purpose, and its investigation had been checked twice before the bot saw it.
+
+Where tracenotes itself ran on this ticket, with nobody starting it:
+
+- **Before the merge, as a gate.** The required `check` job ran `tracenotes check` on the pull
+  request's commits, twice: `checked 1: 1 passed` on the bot's first commit, `checked 2: 2
+  passed` after the second. A bot commit with a header it could not read would not have merged.
+- **After the merge, as the publisher.** The Pages run built from `30d6847`; the fix is on the
+  live page under "Bug fixes" with a link to `23c9e76`, and the counts moved to 155 commits
+  read, 121 shown.
+- **For the next release, as the judge.** Asked for the commits since `v0.1.0`, it answers
+  `0.2.0`, rule `feat`. A tag with another number would get no release.
+
+And the ticket changed tracenotes itself: the reader that the gate, the publisher and the
+release all use now reports a blank record, where it used to drop it.
+
+One wart, seen in the published notes: the bot ended its subject with `(#52)`, the issue's
+number. tracenotes reads a trailing `(#n)` as the pull request, so the entry links `pull/52`,
+which GitHub redirects to the issue. The pull request was 56. Not fixed.
 
 ## Fresh setup
 
@@ -474,14 +503,63 @@ empty folder and followed the README. Every step worked as written, clone includ
 is in the clone. Six small gaps, two fixed (the `version` sample shows what follows; the `log`
 example no longer names a tag).
 
+PR 55 merged by the human (`fd10dcb`).
+
 ## Where the human stepped in
 
-_To be filled in._
+Every decision of the day that the factory could not make, in order.
+
+| Ticket | Decision | Why it was the human's |
+|---|---|---|
+| all | Build the commit gate, the page and the release before the fresh ticket; then a better page and README "to sell the idea". | Scope and order. |
+| T-042 | Fix finding b7394c5f in the pull request; then a one-edit test of a finding the agent disputed. | A disputed finding stops the loop. The test showed the reviewer was right. |
+| T-042, T-043, T-025, T-044 | Four dismissals, each asked for and each recorded with a reason. | The agent never dismisses on its own. |
+| T-043 | Keep line breaks in breaking notes; the ticket's wording amended. | A ticket is not changed to fit the code without a person. |
+| every session ticket | First commit, pull request, merge. | Authorship and the last read. |
+| T-025 | Pushed the tag `v0.1.0`. | Agents never create tags or releases. |
+| T-040 | "go" for the issue; "go for label", held until PR 51 was merged; asked the agent to open the pull request; chose the bot over the session for the backlog commit; merge. | Every trigger is approved one by one. |
+| repository | The website field of the About box. | A public setting. |
+
+What the human did not have to do on the fresh ticket: write code, write tests, read a failing
+check, answer a finding. Qodo's review of the bot's commit had none.
 
 ## What I missed
 
-_To be filled in._
+"I" is the agent in the session.
+
+- **The release workflow, three times.** Written in one pass, and three local reviews in a row
+  found a real fault in it; the pull request review found seven more things. Then my own fix
+  was red on Linux, where a pipe into `grep -q` under `pipefail` read a match as a miss. Git
+  Bash on Windows had passed it.
+- **A finding I thought was wrong** (124b698b, a skipped matrix job and required checks). I
+  argued; the human asked for a test; the reviewer was right.
+- **Two hidden characters** (U+2800, U+FFFD) when I copied a list of them from one rule into
+  another file. The pull request review found them.
+- **My own test expectations**, several times: a count I had not checked against the product,
+  so the red run failed for the wrong reason and one assertion was never seen failing. Qodo
+  noticed that too.
+- **A user name in evidence.** A test log with a temp path under the Windows account name was
+  about to be committed; I found it by searching, late. One older file on `main` still has
+  such a path.
+- **The ticket for T-040** said no other test would change. Two do. Found while preparing the
+  issue, before the bot ran.
+- **The README**: a quick start that worked on the day and would have gone stale with the next
+  release. The fresh session could not see that; the reviewer did.
+
+Not verified by anyone: the page at a phone width; the README on Linux or macOS; a moved tag
+between the two release jobs (dismissed as a known gap).
 
 ## Lesson
 
-_To be filled in._
+The gates earned their place on the code the agent was most sure of. The release workflow
+looked finished after the first pass and its tests were green; it took four reviews, one
+reviewer's doubt and one red Linux run before it was right, and then it worked the first time
+it mattered. The small ticket the bot did alone went through without a single finding. Both
+are the factory working: what decides the outcome is not how careful the agent feels but that
+the investigation, the red test, the second reader and the person each see the change before
+it counts.
+
+And the tool belongs in its own factory. Since this week a commit that tracenotes cannot
+read does not merge, the page is what tracenotes prints, and a release happens only at the
+number tracenotes computes. When it is wrong, the factory that builds it is the first to
+know.
