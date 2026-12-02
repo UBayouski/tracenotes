@@ -73,8 +73,10 @@ const BACKSLASH = String.fromCodePoint(0x5c);
 
 // What a reader would not see, or what changes how the line is read: the classes the source
 // hygiene check calls invisible (scripts/source-hygiene.ts), and a surrogate without its pair.
-// The ordinary space is in the class of spaces and is the one character let through.
-const HIDDEN = /[\p{Cc}\p{Cf}\p{Zs}\p{Zl}\p{Zp}\p{Cs}\p{Default_Ignorable_Code_Point}]/u;
+// The ordinary space is in the class of spaces and is the one character let through. The last
+// two are on that check's list by name: the blank braille pattern, which looks like a space,
+// and the replacement character (PR 49 review finding 76a5f9ca).
+const HIDDEN = /[\p{Cc}\p{Cf}\p{Zs}\p{Zl}\p{Zp}\p{Cs}\p{Default_Ignorable_Code_Point}\u{2800}\u{fffd}]/u;
 
 /** A code point as visible text: backslash, "u" and four hex digits, or more of them in braces. */
 function visible(code: number): string {

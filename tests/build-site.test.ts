@@ -175,8 +175,10 @@ describe('index.html shows the release notes (T-043)', () => {
   // page shows what the source hygiene check calls invisible, the ordinary space left out.
   test('every other invisible character is shown too, above U+FFFF in braces (criterion 3)', () => {
     // Zero width space and joiner, soft hyphen, no-break space, ideographic space, byte order
-    // mark, word joiner, a variation selector, a language tag.
-    const codes = [0x200b, 0x200d, 0x00ad, 0x00a0, 0x3000, 0xfeff, 0x2060, 0xfe0f, 0xe0001];
+    // mark, word joiner, a variation selector, a language tag. The last two are in no such
+    // class and are on the source hygiene list by name: the blank braille pattern, which looks
+    // like a space, and the replacement character (PR 49 review finding 76a5f9ca).
+    const codes = [0x200b, 0x200d, 0x00ad, 0x00a0, 0x3000, 0xfeff, 0x2060, 0xfe0f, 0xe0001, 0x2800, 0xfffd];
     const html = page(record(older, `feat: a b${codes.map(ch).join('')}c`), older);
     const visible = codes
       .map(code => (code > 0xffff ? `${ch(0x5c)}u{${code.toString(16)}}` : `${ch(0x5c)}u${code.toString(16).padStart(4, '0')}`))

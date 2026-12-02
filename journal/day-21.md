@@ -228,6 +228,18 @@ have skipped the commit check, `ticket-link` and the Qodo review, and published 
 once. `ticket-link` is red on the first commit as designed; the agent set the backlog row to
 `done (PR 49)`. Prediction: no "Qodo approved" label (`scripts/**` is inside the approval guard).
 
+At `92d5d43` (agent commit, backlog row): three checks green; the commit check printed
+`checked 2: 2 passed`. Qodo review 1 of the pull request (complete at `92d5d43`;
+`evidence/day21/pr49/review-1-extended.json`):
+
+| Finding | Level | What it said | State |
+|---|---|---|---|
+| 76a5f9ca | Medium, new | The blank braille pattern (U+2800) and the replacement character (U+FFFD) pass unescaped; the source hygiene check lists both. | Valid: the agent copied the classes of that check and missed the two it names one by one. Added, red first (`02-tests-red-76a5f9ca.txt`). |
+| fba75d7d | Medium | Line breaks of a breaking note. | Carried over from the local review; Qodo marks it implemented. Decided by the human before the pull request. |
+| 491cd907 | Low | Typed escape text looks like a hidden character. | Reported, unchanged. |
+
+Three local reviews did not find 76a5f9ca; the review of the pull request did.
+
 ### T-025: ticket only so far
 
 Issue #48, `tickets/T-025-release-on-tag.md`. The backlog row from Nov 4 said "CHANGELOG on
