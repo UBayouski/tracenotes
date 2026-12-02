@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Site build (T-041): the files GitHub Pages serves for this repository, made by tracenotes from
- * the repository's own history. `.github/workflows/pages.yml` runs it on every push to `main`.
+ * Site build (T-041, page T-043): the files GitHub Pages serves for this repository, made by
+ * tracenotes from the repository's own history. `.github/workflows/pages.yml` runs it on every push to `main`.
  *
  * Usage: `git log --format='%H%x1f%an%x1f%aI%x1f%B%x1e' | node scripts/build-site.ts
  * --commit <sha> --repo-url <url> --out <dir>`. Makes `<dir>` (it must not exist; its parent
@@ -12,10 +12,12 @@
  * `render` exits 0 on a stream it could not fully read (it counts malformed records) and on a
  * history of one commit, so a plain pipe would publish both. This script refuses them.
  */
+import { createHash } from 'node:crypto';
 import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { groupGitLog, parseGitLog, RECORD_SEPARATOR, renderJson, renderMarkdown } from '../src/index.ts';
+import { groupGitLog, notesDocument, parseGitLog, RECORD_SEPARATOR, renderJson, renderMarkdown } from '../src/index.ts';
+import type { NotesDocument, NotesEntry } from '../src/index.ts';
 
 /** The names of the files a build produces, in the order they are written. */
 export const SITE_FILES = ['notes.json', 'notes.md', 'build.json', 'index.html'] as const;
@@ -33,26 +35,143 @@ export interface SiteInput {
 const COMMIT = /^[0-9a-f]{40}$/;
 const USAGE = 'Usage: git log --format=<log format> | node scripts/build-site.ts --commit <sha> --repo-url <url> --out <dir>\n';
 
-// The page never changes with the history: it holds no commit subject, author or SHA, so no
-// text from a commit message can end up in HTML.
-const INDEX_HTML = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tracenotes: release notes of this repository</title>
-</head>
-<body>
-<h1>tracenotes</h1>
-<p>Release notes of the tracenotes repository, written by tracenotes from its own history on every push to main.</p>
-<ul>
-<li><a href="notes.md">notes.md</a>: the notes as Markdown</li>
-<li><a href="notes.json">notes.json</a>: the same notes as a JSON document</li>
-<li><a href="build.json">build.json</a>: the commit these files were built from</li>
-</ul>
-</body>
-</html>
+/** The line break of the page. */
+const NEWLINE = String.fromCodePoint(0x0a);
+
+// The one style sheet of the page. The Content-Security-Policy of the page names its hash, so
+// no other style and no script can run there, whatever a commit message holds.
+const STYLE = `
+:root { color-scheme: light dark; --bg: #ffffff; --fg: #1c2024; --muted: #5f6b7a; --line: #e3e7ec; --accent: #0b62d6; --pill: #eef2f7; --warn: #b3261e; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111418; --fg: #e6e9ed; --muted: #9aa5b1; --line: #262c33; --accent: #6cb0ff; --pill: #1c232b; --warn: #ff8a80; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .5rem; letter-spacing: -.01em; }
+h2 { font-size: 1.05rem; margin: 2.25rem 0 .5rem; padding-bottom: .35rem; border-bottom: 1px solid var(--line); }
+p { margin: .5rem 0; }
+a { color: var(--accent); text-decoration: none; }
+a:hover, a:focus { text-decoration: underline; }
+code, .sha { font: .85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.lead { font-size: 1.1rem; }
+.built, .files, footer { color: var(--muted); font-size: .9rem; }
+.files a { margin-right: 1rem; white-space: nowrap; }
+.release { margin: 2.5rem 0 0; font-size: 1.35rem; font-weight: 600; }
+ul { list-style: none; margin: 0; padding: 0; }
+.entry { padding: .4rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.entry:last-child { border-bottom: 0; }
+.scope { display: inline-block; padding: 0 .45rem; border-radius: .6rem; background: var(--pill); color: var(--muted); font-size: .8rem; }
+.sha, .pr { margin-left: .35rem; color: var(--muted); white-space: nowrap; }
+.pr { font-size: .85rem; }
+.note { margin: .25rem 0 0; padding-left: .75rem; border-left: 3px solid var(--warn); font-size: .9rem; }
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 `;
+
+/** One backslash, for the visible escapes on the page. */
+const BACKSLASH = String.fromCodePoint(0x5c);
+
+// What a reader would not see, or what changes how the line is read: the classes the source
+// hygiene check calls invisible (scripts/source-hygiene.ts), and a surrogate without its pair.
+// The ordinary space is in the class of spaces and is the one character let through. The last
+// two are on that check's list by name: the blank braille pattern, which looks like a space,
+// and the replacement character (PR 49 review finding 76a5f9ca).
+const HIDDEN = /[\p{Cc}\p{Cf}\p{Zs}\p{Zl}\p{Zp}\p{Cs}\p{Default_Ignorable_Code_Point}\u{2800}\u{fffd}]/u;
+
+/** A code point as visible text: backslash, "u" and four hex digits, or more of them in braces. */
+function visible(code: number): string {
+  const hex = code.toString(16);
+  return code > 0xffff ? `${BACKSLASH}u{${hex}}` : `${BACKSLASH}u${hex.padStart(4, '0')}`;
+}
+
+/**
+ * Makes a value from the history safe to write into the page, as text or as a double-quoted
+ * attribute value.
+ *
+ * @returns The value with the five characters HTML reads as markup (ampersand, angle brackets,
+ *          both quotes) as character references, and every invisible character (controls,
+ *          format characters such as direction marks and zero width characters, every space
+ *          but the ordinary one, line and paragraph separators, a lone surrogate) as visible
+ *          text. Read by code point. A line break is such a character too: a caller that wants
+ *          lines splits first.
+ */
+export function htmlText(value: string): string {
+  let out = '';
+  for (const ch of value) {
+    if (ch === '&') out += '&amp;';
+    else if (ch === '<') out += '&lt;';
+    else if (ch === '>') out += '&gt;';
+    else if (ch === '"') out += '&quot;';
+    else if (ch === "'") out += '&#39;';
+    else if (ch !== ' ' && HIDDEN.test(ch)) out += visible(ch.codePointAt(0)!);
+    else out += ch;
+  }
+  return out;
+}
+
+function entryHtml(entry: NotesEntry): string {
+  const { source } = entry;
+  const scope = entry.scope === null ? '' : `<span class="scope">${htmlText(entry.scope)}</span> `;
+  const sha = source.commitUrl === null
+    ? ` <code>${htmlText(source.shortSha)}</code>`
+    : ` <a class="sha" href="${htmlText(source.commitUrl)}">${htmlText(source.shortSha)}</a>`;
+  const pr = source.prUrl === null || source.prNumber === null
+    ? ''
+    : ` <a class="pr" href="${htmlText(source.prUrl)}">#${source.prNumber}</a>`;
+  // A wrapped footer has line breaks (LF, or CR LF from a Windows editor). They stay line
+  // breaks; everything else in a line is text.
+  const notes = entry.breakingNotes
+    .map(note => `<p class="note">${note.split(/\r?\n/).map(htmlText).join('<br>')}</p>`)
+    .join('');
+  return `<li class="entry">${scope}${htmlText(entry.subject)}${sha}${pr}${notes}</li>`;
+}
+
+/**
+ * The page (T-043): the release notes as HTML, from the document notes.json is printed from.
+ *
+ * @param notes The notes document for the history being published.
+ * @param commit The commit the site is built from, 40 lower-case hex characters.
+ * @param repoUrl The checked repository URL.
+ * @returns One HTML document with one inline style sheet, no script and nothing loaded from
+ *          elsewhere. Every value from the document goes through htmlText. Deterministic.
+ */
+function indexHtml(notes: NotesDocument, commit: string, repoUrl: string): string {
+  const styleHash = createHash('sha256').update(STYLE, 'utf8').digest('base64');
+  const { counts } = notes;
+  const repo = htmlText(repoUrl);
+  const lines = [
+    '<!doctype html>',
+    '<html lang="en">',
+    '<head>',
+    '<meta charset="utf-8">',
+    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-${styleHash}'; base-uri 'none'; form-action 'none'">`,
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<title>tracenotes: release notes of this repository</title>',
+    `<style>${STYLE}</style>`,
+    '</head>',
+    '<body>',
+    '<main>',
+    '<h1>tracenotes</h1>',
+    '<p class="lead">Release notes written from git history. tracenotes reads Conventional Commits, groups them into sections and links every entry to the commit it came from.</p>',
+    '<p>This page is its output for its own repository, rebuilt on every push to main.</p>',
+    `<p class="built">Built from commit <a href="${repo}/commit/${commit}"><code>${commit.slice(0, 7)}</code></a>: ${counts.total} commits, ${counts.shown} shown, ${counts.ignored} ignored (merge commits).</p>`,
+    `<p class="files"><a href="notes.md">notes.md</a><a href="notes.json">notes.json</a><a href="build.json">build.json</a><a href="${repo}">repository</a></p>`,
+    `<p class="release">${htmlText(notes.title)}</p>`,
+  ];
+  for (const section of notes.sections) {
+    lines.push('<section>', `<h2>${htmlText(section.title)}</h2>`, '<ul>', ...section.entries.map(entryHtml), '</ul>', '</section>');
+  }
+  lines.push(
+    '<footer>',
+    '<p>No one wrote this page by hand. A workflow runs tracenotes on the full history of the main branch and publishes what it prints; the same notes are in notes.md and notes.json. The commits of every pull request are checked by tracenotes before they can be merged.</p>',
+    '</footer>',
+    '</main>',
+    '</body>',
+    '</html>',
+    '',
+  );
+  return lines.join(NEWLINE);
+}
 
 /**
  * Shows a value from the input inside a one-line message: JSON quoting, and every character
@@ -114,7 +233,7 @@ export function buildSite(input: SiteInput): Map<string, string> {
     ['notes.json', renderJson(groups, { repoUrl })],
     ['notes.md', renderMarkdown(groups, { repoUrl })],
     ['build.json', `${JSON.stringify(build, null, 2)}\n`],
-    ['index.html', INDEX_HTML],
+    ['index.html', indexHtml(notesDocument(groups, { repoUrl }), commit, repoUrl)],
   ]);
 }
 

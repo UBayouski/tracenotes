@@ -31,8 +31,9 @@ Not yet: running git for the log itself, selecting ranges by tag, writing `CHANG
 `log` only.
 
 Published: on every push to `main`, tracenotes writes the release notes of this repository from
-its own history, and GitHub Pages serves them at <https://ubayouski.github.io/tracenotes/>
-(`notes.md`, `notes.json`, and `build.json` with the commit they were built from). Two outside
+its own history, and GitHub Pages serves them at <https://ubayouski.github.io/tracenotes/>:
+the page shows the notes, every entry linked to its commit, next to `notes.md`, `notes.json`,
+and `build.json` with the commit they were built from. Two outside
 monitors read those files on a schedule; see `FACTORY.md`.
 
 Where the factory runs on its own product: the required `check` job runs `tracenotes check` on

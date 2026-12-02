@@ -48,6 +48,7 @@ change through one of these tickets. Tickets are specified in `tickets/` as they
 | T-040 | Git log reader: a whitespace-only record between separators is dropped silently; report it as malformed like any other junk (rule 6 sweep in T-039, `src/gitlog.ts:103`) | spare | planned |
 | T-041 | Publish tracenotes' own release notes to GitHub Pages on every push to `main` (`scripts/build-site.ts`, `pages.yml`), the deployment the Day 20 monitors check | 20 Nov 27 (Day 20, issue #43; inside the approval guard) | done (PR 44) |
 | T-042 | The required `check` job runs `tracenotes check` on the commits of every pull request: the product is a gate in its own factory | Final 3 days, Dec 1 (issue #45; inside the approval guard) | done (PR 46) |
+| T-043 | The published page shows the release notes themselves, every entry linked to its commit, every value from the history escaped (`scripts/build-site.ts`) | Final 3 days, Dec 2 (issue #47; inside the approval guard) | done (PR 49) |
 
 Process-only days: Day 02 (AGENTS.md), Day 22 (reproducibility pass), Day 23 (submission).
 

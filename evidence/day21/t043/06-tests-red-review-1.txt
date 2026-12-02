@@ -1,0 +1,195 @@
+▶ buildSite
+  ✔ produces the four files, the notes exactly as render prints them (criterion 1) (700.2881ms)
+  ✔ build.json names the commit and the number of commits, and no time (criterion 3) (1.2993ms)
+  ✔ index.html links the three files and the repository (T-043 criterion 5) (0.7719ms)
+  ✔ refuses a stream without a commit (criterion 2) (0.7164ms)
+  ✔ refuses a stream with a malformed record (criterion 2) (0.5952ms)
+  ✔ refuses a stream that does not start at the commit being published (criterion 2) (0.3621ms)
+  ✔ refuses a stream whose records are not all commits (criterion 2) (0.6722ms)
+  ✔ refuses a stream that does not end with a terminated record (criterion 2) (0.6961ms)
+  ✔ a stream with CR LF after every record builds like the one with LF (criterion 2) (0.772ms)
+  ✔ refuses a repository URL that render rejects (criterion 2) (0.4054ms)
+  ✔ refuses a commit that is not 40 lower-case hex characters, as received (criterion 2) (0.4076ms)
+✔ buildSite (709.4591ms)
+▶ index.html shows the release notes (T-043)
+  ✔ it shows the commit, the counts, every section and every entry with its links (criteria 1, 2) (3.4433ms)
+  ✔ an entry without a scope has no scope element, one without a pull request no such link (criterion 1) (0.3272ms)
+  ✔ the breaking notes of an entry are shown under it (criterion 1) (0.7391ms)
+  ✔ text from a commit is escaped and adds no element (criterion 3) (0.4494ms)
+  ✔ control characters and direction marks are shown as visible text (criterion 3) (0.8269ms)
+  ✖ every other invisible character is shown too, above U+FFFF in braces (criterion 3) (1.1712ms)
+  ✔ letters outside ASCII and emoji stay as they are (criterion 3) (0.2834ms)
+  ✖ a breaking note of several lines keeps its lines (criterion 1) (0.5515ms)
+  ✔ the page runs no script and loads nothing; its policy names the hash of its style (criterion 4) (0.5428ms)
+  ✔ every link goes to one of the three files or below the repository URL (criterion 3) (0.5653ms)
+  ✔ the same input gives the same page, and the other three files do not depend on it (criterion 6) (0.6992ms)
+✖ index.html shows the release notes (T-043) (10.3685ms)
+▶ build-site command
+  ✔ writes the four files into a new directory (criteria 1, 5) (432.9222ms)
+  ✔ a refusal prints one line, exits 1 and writes nothing (criterion 2) (330.767ms)
+  ﹣ the directory and its files are readable by everyone (criterion 5) (0.1141ms) # SKIP
+  ﹣ the modes are the same under a restrictive umask (criterion 5) (0.139ms) # SKIP
+  ﹣ refuses an output path that is a link to nothing (criterion 5) (0.0658ms) # SKIP
+  ✔ refuses an output directory that exists, empty or not (criterion 5) (1069.7174ms)
+  ✔ does not create missing parent directories (criterion 5) (418.0671ms)
+  ✔ a write that fails part-way leaves nothing behind (criterion 5) (4.7379ms)
+  ✔ a stream with a leading byte order mark builds like the parser reads it (criterion 1) (0.6984ms)
+  ✔ input that is not valid UTF-8 is refused, not repaired (criterion 2, rule 6) (320.8965ms)
+  ✔ usage errors exit 2 and keep the value on one line (criteria 2, 5) (3068.3014ms)
+✔ build-site command (5648.3432ms)
+ℹ tests 33
+ℹ suites 3
+ℹ pass 28
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 6843.7194
+
+✖ failing tests:
+
+test at tests\build-site.test.ts:176:3
+✖ every other invisible character is shown too, above U+FFFF in braces (criterion 3) (1.1712ms)
+  AssertionError [ERR_ASSERTION]: <!doctype html>
+  <html lang="en">
+  <head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-nCblJ0nx9g+IaGqE4wOnLTsT74zlBlJM41ioIJ4dNQY='; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tracenotes: release notes of this repository</title>
+  <style>
+  :root { color-scheme: light dark; --bg: #ffffff; --fg: #1c2024; --muted: #5f6b7a; --line: #e3e7ec; --accent: #0b62d6; --pill: #eef2f7; --warn: #b3261e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111418; --fg: #e6e9ed; --muted: #9aa5b1; --line: #262c33; --accent: #6cb0ff; --pill: #1c232b; --warn: #ff8a80; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .5rem; letter-spacing: -.01em; }
+  h2 { font-size: 1.05rem; margin: 2.25rem 0 .5rem; padding-bottom: .35rem; border-bottom: 1px solid var(--line); }
+  p { margin: .5rem 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover, a:focus { text-decoration: underline; }
+  code, .sha { font: .85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .lead { font-size: 1.1rem; }
+  .built, .files, footer { color: var(--muted); font-size: .9rem; }
+  .files a { margin-right: 1rem; white-space: nowrap; }
+  .release { margin: 2.5rem 0 0; font-size: 1.35rem; font-weight: 600; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .entry { padding: .4rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .entry:last-child { border-bottom: 0; }
+  .scope { display: inline-block; padding: 0 .45rem; border-radius: .6rem; background: var(--pill); color: var(--muted); font-size: .8rem; }
+  .sha, .pr { margin-left: .35rem; color: var(--muted); white-space: nowrap; }
+  .pr { font-size: .85rem; }
+  .note { margin: .25rem 0 0; padding-left: .75rem; border-left: 3px solid var(--warn); font-size: .9rem; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  </style>
+  </head>
+  <body>
+  <main>
+  <h1>tracenotes</h1>
+  <p class="lead">Release notes written from git history. tracenotes reads Conventional Commits, groups them into sections and links every entry to the commit it came from.</p>
+  <p>This page is its output for its own repository, rebuilt on every push to main.</p>
+  <p class="built">Built from commit <a href="https://github.com/example/project/commit/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"><code>bbbbbbb</code></a>: 1 commits, 1 shown, 0 ignored (merge commits).</p>
+  <p class="files"><a href="notes.md">notes.md</a><a href="notes.json">notes.json</a><a href="build.json">build.json</a><a href="https://github.com/example/project">repository</a></p>
+  <p class="release">Unreleased</p>
+  <section>
+  <h2>Features</h2>
+  <ul>
+  <li class="entry">a b​‍­ 　﻿⁠️󠀁c <a class="sha" href="https://github.com/example/project/commit/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb">bbbbbbb</a></li>
+  </ul>
+  </section>
+  <footer>
+  <p>No one wrote this page by hand. A workflow runs tracenotes on the full history of the main branch and publishes what it prints; the same notes are in notes.md and notes.json. The commits of every pull request are checked by tracenotes before they can be merged.</p>
+  </footer>
+  </main>
+  </body>
+  </html>
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:184:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\build-site.test.ts:195:3
+✖ a breaking note of several lines keeps its lines (criterion 1) (0.5515ms)
+  AssertionError [ERR_ASSERTION]: <!doctype html>
+  <html lang="en">
+  <head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-nCblJ0nx9g+IaGqE4wOnLTsT74zlBlJM41ioIJ4dNQY='; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tracenotes: release notes of this repository</title>
+  <style>
+  :root { color-scheme: light dark; --bg: #ffffff; --fg: #1c2024; --muted: #5f6b7a; --line: #e3e7ec; --accent: #0b62d6; --pill: #eef2f7; --warn: #b3261e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111418; --fg: #e6e9ed; --muted: #9aa5b1; --line: #262c33; --accent: #6cb0ff; --pill: #1c232b; --warn: #ff8a80; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .5rem; letter-spacing: -.01em; }
+  h2 { font-size: 1.05rem; margin: 2.25rem 0 .5rem; padding-bottom: .35rem; border-bottom: 1px solid var(--line); }
+  p { margin: .5rem 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover, a:focus { text-decoration: underline; }
+  code, .sha { font: .85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .lead { font-size: 1.1rem; }
+  .built, .files, footer { color: var(--muted); font-size: .9rem; }
+  .files a { margin-right: 1rem; white-space: nowrap; }
+  .release { margin: 2.5rem 0 0; font-size: 1.35rem; font-weight: 600; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .entry { padding: .4rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .entry:last-child { border-bottom: 0; }
+  .scope { display: inline-block; padding: 0 .45rem; border-radius: .6rem; background: var(--pill); color: var(--muted); font-size: .8rem; }
+  .sha, .pr { margin-left: .35rem; color: var(--muted); white-space: nowrap; }
+  .pr { font-size: .85rem; }
+  .note { margin: .25rem 0 0; padding-left: .75rem; border-left: 3px solid var(--warn); font-size: .9rem; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  </style>
+  </head>
+  <body>
+  <main>
+  <h1>tracenotes</h1>
+  <p class="lead">Release notes written from git history. tracenotes reads Conventional Commits, groups them into sections and links every entry to the commit it came from.</p>
+  <p>This page is its output for its own repository, rebuilt on every push to main.</p>
+  <p class="built">Built from commit <a href="https://github.com/example/project/commit/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"><code>bbbbbbb</code></a>: 1 commits, 1 shown, 0 ignored (merge commits).</p>
+  <p class="files"><a href="notes.md">notes.md</a><a href="notes.json">notes.json</a><a href="build.json">build.json</a><a href="https://github.com/example/project">repository</a></p>
+  <p class="release">Unreleased</p>
+  <section>
+  <h2>Breaking changes</h2>
+  <ul>
+  <li class="entry">drop the old flag <a class="sha" href="https://github.com/example/project/commit/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb">bbbbbbb</a><p class="note">use --new\u000a  it takes &lt;one&gt; value\u000a  and no more</p></li>
+  </ul>
+  </section>
+  <footer>
+  <p>No one wrote this page by hand. A workflow runs tracenotes on the full history of the main branch and publishes what it prints; the same notes are in notes.md and notes.json. The commits of every pull request are checked by tracenotes before they can be merged.</p>
+  </footer>
+  </main>
+  </body>
+  </html>
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:197:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -70,7 +70,8 @@ approval guard on `.github/workflows/**` and `scripts/**`.
 3. `build.json` is `{"schemaVersion": 1, "commit": "<sha>", "commits": <total>}` and holds no
    time, so the same commit always produces the same four files.
 4. `index.html` is a fixed page with links to the three files. It contains no text taken from
-   the commit history.
+   the commit history. *(Replaced Dec 2 by T-043: the page shows the notes, every value
+   escaped.)*
 5. Usage: `git log --format=<log format> | node scripts/build-site.ts --commit <sha>
    --repo-url <url> --out <dir>`. The run makes the output directory itself: a path that already
    exists is refused, empty or not, and a missing parent is not created (both exit 1). Taking the
