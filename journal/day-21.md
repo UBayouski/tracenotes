@@ -564,3 +564,50 @@ And the tool belongs in its own factory. Since this week a commit that tracenote
 read does not merge, the page is what tracenotes prints, and a release happens only at the
 number tracenotes computes. When it is wrong, the factory that builds it is the first to
 know.
+
+## After the submission: the loose ends (T-046)
+
+The human asked whether the story of the tool inside its own factory is a strong one. The
+agent's answer: real and checkable, but late (two of the four uses are two days old) and told
+in pieces. The human asked for the small things named in that answer, and for the item left
+from the page list of T-044, the release badge. Ticket `tickets/T-046-loose-ends.md`, issue #59.
+
+- **The page names the latest release.** `scripts/build-site.ts --release <tag>`; `pages.yml`
+  asks GitHub which version tags have a release in a first step before the checkout (the only
+  step with a token) and passes the nearest one on the commit's own line. The page says "when
+  this page was built": a release cannot start a rebuild, because it is made with the
+  workflow's own token. Red first (`evidence/day21/t046/01-tests-red.txt`, 5 failing). The
+  workflow's shell lines were run by hand with the real list and with an empty one.
+- **The phone width, at last.** A wrapper page with a 375-pixel frame can be captured where a
+  narrow window cannot. It found a fault on the first look: the five links under the tiles had
+  nothing between them, so the row could not wrap and "repository" ran off the screen
+  (`04-page-375-before.png`). A space between them; test red first against the old markup
+  (`05-tests-red-phone.txt`); `06-page-375-after.png`.
+- **The bot's subject.** The `(#52)` wart was the factory's own instruction: the prompt told
+  the bot to end its subject with the issue reference. It now asks for the ticket id and a
+  `Refs #n` line in the body, and says why.
+- **The story in one place:** `FACTORY.md`, "How the product became part of the factory", with
+  the four steps, the human's question of Dec 1 and the sentence that two of the uses are new.
+- **README:** two more examples (both run as written), the `## Unreleased` heading, the name in
+  `--help`.
+
+The ticket was reworded once by the agent before any review: criterion 1 said a page without
+the option is "as before, byte for byte", which the phone fix cannot keep. Before that fix the
+build without the option was compared with the live page and was identical.
+
+Qodo local review, issue #59 as the ticket (`evidence/day21/t046/local-review-1.json` to `-3.json`):
+
+| Review | Finding | Level | What it said | Outcome |
+|---|---|---|---|---|
+| 1 | e15d893f | Medium | A released tag the script refuses (`v1.2.3-rc.1`) would stop every Pages deployment, for an optional line. | The workflow passes only a plain version tag; anything else leaves the page without the line. |
+| 1 | 33f39394 | Low | Pages left prereleases out, the release workflow keeps them. | Read the same way in both. |
+| 1 | db3fb9ff | Low | A comment ended up above the wrong constant. | Moved. |
+| 2 | cc712630 | Medium | Only the nearest tag was looked at: a refused tag would hide an older release. | The search of `release.yml`: every merged version tag, plain and released, nearest on the commit's own line. Run by hand for four cases (`09-tag-search-by-hand.txt`). |
+| 2 | ce7c3e4d | Low | A test comment named a picture that had been renamed. | Corrected. |
+| 3 | f5ad5054 | Low | "The notes always start with `## Unreleased`" is not true of the JSON form. | Reworded after the last review; documentation only. |
+
+Two fix rounds. Review 3 introduced nothing but that Low. The same slip twice in one hour: a
+shell script written through a heredoc lost its backslashes, and the test that pinned the line
+lost them the same way and passed. Found by reading the file, not by the test.
+
+`npm run check`: 488 tests, 485 pass, 3 skipped.

@@ -31,15 +31,27 @@ export interface SiteInput {
   commit: string;
   /** Link base, `https://<host>/<owner>/<repo>`, as `render --repo-url` takes it. */
   repoUrl: string;
+  /** The latest release when the page is built, `v<major>.<minor>.<patch>`; the page names it. */
+  release?: string | undefined;
 }
 
-const USAGE = 'Usage: git log --format=<log format> | node scripts/build-site.ts --commit <sha> --repo-url <url> --out <dir>\n';
+/** A version tag as the release workflow accepts it. Nothing else reaches the page (T-046). */
+const RELEASE_TAG = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+
+const USAGE = 'Usage: git log --format=<log format> | node scripts/build-site.ts --commit <sha> --repo-url <url> --out <dir> [--release <tag>]\n';
 
 /** The line break of the page. */
 const NEWLINE = String.fromCodePoint(0x0a);
 
-// The one style sheet of the page. The Content-Security-Policy of the page names its hash, so
-// no other style and no script can run there, whatever a commit message holds.
+/**
+ * Added to the style only when the page names a release, so a page without one keeps its style
+ * and its hash. The policy names the hash of what the page carries: STYLE, or STYLE and this.
+ */
+const LATEST_STYLE = '.latest { display: inline-block; margin: .5rem 0 0; padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 1rem; font-size: .9rem; }\n';
+
+// The style sheet of the page (with LATEST_STYLE after it when a release is named). The
+// Content-Security-Policy of the page names its hash, so no other style and no script can run
+// there, whatever a commit message holds.
 const STYLE = `
 :root { color-scheme: light dark; --bg: #ffffff; --fg: #1c2024; --muted: #5f6b7a; --line: #e3e7ec; --accent: #0b62d6; --pill: #eef2f7; --warn: #b3261e; --feat: #1a7f37; --fix: #0b62d6; }
 @media (prefers-color-scheme: dark) {
@@ -155,8 +167,9 @@ function entryHtml(entry: NotesEntry): string {
  * @returns One HTML document with one inline style sheet, no script and nothing loaded from
  *          elsewhere. Every value from the document goes through htmlText. Deterministic.
  */
-function indexHtml(notes: NotesDocument, commit: string, repoUrl: string): string {
-  const styleHash = createHash('sha256').update(STYLE, 'utf8').digest('base64');
+function indexHtml(notes: NotesDocument, commit: string, repoUrl: string, release?: string): string {
+  const style = release === undefined ? STYLE : STYLE + LATEST_STYLE;
+  const styleHash = createHash('sha256').update(style, 'utf8').digest('base64');
   const { counts } = notes;
   const repo = htmlText(repoUrl);
   const lines = [
@@ -167,13 +180,17 @@ function indexHtml(notes: NotesDocument, commit: string, repoUrl: string): strin
     `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-${styleHash}'; base-uri 'none'; form-action 'none'">`,
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<title>tracenotes: release notes of this repository</title>',
-    `<style>${STYLE}</style>`,
+    `<style>${style}</style>`,
     '</head>',
     '<body>',
     '<main>',
     '<h1>tracenotes</h1>',
     '<p class="lead">Release notes written from git history. tracenotes reads Conventional Commits, groups them into sections and links every entry to the commit it came from.</p>',
     '<p>This page is its output for its own repository, rebuilt on every push to main.</p>',
+    // The tag was checked against RELEASE_TAG, so it is safe in a URL; it is escaped all the same.
+    ...(release === undefined ? [] : [
+      `<p class="latest">Latest release when this page was built: <a href="${repo}/releases/tag/${htmlText(release)}">${htmlText(release)}</a>. tracenotes decided its number and wrote its notes.</p>`,
+    ]),
     '<ul class="tiles">',
     `<li><b>${counts.total}</b> commits read</li>`,
     `<li><b>${counts.shown}</b> entries shown</li>`,
@@ -181,7 +198,7 @@ function indexHtml(notes: NotesDocument, commit: string, repoUrl: string): strin
     `<li><b>${notes.sections.length}</b> sections</li>`,
     '</ul>',
     `<p class="built">Built from commit <a href="${repo}/commit/${commit}"><code>${commit.slice(0, 7)}</code></a>. Ignored: commits whose message starts with &quot;Merge &quot;. Every other commit is an entry below.</p>`,
-    `<p class="files"><a href="notes.md">notes.md</a><a href="notes.json">notes.json</a><a href="build.json">build.json</a><a href="${repo}/releases">releases</a><a href="${repo}">repository</a></p>`,
+    `<p class="files"><a href="notes.md">notes.md</a> <a href="notes.json">notes.json</a> <a href="build.json">build.json</a> <a href="${repo}/releases">releases</a> <a href="${repo}">repository</a></p>`,
     `<p class="release">${htmlText(notes.title)}</p>`,
   ];
   for (const section of notes.sections) {
@@ -229,7 +246,10 @@ function indexHtml(notes: NotesDocument, commit: string, repoUrl: string): strin
  *         or its first commit is not `input.commit`.
  */
 export function buildSite(input: SiteInput): Map<string, string> {
-  const { stream, commit, repoUrl } = input;
+  const { stream, commit, repoUrl, release } = input;
+  if (release !== undefined && !RELEASE_TAG.test(release)) {
+    throw new RangeError(`invalid release ${shown(release)}: expected v<major>.<minor>.<patch>`);
+  }
   // The checks a published history must pass live in scripts/history.ts, shared with the
   // release (T-025).
   const log = readWholeHistory(stream, commit);
@@ -239,20 +259,21 @@ export function buildSite(input: SiteInput): Map<string, string> {
     ['notes.json', renderJson(groups, { repoUrl })],
     ['notes.md', renderMarkdown(groups, { repoUrl })],
     ['build.json', `${JSON.stringify(build, null, 2)}\n`],
-    ['index.html', indexHtml(notesDocument(groups, { repoUrl }), commit, repoUrl)],
+    ['index.html', indexHtml(notesDocument(groups, { repoUrl }), commit, repoUrl, release)],
   ]);
 }
 
-/** The three options of the command, each given exactly once. */
+/** The options of the command, each given at most once; `release` is the optional one. */
 interface Options {
   commit: string;
   repoUrl: string;
   out: string;
+  release?: string;
 }
 
 /** Reads the arguments. Returns the options, or the one-line reason they are not usable. */
 function readOptions(argv: string[]): Options | string {
-  const names = new Map([['--commit', 'commit'], ['--repo-url', 'repoUrl'], ['--out', 'out']] as const);
+  const names = new Map([['--commit', 'commit'], ['--repo-url', 'repoUrl'], ['--out', 'out'], ['--release', 'release']] as const);
   const values: Partial<Options> = {};
   for (let i = 0; i < argv.length; i += 2) {
     const arg = argv[i]!;
@@ -263,12 +284,12 @@ function readOptions(argv: string[]): Options | string {
     if (value === undefined) return `${arg} needs a value`;
     values[key] = value;
   }
-  const { commit, repoUrl, out } = values;
+  const { commit, repoUrl, out, release } = values;
   if (commit === undefined || repoUrl === undefined || out === undefined) {
     return '--commit, --repo-url and --out are all required';
   }
   if (!isCommit(commit)) return `invalid commit ${shown(commit)}: expected 40 lower-case hex characters`;
-  return { commit, repoUrl, out };
+  return release === undefined ? { commit, repoUrl, out } : { commit, repoUrl, out, release };
 }
 
 /**
@@ -295,7 +316,7 @@ export function main(
     } catch {
       throw new RangeError('the history on stdin is not valid UTF-8');
     }
-    files = buildSite({ stream, commit: options.commit, repoUrl: options.repoUrl });
+    files = buildSite({ stream, commit: options.commit, repoUrl: options.repoUrl, release: options.release });
   } catch (error) {
     return { code: 1, stderr: `error: ${reason(error)}\n` };
   }

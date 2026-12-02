@@ -1,0 +1,10 @@
+# the build step's tag search, taken from pages.yml and run in a throwaway clone at d70ffc9ee02ccb3745c7f574a3f69b2740e7a9c7
+## released list: v0.1.0
+picked: [--release v0.1.0]
+## a nearer local tag v0.2.0 without a release, and a stray v0.3.0-rc.1
+picked: [--release v0.1.0]
+## the same, with v0.2.0 released
+picked: [--release v0.2.0]
+## no release at all
+picked: []
+## local tags removed: v0.1.0 

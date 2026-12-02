@@ -323,6 +323,123 @@ describe('index.html at a glance (T-044)', () => {
   });
 });
 
+// tickets/T-046-loose-ends.md
+// The page names the latest release when the build is told one. Nothing else changes.
+describe('the latest release on the page (T-046)', () => {
+  const plain = buildSite({ stream, commit: head, repoUrl });
+  const args = (dir: string, ...more: string[]) => ['--commit', head, '--repo-url', repoUrl, '--out', dir, ...more];
+
+  test('with a release the page has one line naming it, linked to its release (criterion 1)', () => {
+    const files = buildSite({ stream, commit: head, repoUrl, release: 'v0.1.0' });
+    const html = files.get('index.html')!;
+    assert.ok(html.includes(
+      `<p class="latest">Latest release when this page was built: <a href="${repoUrl}/releases/tag/v0.1.0">v0.1.0</a>. tracenotes decided its number and wrote its notes.</p>`,
+    ), html);
+    assert.equal(html.split('class="latest"').length - 1, 1);
+  });
+
+  test('the policy still names the hash of the one style, which now has the rule for that line (criterion 1)', () => {
+    const html = buildSite({ stream, commit: head, repoUrl, release: 'v0.1.0' }).get('index.html')!;
+    const style = /<style>([\s\S]*?)<\/style>/.exec(html)![1]!;
+    assert.ok(style.includes('.latest {'));
+    const hash = createHash('sha256').update(style, 'utf8').digest('base64');
+    assert.ok(html.includes(`style-src 'sha256-${hash}'`));
+    assert.equal(plain.get('index.html')!.includes('.latest {'), false);
+  });
+
+  // Seen at 375 pixels (evidence/day21/t046/04-page-375-before.png): the links had nothing between
+  // them, so the row could not wrap and "repository" ran off the screen.
+  test('the file links can wrap: there is a space between them (criterion 4)', () => {
+    const html = plain.get('index.html')!;
+    const row = /<p class="files">(.*)<\/p>/.exec(html)![1]!;
+    assert.equal(row.split('</a> <a ').length, 5);
+    assert.equal(row.includes('</a><a '), false);
+  });
+
+  test('the other three files never change with the release (criterion 1)', () => {
+    const files = buildSite({ stream, commit: head, repoUrl, release: 'v12.0.3' });
+    for (const name of ['notes.json', 'notes.md', 'build.json']) assert.equal(files.get(name), plain.get(name), name);
+  });
+
+  test('without a release the page has no line for one and no style rule for it (criterion 1)', () => {
+    const html = plain.get('index.html')!;
+    assert.equal(html.includes('class="latest"'), false);
+    assert.equal(html.includes('Latest release'), false);
+    assert.equal(html.includes('.latest'), false);
+    assert.equal(buildSite({ stream, commit: head, repoUrl, release: undefined }).get('index.html'), html);
+  });
+
+  test('a release that is not v<major>.<minor>.<patch> is refused (criterion 1)', () => {
+    for (const bad of ['', '0.1.0', 'v1', 'v1.2', 'v01.2.3', 'v1.2.3-rc.1', 'v1.2.3 ', 'V1.2.3', 'v1.2.3"><script>', 'v1.2.3/../x', 'v1.2.3\n']) {
+      assert.throws(
+        () => buildSite({ stream, commit: head, repoUrl, release: bad }),
+        (error: unknown) => error instanceof RangeError && /^invalid release .*: expected v<major>\.<minor>\.<patch>$/.test(error.message) && !error.message.includes('\n'),
+        JSON.stringify(bad),
+      );
+    }
+  });
+
+  test('as a child process: --release reaches the page; a bad one exits 1 and writes nothing (criterion 1)', () => {
+    inTempDir(dir => {
+      const out = path.join(dir, 'site');
+      const good = run(script, args(out, '--release', 'v0.1.0'), stream);
+      assert.equal(good.stderr, '');
+      assert.equal(good.status, 0);
+      assert.ok(readFileSync(path.join(out, 'index.html'), 'utf8').includes('releases/tag/v0.1.0">v0.1.0</a>'));
+      const refused = path.join(dir, 'refused');
+      const bad = run(script, args(refused, '--release', 'latest'), stream);
+      assert.equal(bad.status, 1);
+      assert.equal(bad.stderr, 'error: invalid release "latest": expected v<major>.<minor>.<patch>\n');
+      assert.equal(existsSync(refused), false);
+      const twice = run(script, args(refused, '--release', 'v0.1.0', '--release', 'v0.2.0'), stream);
+      assert.equal(twice.status, 2);
+      assert.match(twice.stderr, /^error: --release given twice\n/);
+      assert.equal(existsSync(refused), false);
+    });
+  });
+});
+
+describe('pages.yml asks which tag is released before it builds (T-046)', () => {
+  const workflow = readFileSync(path.join(repoRoot, '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n');
+  const stepStarts = [...workflow.matchAll(/^      - /gm)].map(match => match.index);
+  const steps = stepStarts.map((start, index) => workflow.slice(start, stepStarts[index + 1] ?? workflow.length));
+  const build = steps.find(step => step.includes('scripts/build-site.ts'));
+
+  test('the workflow still only reads the repository (criterion 2)', () => {
+    assert.match(workflow, /^permissions:\n  contents: read\n/m);
+    assert.equal((workflow.match(/contents: write/g) ?? []).length, 0);
+  });
+
+  test('one step holds a token, it is the first, and it runs nothing from the repository (criterion 2)', () => {
+    const withToken = steps.filter(step => /github\.token|secrets\./.test(step));
+    assert.equal(withToken.length, 1);
+    assert.equal(withToken[0], steps[0]);
+    assert.ok(steps[1]!.includes('actions/checkout@'), 'the checkout comes after it');
+    assert.equal(/\bnode\b|npm|scripts\//.test(withToken[0]!), false);
+    assert.ok(withToken[0]!.includes(`gh api "repos/$REPO/releases" --paginate --jq '.[] | select(.draft | not) | .tag_name' > "$RUNNER_TEMP/released"`));
+  });
+
+  // Qodo local review finding cc712630: a nearer version tag without a release (refused, or its
+  // release still being made) must not hide an older release. The search is the one of
+  // release.yml: every merged version tag, kept only if plain and released, the nearest on the
+  // commit's own line wins.
+  test('the build passes --release only for the nearest released version tag on the commit\'s own line (criterion 2)', () => {
+    assert.ok(build, 'the build step');
+    assert.ok(build.includes('git rev-list --first-parent "$COMMIT" > "$RUNNER_TEMP/first-parent"'));
+    assert.ok(build.includes(`done < <(git tag --merged "$COMMIT" --list 'v*')`));
+    assert.ok(build.includes('if ! grep -qxF -- "$candidate" "$RUNNER_TEMP/released"; then continue; fi'));
+    assert.ok(build.includes(`line="$(grep -nxF -- "$at" "$RUNNER_TEMP/first-parent" | cut -d: -f1 || true)"`));
+    assert.equal(build.includes('git describe'), false);
+    // Qodo local review finding e15d893f: a tag the builder would refuse (v1.2.3-rc.1) must leave
+    // the page without the line, not stop the deployment.
+    assert.ok(build.includes(String.raw`if ! [[ "$candidate" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then continue; fi`));
+    assert.ok(build.includes('if [ -n "$tag" ]; then'));
+    assert.ok(build.includes(`release=(--release "$tag")`));
+    assert.ok(build.includes('--out _site "${release[@]}"'));
+    assert.equal(/github\.token|GH_TOKEN/.test(build), false);
+  });
+});
+
 describe('build-site command', () => {
   const args = (dir: string) => ['--commit', head, '--repo-url', repoUrl, '--out', dir];
 
