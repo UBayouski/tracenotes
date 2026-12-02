@@ -38,7 +38,10 @@ monitors read those files on a schedule; see `FACTORY.md`.
 
 Where the factory runs on its own product: the required `check` job runs `tracenotes check` on
 the commits of every pull request; the Pages workflow publishes the notes above; the
-`release-notes-audit` skill proves for a range that every commit is in the notes once.
+`release-notes-audit` skill proves for a range that every commit is in the notes once; and a
+version tag becomes a GitHub Release only when it is the version `tracenotes version` computes
+from the commits since the previous tag, with the notes `tracenotes render` writes for them
+(`.github/workflows/release.yml`).
 
 See `BACKLOG.md` for the plan, `journal/` for the daily log and `FACTORY.md` for how a change
 gets from a ticket to `main`.

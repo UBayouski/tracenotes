@@ -1,0 +1,210 @@
+▶ releaseNotes
+  ✔ the notes are the version line, what render prints without its heading, and a closing line (criterion 3) (1.9781ms)
+  ✔ a fix after a release is a patch; several triggering commits are counted (criterion 3) (0.5836ms)
+  ✔ refuses a tag that is not the version tracenotes computes, and names both (criterion 2) (0.6632ms)
+  ✔ refuses a range that makes no new version (criterion 2) (0.1262ms)
+  ✔ refuses a package version that is not the tag (criterion 2) (0.177ms)
+  ✔ refuses a tag that is not v and three numbers, as received (criterion 2, rule 6) (0.2085ms)
+  ✔ refuses a current version that version itself rejects (criterion 2) (0.1173ms)
+  ✔ refuses what the site build refuses: the same history checks (criterion 2) (0.3551ms)
+✔ releaseNotes (5.1375ms)
+▶ release command
+  ✔ writes the notes to the file and prints nothing (criterion 1) (79.5861ms)
+  ✔ a refusal prints one line, exits 1 and writes nothing (criterion 1) (75.5536ms)
+  ✔ does not write over a file that exists (criterion 1) (76.4345ms)
+  ✖ a write that fails part-way leaves no file behind (criterion 1) (1.6647ms)
+  ✔ input that is not valid UTF-8 is refused, not repaired (criterion 2, rule 6) (0.7559ms)
+  ✔ usage errors exit 2 and keep the value on one line (criterion 1) (0.1663ms)
+✖ release command (234.4733ms)
+▶ release.yml
+  ✔ it runs on a pushed version tag and on nothing else (criterion 4) (0.1287ms)
+  ✔ the workflow and the notes job can only read; only the release job can write (criterion 4) (0.156ms)
+  ✔ the release job checks nothing out and runs no code of the repository (criterion 4) (0.1651ms)
+  ✖ the release job makes the release only if the tag still points at the checked commit (criterion 4) (0.1007ms)
+  ✖ no expression is written into a script; values come through env (criterion 4) (2.4404ms)
+  ✔ the notes job fetches the whole history, keeps no credential and uses bash with pipefail (criterion 4) (0.1176ms)
+✖ release.yml (3.2415ms)
+▶ the notes job script on a real repository
+  ✖ the first tag: the whole history from 0.0.0 (criterion 4) (707.3113ms)
+  ✔ a later tag: only the commits since the previous version tag (criterion 4) (903.2203ms)
+  ✖ the previous release is the nearest version tag on the first-parent line (criterion 4) (934.967ms)
+  ✖ of two earlier releases the nearer one counts, not the higher one (criterion 4) (972.7277ms)
+  ✖ a tag that does not exist and a shallow clone are refused with a message (criterion 4) (406.4566ms)
+  ✔ a tag that is not the computed version makes no notes (criterion 4) (695.0054ms)
+  ✔ a tag whose commit is not on main makes no notes (criterion 4) (472.3102ms)
+  ✔ a tag name that is not a version is refused before git is asked (criterion 4) (330.6103ms)
+✖ the notes job script on a real repository (5423.1872ms)
+ℹ tests 28
+ℹ suites 4
+ℹ pass 21
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5800.1646
+
+✖ failing tests:
+
+test at tests\release.test.ts:147:3
+✖ a write that fails part-way leaves no file behind (criterion 1) (1.6647ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:154:14
+      at inTempDir (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:37:5)
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:148:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\release.test.ts:238:3
+✖ the release job makes the release only if the tag still points at the checked commit (criterion 4) (0.1007ms)
+  AssertionError [ERR_ASSERTION]: printf '%s' "$NOTES_B64" | base64 -d > "$RUNNER_TEMP/release-notes.md"
+  test -s "$RUNNER_TEMP/release-notes.md"
+  gh release create "$TAG" --repo "$REPO" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:241:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: -1,
+    expected: -1,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\release.test.ts:252:3
+✖ no expression is written into a script; values come through env (criterion 4) (2.4404ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(releaseJob.includes('          COMMIT: ${{ needs.notes.outputs.commit }}'))
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:259:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\release.test.ts:327:3
+✖ the first tag: the whole history from 0.0.0 (criterion 4) (707.3113ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + ''
+  - 'ddbeb8c757678371bb5427949544826b6a155db4'
+  
+      at file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:336:14
+      at inRepository (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:321:7)
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:328:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'ddbeb8c757678371bb5427949544826b6a155db4',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\release.test.ts:363:3
+✖ the previous release is the nearest version tag on the first-parent line (criterion 4) (934.967ms)
+  AssertionError [ERR_ASSERTION]: error: tag v0.1.1 is not the version tracenotes computes from 0.9.0: 0.10.0 (rule feat)
+  
+  
+  1 !== 0
+  
+      at file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:378:14
+      at inRepository (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:321:7)
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:364:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\release.test.ts:384:3
+✖ of two earlier releases the nearer one counts, not the higher one (criterion 4) (972.7277ms)
+  AssertionError [ERR_ASSERTION]: error: tag v0.1.6 is not the version tracenotes computes from 0.2.0: 0.2.1 (rule fix)
+  
+  
+  1 !== 0
+  
+      at file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:397:14
+      at inRepository (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:321:7)
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:385:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\release.test.ts:403:3
+✖ a tag that does not exist and a shallow clone are refused with a message (criterion 4) (406.4566ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + ''
+  - 'error: there is no tag v9.9.9\n'
+  
+      at file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:410:14
+      at inRepository (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:321:7)
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:404:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'error: there is no tag v9.9.9\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

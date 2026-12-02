@@ -1,0 +1,14 @@
+$ git log <format> origin/main | node scripts/release.ts --tag v0.1.0 --current 0.0.0 --commit <main> --package-version 0.1.0 --repo-url https://github.com/UBayouski/tracenotes --out notes.md
+exit 0
+main at a9e04e5; first 3 and last 3 lines of the notes:
+Version 0.1.0, after 0.0.0. Rule `feat`: A new feature (type feat) with no breaking change bumps the minor version. 15 commits triggered it.
+
+### Features
+...
+_107 of 137 commits shown; 30 merge commits ignored; 0 malformed records skipped._
+
+Version and notes by [tracenotes](https://github.com/UBayouski/tracenotes), from the commits of this release.
+
+$ the same with --tag v0.2.0 --package-version 0.2.0
+error: tag v0.2.0 is not the version tracenotes computes from 0.0.0: 0.1.0 (rule feat)
+exit 1

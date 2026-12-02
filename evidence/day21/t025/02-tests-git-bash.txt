@@ -1,0 +1,49 @@
+▶ releaseNotes
+  ✔ the notes are the version line, what render prints without its heading, and a closing line (criterion 3) (2.62ms)
+  ✔ a fix after a release is a patch; several triggering commits are counted (criterion 3) (0.2353ms)
+  ✔ refuses a tag that is not the version tracenotes computes, and names both (criterion 2) (0.687ms)
+  ✔ refuses a range that makes no new version (criterion 2) (0.1371ms)
+  ✔ refuses a package version that is not the tag (criterion 2) (0.2105ms)
+  ✔ refuses a tag that is not v and three numbers, as received (criterion 2, rule 6) (0.2069ms)
+  ✔ refuses a current version that version itself rejects (criterion 2) (0.1163ms)
+  ✔ refuses what the site build refuses: the same history checks (criterion 2) (0.333ms)
+✔ releaseNotes (5.4437ms)
+▶ release command
+  ✔ writes the notes to the file and prints nothing (criterion 1) (89.4975ms)
+  ✔ a refusal prints one line, exits 1 and writes nothing (criterion 1) (74.7797ms)
+  ✔ does not write over a file that exists (criterion 1) (75.959ms)
+  ✔ a write that fails part-way leaves no file behind (criterion 1) (1.346ms)
+  ✔ a file that cannot be closed is removed too (criterion 1) (0.8981ms)
+  ✔ a path that is taken is left alone: the writer is not called and nothing is removed (criterion 1) (1.1339ms)
+  ✔ input that is not valid UTF-8 is refused, not repaired (criterion 2, rule 6) (0.7831ms)
+  ✔ usage errors exit 2 and keep the value on one line (criterion 1) (0.1304ms)
+✔ release command (244.8945ms)
+▶ release.yml
+  ✔ it runs on a pushed version tag and on nothing else (criterion 4) (0.0895ms)
+  ✔ the workflow and the notes job can only read; only the release job can write (criterion 4) (0.1566ms)
+  ✔ the release job checks nothing out and runs no code of the repository (criterion 4) (0.2115ms)
+  ✔ the release job makes the release only if the tag still points at the checked commit (criterion 4) (0.4533ms)
+  ✔ no expression is written into a script; values come through env (criterion 4) (0.1152ms)
+  ✔ the notes job asks GitHub which tags are releases, before anything is checked out (criterion 4) (0.1509ms)
+  ✔ the notes job fetches the whole history, keeps no credential and uses bash with pipefail (criterion 4) (0.0815ms)
+✔ release.yml (1.4045ms)
+▶ the notes job script on a real repository
+  ✔ the first tag: the whole history from 0.0.0 (criterion 4) (730.5721ms)
+  ✔ a later tag: only the commits since the previous version tag (criterion 4) (1005.9197ms)
+  ✔ the previous release is the nearest version tag on the first-parent line (criterion 4) (1185.8362ms)
+  ✔ of two earlier releases the nearer one counts, not the higher one (criterion 4) (1192.9315ms)
+  ✔ a version tag without a release is not a previous release (criterion 4) (830.4656ms)
+  ✔ a tag that has a release already, and a tag with no commit since the last release, are refused with a message (criterion 4) (725.0502ms)
+  ✔ a tag that does not exist and a shallow clone are refused with a message (criterion 4) (632.8158ms)
+  ✔ a tag that is not the computed version makes no notes (criterion 4) (695.5594ms)
+  ✔ a tag whose commit is not on main makes no notes (criterion 4) (456.9929ms)
+  ✔ a tag name that is not a version is refused before git is asked (criterion 4) (326.4099ms)
+✔ the notes job script on a real repository (7782.9994ms)
+ℹ tests 33
+ℹ suites 4
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8133.6015

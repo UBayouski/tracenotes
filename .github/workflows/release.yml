@@ -1,0 +1,161 @@
+# T-025: the factory releases its product with its product.
+#
+# The human pushes a version tag (v0.1.0). tracenotes is asked two things about the commits
+# since the previous version tag: which version they make, and what their release notes are.
+# If the tag is that version, a GitHub Release is created for the tag with those notes. If it is
+# any other number, the run fails and there is no release. Nothing here moves or deletes a tag,
+# and nothing commits.
+#
+# The notes job reads the repository and holds no write permission. Its first step, before
+# anything is checked out, asks GitHub which tags are releases; that step alone sees the
+# read-only token. The release job holds the one permission a release needs and runs nothing
+# from the repository: it gets the notes and the commit they were made for as job outputs and
+# hands the notes to the gh CLI of the runner, after asking GitHub whether the tag still points
+# at that commit.
+#
+# A version tag is a previous release only if it has a GitHub Release. A tag this workflow
+# refused has none, so it does not stand in the way of the next, correct tag.
+#
+# A tag can point at any commit. Only a commit on the first-parent line of main is released:
+# that history went through the gates, and the next release looks for this tag on that line.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      commit: ${{ steps.notes.outputs.commit }}
+      notes: ${{ steps.notes.outputs.notes }}
+    steps:
+      - name: Which version tags have a release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api "repos/$REPO/releases" --paginate --jq '.[] | select(.draft | not) | .tag_name' > "$RUNNER_TEMP/released"
+
+      # The whole history with every branch and tag: the previous tag and main are needed.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+
+      # No `npm ci`: tracenotes has no runtime dependency and Node runs the TypeScript files.
+      - name: tracenotes decides the version and writes the notes
+        id: notes
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          version='(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
+          if ! printf '%s' "$TAG" | grep -Eqx "v$version"; then
+            echo "error: the tag is not v<major>.<minor>.<patch>" >&2
+            exit 1
+          fi
+          if grep -qxF -- "$TAG" "$RUNNER_TEMP/released"; then
+            echo "error: tag $TAG has a release already" >&2
+            exit 1
+          fi
+          if [ "$(git rev-parse --is-shallow-repository)" != "false" ]; then
+            echo "error: the clone is shallow; the whole history is needed" >&2
+            exit 1
+          fi
+          if ! commit="$(git rev-parse --verify --quiet "refs/tags/$TAG^{commit}")"; then
+            echo "error: there is no tag $TAG" >&2
+            exit 1
+          fi
+          # Main's own line, not any ancestor: a commit that came in through a merged branch
+          # is not where the next release looks for the previous one.
+          # Through a file, not a pipe: grep -q stops at the first match, git is then ended by
+          # the closed pipe, and with pipefail that reads as "not found".
+          git rev-list --first-parent refs/remotes/origin/main > "$RUNNER_TEMP/main-line"
+          if ! grep -qxF -- "$commit" "$RUNNER_TEMP/main-line"; then
+            echo "error: the commit of tag $TAG is not on the first-parent line of main" >&2
+            exit 1
+          fi
+          # The previous release: the nearest version tag on the first-parent line of this
+          # commit that has a GitHub Release, this tag left out. A version tag that came in
+          # through a merged branch is not on that line and is not a release of main. A version
+          # tag without a release was refused by an earlier run. With none, the release is the
+          # whole history and starts from 0.0.0.
+          git rev-list --first-parent "$commit" > "$RUNNER_TEMP/first-parent"
+          merged="$(git tag --merged "$commit" --list 'v*')"
+          previous=''
+          nearest=0
+          while IFS= read -r candidate; do
+            if [ -z "$candidate" ] || [ "$candidate" = "$TAG" ]; then continue; fi
+            if ! grep -qxF -- "$candidate" "$RUNNER_TEMP/released"; then continue; fi
+            at="$(git rev-parse --verify --quiet "refs/tags/$candidate^{commit}")"
+            line="$(grep -nxF "$at" "$RUNNER_TEMP/first-parent" | cut -d: -f1 || true)"
+            if [ -z "$line" ]; then continue; fi
+            if [ "$nearest" = 0 ] || [ "$line" -lt "$nearest" ]; then
+              nearest="$line"
+              previous="$candidate"
+            fi
+          done < <(printf '%s\n' "$merged" | { grep -Ex "v$version" || true; })
+          if [ -z "$previous" ]; then
+            range="$commit"
+            current='0.0.0'
+          else
+            range="$previous..$commit"
+            current="${previous#v}"
+            if [ "$(git rev-list --count "$range")" = 0 ]; then
+              echo "error: there is no commit between $previous and $TAG" >&2
+              exit 1
+            fi
+          fi
+          # The version exactly as package.json has it: command substitution would drop line
+          # breaks at its end, so a mark is printed after it and taken off again.
+          package="$(node -e 'process.stdout.write(String(JSON.parse(require("node:fs").readFileSync("package.json", "utf8")).version))'; printf x)"
+          package="${package%x}"
+          git log --format='%H%x1f%an%x1f%aI%x1f%B%x1e' "$range" \
+            | node scripts/release.ts --tag "$TAG" --current "$current" --commit "$commit" \
+                --package-version "$package" --repo-url "$REPO_URL" --out "$RUNNER_TEMP/release-notes.md"
+          {
+            echo "commit=$commit"
+            echo "notes=$(base64 -w 0 "$RUNNER_TEMP/release-notes.md")"
+          } >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: notes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+          COMMIT: ${{ needs.notes.outputs.commit }}
+          NOTES_B64: ${{ needs.notes.outputs.notes }}
+        run: |
+          printf '%s' "$NOTES_B64" | base64 -d > "$RUNNER_TEMP/release-notes.md"
+          test -s "$RUNNER_TEMP/release-notes.md"
+          # The notes were made for one commit. A tag moved since then gets no release.
+          now="$(gh api "repos/$REPO/commits/refs/tags/$TAG" --jq .sha)"
+          if [ "$now" != "$COMMIT" ]; then
+            echo "error: tag $TAG points at $now now, the notes were made for $COMMIT" >&2
+            exit 1
+          fi
+          gh release create "$TAG" --repo "$REPO" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"

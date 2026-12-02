@@ -1,0 +1,13 @@
+# Which GitHub API call gives the commit of a tag, lightweight or annotated? Asked on two public repositories, Dec 2.
+$ gh api repos/cli/cli/git/ref/tags/v2.40.0   (a lightweight tag)
+commit 54d56cab3a0882b43ac794df59924dc3f93bb75c
+$ gh api repos/git/git/git/ref/tags/v2.45.0   (an annotated tag; its commit is 786a3e4b...)
+tag 8be58deda2ccce7d036072ec34439f9fad88204f
+$ gh api repos/cli/cli/commits/tags/v2.40.0 --jq .sha
+54d56cab3a0882b43ac794df59924dc3f93bb75c
+$ gh api repos/git/git/commits/tags/v2.45.0 --jq .sha
+{"message":"No commit found for SHA: tags/v2.45.0","documentation_url":"https://docs.github.com/rest/commits/commits#get-a-commit","status":"422"}gh: No commit found for SHA: tags/v2.45.0 (HTTP 422)
+$ gh api repos/cli/cli/commits/refs/tags/v2.40.0 --jq .sha
+54d56cab3a0882b43ac794df59924dc3f93bb75c
+$ gh api repos/git/git/commits/refs/tags/v2.45.0 --jq .sha
+786a3e4b8d754d2b14b1208b98eeb0a554ef19a8

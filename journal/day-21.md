@@ -240,12 +240,111 @@ At `92d5d43` (agent commit, backlog row): three checks green; the commit check p
 
 Three local reviews did not find 76a5f9ca; the review of the pull request did.
 
-### T-025: ticket only so far
+At `13d7c3b` (agent commit, the fix): three checks green, merge state `CLEAN`; Qodo review 2
+complete at that head, 76a5f9ca and fba75d7d implemented
+(`evidence/day21/pr49/review-2-extended.json`). The human asked for the Low to be dismissed
+before merging; 491cd907 is recorded as `intentional` (`review-3-after-dismissal.json`).
+Quality gate on the pull request: **MET**, one fix round of three. Merged by the human as
+`a9e04e5`.
 
-Issue #48, `tickets/T-025-release-on-tag.md`. The backlog row from Nov 4 said "CHANGELOG on
-tag"; the investigation turned it into a GitHub Release on tag (no workflow may commit to
-`main`) and added a version check: from the whole history `tracenotes version --current 0.0.0`
-computes `0.1.0`, the number `package.json` already has.
+After the merge: the Pages run for `a9e04e5` is green, `build.json` names that commit, and the
+live page shows 107 entries, the number `notes.json` counts as shown
+(`evidence/day21/t043/05-live-page.png`, `08-live-after-merge.txt`).
+
+### T-025: tracenotes decides the version and writes the notes of its own release
+
+Issue #48. The backlog row from Nov 4 said "CHANGELOG on tag". The investigation changed it:
+
+- No workflow here may commit to `main`, so no `CHANGELOG.md`. A GitHub Release needs no commit.
+- The first draft only wrote notes. The ticket adds the part that makes the product a gate
+  again: the tag must be the version `tracenotes version` computes from the commits since the
+  previous version tag. From the whole history and `0.0.0` it computes `0.1.0`, the number
+  `package.json` has had since Day 1.
+- Two jobs, as in `pages.yml`: `notes` reads the repository and has no token; `release` has
+  `contents: write`, checks nothing out and runs no repository code. The notes cross as one
+  base64 line in a job output, so no new action and no new pin.
+
+Built on branch `t-025-release-on-tag`: `scripts/release.ts`, `scripts/history.ts` (the
+history checks of the site build, moved so both use them; `tests/build-site.test.ts` passes
+unchanged), `.github/workflows/release.yml`, `tests/release.test.ts`, the release rule in
+`AGENTS.md`, a gate row, a diagram branch and a known gap in `FACTORY.md`, a sentence in
+`README.md`.
+
+- Red first: the test file could not load without the script (`evidence/day21/t025/01-tests-red.txt`).
+  Three expectations in the agent's own tests were wrong and were corrected against the output
+  (an option given twice, the word "feat" inside the text of the fix rule, how JSON shows a
+  line break); the code did not change for them.
+- `npm run check` on Windows: 459 tests, 456 pass, 3 skipped (`03-check-green.txt`). The five
+  tests that run the job's script in real repositories are skipped on Windows; through Git
+  Bash with the platform check overridden: 23 of 23 (`02-tests-git-bash.txt`). Their first real
+  Linux run is `check (ubuntu-latest)` on the pull request.
+- By hand on the real history at `a9e04e5` (`04-by-hand.txt`): `--tag v0.1.0` exits 0 and the
+  notes start "Version 0.1.0, after 0.0.0. Rule `feat`"; `--tag v0.2.0` exits 1 with "tag
+  v0.2.0 is not the version tracenotes computes from 0.0.0: 0.1.0 (rule feat)".
+- Not verified, and not verifiable before the merge: the workflow itself. A tag push is its
+  only trigger, so its first run is the first release. Every refusal in it leaves no release.
+Qodo local review (gate 3), issue #48 as the ticket (`evidence/day21/t025/local-review-1.json`
+to `-4.json`). Nine findings and one reviewer comment in three reviews, every one valid:
+
+| Review | Finding | Level | What it said | Outcome |
+|---|---|---|---|---|
+| 1 | 27adf087 | Medium | "Previous release" was the highest version tag anywhere in the history; a tag merged in from a side branch sets the wrong range. | Now the nearest version tag on the first-parent line. Two tests on real repositories. Resolved. |
+| 1 | be593d49 | Medium | A tag moved between the two jobs gets notes made for another commit. | The release job asks GitHub which commit the tag points at and stops if it changed. Resolved. |
+| 1 | 9b85b5c2 | Medium | A write that fails half-way leaves a file that blocks a retry. | The file is removed. Resolved (and see 29bcf32d). |
+| 1 | 3861776a | Medium | The pre-tag command in `AGENTS.md` had no form for the first release. | Added. Resolved. |
+| 1 | f9b33850 | Low | A shallow clone and a missing tag stopped the step without a word. | Both print an error line. Resolved. |
+| 2 | 29bcf32d | Medium | The new clean-up could remove a file this run did not make. | The path is taken with an exclusive open first; only then is the file this run's. Resolved. |
+| 2 | d78dd321 | Medium | A refused tag becomes the "previous release" and blocks every later one. | Only a version tag that has a GitHub Release counts. The first step of the notes job lists them, before the checkout, and is the only step with the read-only token. Resolved. |
+| 2 | comment | | "I couldn't verify whether GitHub accepts `tags/<name>` in the release job's request." | **It does not, for an annotated tag** (422). Asked on two public repositories (`06-tag-api.txt`); `commits/refs/tags/<name>` works for both kinds. Without the reviewer's doubt the first release would have failed, or passed only because the tag happened to be lightweight. |
+| 3 | db51671c | Medium | The documents said a rerun on the same tag picks up a fix. It reads the same commit again. | Corrected in `FACTORY.md`, `AGENTS.md` and the ticket. |
+| 3 | 2c8928b6 | Low | A failed close after a complete write leaves the file. | Removed like a failed write; test. |
+
+Red runs for each round: `05-tests-red-review-1.txt` (7 of 28), `07-tests-red-review-2.txt`
+(6 of 32), `08-tests-red-review-3.txt` (1 of 23 on Windows). After round 3: `npm run check`
+464 tests, 461 pass, 3 skipped; the script tests through Git Bash 33 of 33.
+
+Review 4: nothing introduced, nothing open (`local-review-4.json`). Quality gate on the
+uncommitted change: **MET**.
+
+Three fix rounds used of three. The agent wrote the workflow in one pass and the reviews found
+a real fault in it three times in a row; none of them would have shown before the first tag.
+
+PR 51, https://github.com/UBayouski/tracenotes/pull/51, opened by the human (body `Closes #48`).
+`ticket-link` is red on the first commit as designed; the agent set the backlog row to
+`done (PR 51)`. Prediction: no "Qodo approved" label (workflows and scripts are inside the
+approval guard).
+
+Checks at `de1754c`: `check (ubuntu-latest)`, `check (windows-latest)` and `ticket-link`
+green. The workflow script's tests ran on real Linux for the first time and passed; the commit
+gate printed `checked 2: 2 passed`. No "Qodo approved" label, as predicted.
+
+Qodo PR review at `de1754c` (`evidence/day21/pr51/review-1-extended.json`): seven findings,
+all Medium, after four clean-ending local reviews of the same files.
+
+| Finding | What it said | Outcome |
+|---|---|---|
+| 1b00b7e8 | A rejected `--repo-url` is quoted in the error, and a URL can carry a token. | The command checks the URL first and prints what it expects, nothing of the value. Test. |
+| ecffb05e | The notes give a count of triggering commits, not the commits (project rule 3). | The lead names every triggering commit, linked. Test. |
+| 641219c0 | A tag on a commit that came in through a merged branch gets a release, and the next release never finds it. | Only a commit on the first-parent line of main is released. Test on a real repository. The ticket's criterion was tightened to match and says so. |
+| ed5d4466 | `$(node -p ...)` drops line breaks, so a version `"0.1.0
+"` equals the tag. | The version is passed exactly as written. Test on a real repository. |
+| 360fcd5d | After a failed close the descriptor may still be open; on Windows the file then cannot be removed. | The descriptor is closed again before the removal, whichever step failed. No new test: the failure cannot be made on demand; the existing close test still passes. |
+| 9d83b38a | The command's boundary is not tested in `tests/cli.test.ts`. | Two child-process cases added (usage errors, empty stdin), in `tests/release.test.ts` next to the script's other tests, as for `scripts/build-site.ts`. Whether that answers the rule is the human's ruling. |
+| 3a67374a | Between the tag check and `gh release create` the tag can still be moved. | Open: no command binds a release to a commit for an existing tag. The human's ruling. |
+
+Red first: `evidence/day21/pr51/02-tests-red-review-1.txt` (7 of 38 through Git Bash). After:
+`03-check-green.txt`.
+
+The fix commit `aafed6b` was red on Linux only (`evidence/day21/pr51/04-linux-red.txt`): the new
+first-parent check piped `git rev-list` into `grep -q`. grep stops at the first match, git is
+ended by the closed pipe, and under `pipefail` that reads as "not on main". Git Bash on Windows
+did not show it. The list now goes through a file. Caught by the Linux job before any tag: the
+same fault in the real run would have refused the first release.
+
+Qodo at `2b6a709` (`review-3-extended.json`): six of seven implemented, 9d83b38a among them, so
+the child-process cases in `tests/release.test.ts` answered the rule. 3a67374a stayed open. The
+human ruled "dismiss": a known gap, only the owner pushes tags, `FACTORY.md` lists it. Dismissed
+as intentional with that explanation (`review-4-after-dismissal.json`).
 
 ## The fresh ticket
 

@@ -16,8 +16,9 @@ import { createHash } from 'node:crypto';
 import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { groupGitLog, notesDocument, parseGitLog, RECORD_SEPARATOR, renderJson, renderMarkdown } from '../src/index.ts';
+import { groupGitLog, notesDocument, renderJson, renderMarkdown } from '../src/index.ts';
 import type { NotesDocument, NotesEntry } from '../src/index.ts';
+import { isCommit, readWholeHistory, reason, shown } from './history.ts';
 
 /** The names of the files a build produces, in the order they are written. */
 export const SITE_FILES = ['notes.json', 'notes.md', 'build.json', 'index.html'] as const;
@@ -32,7 +33,6 @@ export interface SiteInput {
   repoUrl: string;
 }
 
-const COMMIT = /^[0-9a-f]{40}$/;
 const USAGE = 'Usage: git log --format=<log format> | node scripts/build-site.ts --commit <sha> --repo-url <url> --out <dir>\n';
 
 /** The line break of the page. */
@@ -174,14 +174,6 @@ function indexHtml(notes: NotesDocument, commit: string, repoUrl: string): strin
 }
 
 /**
- * Shows a value from the input inside a one-line message: JSON quoting, and every character
- * outside printable ASCII as a `\uXXXX` escape, so the value cannot start a second line.
- */
-function shown(value: string): string {
-  return JSON.stringify(value).replace(/[^\x20-\x7e]/g, ch => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`);
-}
-
-/**
  * Builds the site in memory.
  *
  * @param input The stream, the commit it must start at and the link base. Nothing is trimmed.
@@ -196,37 +188,9 @@ function shown(value: string): string {
  */
 export function buildSite(input: SiteInput): Map<string, string> {
   const { stream, commit, repoUrl } = input;
-  if (!COMMIT.test(commit)) {
-    throw new RangeError(`invalid commit ${shown(commit)}: expected 40 lower-case hex characters`);
-  }
-  if (stream === '') throw new RangeError('the history has no commit');
-  // The framing is checked here, on the stream as received, because the parser is lenient in two
-  // places: it drops a record that is only whitespace (T-040) and it reads a last record that
-  // has no terminator. Either would let a history through that was not read in full (Qodo local
-  // review finding 7cb90af9). `git log` ends every record with the terminator and a line feed.
-  // A leading byte order mark is left to the parser, which drops it on purpose (a PowerShell
-  // pipe adds one, Day 3); it sits inside the first record and changes no count here.
-  const records = stream.split(RECORD_SEPARATOR);
-  const tail = records.pop();
-  // After the last terminator: nothing, or the one line break `git log` prints, which a Windows
-  // shell may have turned into CR LF. The parser reads both (PR 44 review finding f553217c).
-  if (records.length === 0 || (tail !== '' && tail !== '\n' && tail !== '\r\n')) {
-    throw new RangeError('the history does not end with a record terminator');
-  }
-  const log = parseGitLog(stream);
-  if (log.malformed.length > 0) {
-    const first = log.malformed[0]!;
-    const noun = log.malformed.length === 1 ? 'record' : 'records';
-    throw new RangeError(`the history has ${log.malformed.length} malformed ${noun}; first: ${shown(first.reason)}`);
-  }
-  if (log.commits.length !== records.length) {
-    throw new RangeError(`the history has ${records.length} records but ${log.commits.length} commits`);
-  }
-  const first = log.commits[0];
-  if (first === undefined) throw new RangeError('the history has no commit');
-  if (first.sha !== commit) {
-    throw new RangeError(`the history starts at ${first.sha}, not at ${commit}`);
-  }
+  // The checks a published history must pass live in scripts/history.ts, shared with the
+  // release (T-025).
+  const log = readWholeHistory(stream, commit);
   const groups = groupGitLog(log);
   const build = { schemaVersion: 1, commit, commits: log.commits.length };
   return new Map<string, string>([
@@ -261,14 +225,8 @@ function readOptions(argv: string[]): Options | string {
   if (commit === undefined || repoUrl === undefined || out === undefined) {
     return '--commit, --repo-url and --out are all required';
   }
-  if (!COMMIT.test(commit)) return `invalid commit ${shown(commit)}: expected 40 lower-case hex characters`;
+  if (!isCommit(commit)) return `invalid commit ${shown(commit)}: expected 40 lower-case hex characters`;
   return { commit, repoUrl, out };
-}
-
-/** The error's own message on one line; a system error keeps its code. */
-function reason(error: unknown): string {
-  const text = error instanceof Error ? error.message : String(error);
-  return text.replace(/[^\x20-\x7e]/g, ch => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`);
 }
 
 /**

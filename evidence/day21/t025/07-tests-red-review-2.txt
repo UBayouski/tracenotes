@@ -1,0 +1,196 @@
+▶ releaseNotes
+  ✔ the notes are the version line, what render prints without its heading, and a closing line (criterion 3) (2.5664ms)
+  ✔ a fix after a release is a patch; several triggering commits are counted (criterion 3) (0.2414ms)
+  ✔ refuses a tag that is not the version tracenotes computes, and names both (criterion 2) (0.7148ms)
+  ✔ refuses a range that makes no new version (criterion 2) (0.1523ms)
+  ✔ refuses a package version that is not the tag (criterion 2) (0.2402ms)
+  ✔ refuses a tag that is not v and three numbers, as received (criterion 2, rule 6) (0.2246ms)
+  ✔ refuses a current version that version itself rejects (criterion 2) (0.1222ms)
+  ✔ refuses what the site build refuses: the same history checks (criterion 2) (0.3906ms)
+✔ releaseNotes (5.612ms)
+▶ release command
+  ✔ writes the notes to the file and prints nothing (criterion 1) (102.2231ms)
+  ✔ a refusal prints one line, exits 1 and writes nothing (criterion 1) (81.4472ms)
+  ✔ does not write over a file that exists (criterion 1) (78.5121ms)
+  ✖ a write that fails part-way leaves no file behind (criterion 1) (1.4695ms)
+  ✖ a path that is taken is left alone: the writer is not called and nothing is removed (criterion 1) (1.0347ms)
+  ✔ input that is not valid UTF-8 is refused, not repaired (criterion 2, rule 6) (0.8152ms)
+  ✔ usage errors exit 2 and keep the value on one line (criterion 1) (0.1455ms)
+✖ release command (266.0039ms)
+▶ release.yml
+  ✔ it runs on a pushed version tag and on nothing else (criterion 4) (0.1189ms)
+  ✔ the workflow and the notes job can only read; only the release job can write (criterion 4) (0.1646ms)
+  ✔ the release job checks nothing out and runs no code of the repository (criterion 4) (0.1949ms)
+  ✖ the release job makes the release only if the tag still points at the checked commit (criterion 4) (0.1258ms)
+  ✔ no expression is written into a script; values come through env (criterion 4) (0.1023ms)
+  ✖ the notes job asks GitHub which tags are releases, before anything is checked out (criterion 4) (0.3592ms)
+  ✔ the notes job fetches the whole history, keeps no credential and uses bash with pipefail (criterion 4) (0.1214ms)
+✖ release.yml (1.3479ms)
+▶ the notes job script on a real repository
+  ✔ the first tag: the whole history from 0.0.0 (criterion 4) (734.2105ms)
+  ✔ a later tag: only the commits since the previous version tag (criterion 4) (969.5771ms)
+  ✔ the previous release is the nearest version tag on the first-parent line (criterion 4) (1180.2904ms)
+  ✔ of two earlier releases the nearer one counts, not the higher one (criterion 4) (1243.1917ms)
+  ✖ a version tag without a release is not a previous release (criterion 4) (996.0475ms)
+  ✖ a tag that has a release already, and a tag with no commit since the last release, are refused with a message (criterion 4) (788.1215ms)
+  ✔ a tag that does not exist and a shallow clone are refused with a message (criterion 4) (611.7032ms)
+  ✔ a tag that is not the computed version makes no notes (criterion 4) (710.2146ms)
+  ✔ a tag whose commit is not on main makes no notes (criterion 4) (457.298ms)
+  ✔ a tag name that is not a version is refused before git is asked (criterion 4) (391.3952ms)
+✖ the notes job script on a real repository (8082.7753ms)
+ℹ tests 32
+ℹ suites 4
+ℹ pass 26
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8478.0793
+
+✖ failing tests:
+
+test at tests\release.test.ts:147:3
+✖ a write that fails part-way leaves no file behind (criterion 1) (1.4695ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^error: cannot write to "[^\n]*": ENOSPC: no space left on device, write\n$/. Input:
+  
+  `error: cannot write to "<home>\\\\AppData\\\\Local\\\\Temp\\\\tracenotes-release-2OTQmZ\\\\notes.md": The "fd" argument must be of type number. Received type string ('<home>\\AppData\\Lo...')\n`
+  
+      at file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:155:14
+      at inTempDir (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:37:5)
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:148:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `error: cannot write to "<home>\\\\AppData\\\\Local\\\\Temp\\\\tracenotes-release-2OTQmZ\\\\notes.md": The "fd" argument must be of type number. Received type string ('<home>\\AppData\\Lo...')\n`,
+    expected: /^error: cannot write to "[^\n]*": ENOSPC: no space left on device, write\n$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\release.test.ts:162:3
+✖ a path that is taken is left alone: the writer is not called and nothing is removed (criterion 1) (1.0347ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /EEXIST/. Input:
+  
+  'error: cannot write to "<home>\\\\AppData\\\\Local\\\\Temp\\\\tracenotes-release-miuxy3\\\\notes.md": must not be called\n'
+  
+      at file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:172:14
+      at inTempDir (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:37:5)
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:163:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'error: cannot write to "<home>\\\\AppData\\\\Local\\\\Temp\\\\tracenotes-release-miuxy3\\\\notes.md": must not be called\n',
+    expected: /EEXIST/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\release.test.ts:263:3
+✖ the release job makes the release only if the tag still points at the checked commit (criterion 4) (0.1258ms)
+  AssertionError [ERR_ASSERTION]: printf '%s' "$NOTES_B64" | base64 -d > "$RUNNER_TEMP/release-notes.md"
+  test -s "$RUNNER_TEMP/release-notes.md"
+  # The notes were made for one commit. A tag moved since then gets no release.
+  now="$(gh api "repos/$REPO/commits/tags/$TAG" --jq .sha)"
+  if [ "$now" != "$COMMIT" ]; then
+    echo "error: tag $TAG points at $now now, the notes were made for $COMMIT" >&2
+    exit 1
+  fi
+  gh release create "$TAG" --repo "$REPO" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:268:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: -1,
+    expected: -1,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\release.test.ts:292:3
+✖ the notes job asks GitHub which tags are releases, before anything is checked out (criterion 4) (0.3592ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0'
+  - '      - name: Which version tags have a release'
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:294:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0',
+    expected: '      - name: Which version tags have a release',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\release.test.ts:447:3
+✖ a version tag without a release is not a previous release (criterion 4) (996.0475ms)
+  AssertionError [ERR_ASSERTION]: error: tag v0.1.0 is not the version tracenotes computes from 0.2.0: 0.2.1 (rule fix)
+  
+  
+  1 !== 0
+  
+      at file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:456:14
+      at inRepository (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:365:7)
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:448:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\release.test.ts:462:3
+✖ a tag that has a release already, and a tag with no commit since the last release, are refused with a message (criterion 4) (788.1215ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'error: the history has no commit\n'
+  - 'error: tag v0.1.0 has a release already\n'
+             ^
+  
+      at file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:470:14
+      at inRepository (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:365:7)
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:463:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'error: the history has no commit\n',
+    expected: 'error: tag v0.1.0 has a release already\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
