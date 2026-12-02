@@ -1,0 +1,74 @@
+▶ the commit check in check.yml
+  ✔ the step exists and runs only for a pull request, on the Linux job (criteria 1, 2) (0.4401ms)
+  ✔ it pipes the commits the pull request adds into tracenotes check (criterion 1) (0.1732ms)
+  ✔ no expression is written into the script (criterion 3) (0.5072ms)
+  ✔ a failing git command fails the step: bash with pipefail (criterion 3) (0.0991ms)
+  ✔ the checkout fetches the whole history and keeps no credential (criterion 3) (0.1269ms)
+  ✔ typecheck and tests still run for every event and system (criterion 2) (0.0717ms)
+✔ the commit check in check.yml (2.1273ms)
+▶ a retargeted pull request is checked again
+  ✔ the workflow listens to edits of a pull request (0.0982ms)
+  ✖ no edit skips the job: it has no condition of its own (1.0278ms)
+  ✖ every run of a pull request is in one concurrency group, so the last one reports (0.2595ms)
+✖ a retargeted pull request is checked again (1.5703ms)
+﹣ the step script on a real repository (0.0345ms) # SKIP
+ℹ tests 9
+ℹ suites 3
+ℹ pass 7
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 113.9813
+
+✖ failing tests:
+
+test at tests\commit-gate.test.ts:95:3
+✖ no edit skips the job: it has no condition of its own (1.0278ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   "    if: github.event.action != 'edited' || github.event.changes.base != null"
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/commit-gate.test.ts:99:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ "    if: github.event.action != 'edited' || github.event.changes.base != null" ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\commit-gate.test.ts:102:3
+✖ every run of a pull request is in one concurrency group, so the last one reports (0.2595ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + "  group: check-${{ github.event.pull_request.number || github.sha }}${{ github.event.action == 'edited' && github.event.changes.base == null && '-edit' || '' }}"
+  - '  group: check-${{ github.event.pull_request.number || github.sha }}'
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/commit-gate.test.ts:105:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "  group: check-${{ github.event.pull_request.number || github.sha }}${{ github.event.action == 'edited' && github.event.changes.base == null && '-edit' || '' }}",
+    expected: '  group: check-${{ github.event.pull_request.number || github.sha }}',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -8,8 +8,8 @@
 # The script does not read the pull request body. It asks GitHub which issues the pull request
 # will close (GraphQL closingIssuesReferences): one request, at most 20 issues.
 #
-# It runs on `edited` too, so that fixing the title or body reruns it. It is a separate workflow
-# from check.yml so that such an edit does not rerun the Linux and Windows test jobs.
+# It runs on `edited` too, so that fixing the title or body reruns it. check.yml runs on the
+# same edits since T-042, for another reason: a change of the base branch is an edit.
 #
 # The PR title reaches the script through an environment variable, never through shell
 # interpolation, and the script prints none of the title or the issue titles back.

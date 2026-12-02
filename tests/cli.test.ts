@@ -838,6 +838,27 @@ describe('cli check (T-009)', () => {
     assert.equal(stdout, 'skip 1111111 merge commit\nskip 2222222 merge commit\nchecked 2: 0 passed, 0 failed, 2 skipped, 0 malformed\n');
   });
 
+  // T-042, Qodo local review finding 28431eb9: an ordinary commit titled "Merge ..." slipped
+  // through a gate that had already removed the real merge commits with git.
+  test('--no-merge-skip checks a header that starts with Merge like any other (T-042)', () => {
+    const stream = rec('1', 'Merge feature branch\n') + rec('2', 'feat: a\n');
+    assert.equal(runCli(['check'], stream).code, 0);
+    const { code, stdout, stderr } = runCli(['check', '--no-merge-skip'], stream);
+    assert.equal(stderr, '');
+    assert.equal(code, 1);
+    assert.equal(stdout, 'fail 1111111 "Merge feature branch"\nchecked 2: 1 passed, 1 failed, 0 skipped, 0 malformed\n');
+  });
+
+  test('--no-merge-skip twice, or any other option, is a usage error (T-042)', () => {
+    for (const args of [['check', '--no-merge-skip', '--no-merge-skip'], ['check', '--no-merge-skip', '--strict'], ['check', '--strict']]) {
+      const { code, stdout, stderr } = runCli(args, rec('1', 'feat: a\n'));
+      assert.equal(code, 2, args.join(' '));
+      assert.equal(stdout, '');
+      assert.match(stderr, usage);
+    }
+    assert.match(runCli(['--help'], '').stdout, /tracenotes check \[--no-merge-skip\]/);
+  });
+
   test('lines come in the order fail, malformed, skip, summary (criterion 3, finding 15aa08e5)', () => {
     const stream = rec('1', 'Merge pull request #1 from o/b\n') + 'ABCDEF\u001fM\u001f2026-11-04T12:00:00Z\u001fchore: x\u001e\n' + rec('2', 'bad header\n');
     const { code, stdout } = runCli(['check'], stream);
@@ -924,7 +945,7 @@ describe('cli check (T-009)', () => {
   });
 
   test('usage documents check (criterion 7)', () => {
-    assert.match(runCli(['--help']).stdout, /tracenotes check {2,}/);
+    assert.match(runCli(['--help']).stdout, /tracenotes check \[--no-merge-skip\]\n {2,}Check that every commit/);
   });
 });
 

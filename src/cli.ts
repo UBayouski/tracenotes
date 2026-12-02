@@ -45,10 +45,14 @@ Usage:
                                 Recommend the next version from a git log stream
                                 (same input as log) and print JSON with the rule
                                 and the commits that triggered it.
-  tracenotes check              Check that every commit in a git log stream (same
+  tracenotes check [--no-merge-skip]
+                                Check that every commit in a git log stream (same
                                 input as log) has a Conventional Commits header.
                                 Lists each failing commit and unreadable record, skips
                                 merge commits, prints a summary; exits 1 on a problem.
+                                A merge commit is told by its message (it starts with
+                                "Merge "). With --no-merge-skip nothing is skipped: use
+                                it on a stream from git log --no-merges.
   tracenotes --help             Show this help.
 
 --config <path> names a JSON file such as {"ignore": ["^chore\\\\(deps\\\\)"]}. Each pattern is a
@@ -372,9 +376,12 @@ export async function main(argv: string[], io: CliIo = defaultIo): Promise<numbe
   }
 
   if (command === 'check') {
-    if (rest.length > 0) {
+    // One option, at most once: --no-merge-skip (T-042).
+    const skipMerges = rest[0] !== '--no-merge-skip';
+    const unknown = skipMerges ? rest[0] : rest[1];
+    if (unknown !== undefined) {
       // Escaped: an argument can hold a newline or a control character (finding 731e5dee).
-      stderr(`error: unknown option "${oneLine(rest[0]!)}"\n\n${USAGE}`);
+      stderr(`error: unknown option "${oneLine(unknown)}"\n\n${USAGE}`);
       return 2;
     }
     if (io.stdinIsTTY) {
@@ -386,7 +393,7 @@ export async function main(argv: string[], io: CliIo = defaultIo): Promise<numbe
       stderr(`error: empty git log stream on stdin\n\n${USAGE}`);
       return 2;
     }
-    const result = checkGitLog(parseGitLog(stream));
+    const result = checkGitLog(parseGitLog(stream), { skipMerges });
     let text = '';
     for (const c of result.commits) {
       // JSON.stringify quotes the header; oneLine escapes what JSON leaves raw (bidi, C1, U+2028).

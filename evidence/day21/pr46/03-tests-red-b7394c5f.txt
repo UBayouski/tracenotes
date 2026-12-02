@@ -1,0 +1,86 @@
+▶ the commit check in check.yml
+  ✔ the step exists and runs only for a pull request, on the Linux job (criteria 1, 2) (0.4664ms)
+  ✔ it pipes the commits the pull request adds into tracenotes check (criterion 1) (0.1845ms)
+  ✔ no expression is written into the script (criterion 3) (0.6023ms)
+  ✔ a failing git command fails the step: bash with pipefail (criterion 3) (0.0713ms)
+  ✔ the checkout fetches the whole history and keeps no credential (criterion 3) (0.1268ms)
+  ✔ typecheck and tests still run for every event and system (criterion 2) (0.0697ms)
+✔ the commit check in check.yml (2.2335ms)
+▶ a retargeted pull request is checked again
+  ✖ the workflow listens to edits of a pull request (2.4676ms)
+  ✖ of the edits, only a change of the base runs the job (0.1345ms)
+  ✖ an edit of the title or body does not cancel a running check (0.1307ms)
+✖ a retargeted pull request is checked again (2.911ms)
+﹣ the step script on a real repository (0.0344ms) # SKIP
+ℹ tests 9
+ℹ suites 3
+ℹ pass 6
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.131
+
+✖ failing tests:
+
+test at tests\commit-gate.test.ts:89:3
+✖ the workflow listens to edits of a pull request (2.4676ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(workflow.includes('    types: [opened, reopened, synchronize, edited]'))
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/commit-gate.test.ts:90:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\commit-gate.test.ts:93:3
+✖ of the edits, only a change of the base runs the job (0.1345ms)
+  AssertionError [ERR_ASSERTION]: the job needs its condition
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/commit-gate.test.ts:97:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\commit-gate.test.ts:100:3
+✖ an edit of the title or body does not cancel a running check (0.1307ms)
+  AssertionError [ERR_ASSERTION]:   group: check-${{ github.event.pull_request.number || github.sha }}
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/commit-gate.test.ts:107:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

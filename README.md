@@ -21,6 +21,8 @@ As of Day 10 of 23 (Nov 13). Working today, all from a `git log` stream on stdin
 - `version --current <x.y.z>`: the next version with the rule and the commits that produced it.
 - `check`: every commit in the stream checked against the Conventional Commits header; failing
   commits and unreadable records are listed, merge commits skipped and counted, exit 1 on a problem.
+  A merge commit is told by its message; `--no-merge-skip` checks every commit, for a stream
+  from `git log --no-merges`.
 - `--config <path>` on `group`, `render` and `version`: ignore patterns; ignored commits stay
   counted and a breaking change is never ignored.
 
@@ -32,6 +34,10 @@ Published: on every push to `main`, tracenotes writes the release notes of this 
 its own history, and GitHub Pages serves them at <https://ubayouski.github.io/tracenotes/>
 (`notes.md`, `notes.json`, and `build.json` with the commit they were built from). Two outside
 monitors read those files on a schedule; see `FACTORY.md`.
+
+Where the factory runs on its own product: the required `check` job runs `tracenotes check` on
+the commits of every pull request; the Pages workflow publishes the notes above; the
+`release-notes-audit` skill proves for a range that every commit is in the notes once.
 
 See `BACKLOG.md` for the plan, `journal/` for the daily log and `FACTORY.md` for how a change
 gets from a ticket to `main`.

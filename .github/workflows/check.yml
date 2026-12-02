@@ -5,8 +5,15 @@
 # and Windows, on every pull request and on every push to main. It needs no secret and no write
 # access.
 #
-# The paperwork check for ticket pull requests is a separate workflow, ticket-link.yml, so that
-# editing a pull request's title or body does not rerun or cancel these jobs.
+# The paperwork check for ticket pull requests is a separate workflow, ticket-link.yml.
+#
+# The jobs run on `edited` too. A change of the base branch arrives as an edit, and it matters:
+# the jobs test the merge of the pull request into its base, and the commit check reads the
+# commits between the two, so a result from the old base says nothing about the new one (Qodo
+# finding b7394c5f on pull request 46). An edit of the title or body reruns them as well, with
+# the same result. Running the job only for a change of the base was tried and taken back: a
+# skipped matrix job reports neither required name, and GitHub then blocks the merge although
+# both are green on the commit (finding 124b698b, evidence/day21/pr46/05-body-edit-test.txt).
 #
 # These become "required" only through branch protection on main (a repository setting):
 # contexts `check (ubuntu-latest)`, `check (windows-latest)` and `ticket-link`.
@@ -14,7 +21,7 @@ name: Check
 
 on:
   pull_request:
-    types: [opened, reopened, synchronize]
+    types: [opened, reopened, synchronize, edited]
   push:
     branches: [main]
 
@@ -23,7 +30,7 @@ permissions:
 
 concurrency:
   group: check-${{ github.event.pull_request.number || github.sha }}
-  # A new push to a pull request replaces its running check. Runs on main have one group per
+  # A new push to a pull request, or an edit of it, replaces its running check. Runs on main have one group per
   # commit and are never cancelled: two merges in a row must each get their own result.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -37,8 +44,11 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     steps:
+      # The whole history is fetched, so that the commits of the pull request are there for the
+      # commit check at the end. The default is the one merge commit GitHub builds for the event.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
@@ -49,3 +59,23 @@ jobs:
       - run: npm ci
 
       - run: npm run check
+
+      # T-042: the product is a gate in its own factory. tracenotes reads the commits this pull
+      # request adds and fails the job when one has no Conventional Commits header (AGENTS.md).
+      # HEAD is the merge commit GitHub built for the event: its first parent is the base branch
+      # as it is now, its second parent the head of the pull request. git leaves the real merge
+      # commits out (they have two parents); tracenotes is told so and checks every commit it
+      # is given, also one whose message merely starts with "Merge". A commit pushed to main
+      # directly is not seen by this step.
+      - name: tracenotes checks the commits of this pull request
+        if: github.event_name == 'pull_request' && matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          range='HEAD^1..HEAD^2'
+          count="$(git rev-list --no-merges --count "$range")"
+          if [ "$count" = 0 ]; then
+            echo "no commits to check in $range"
+            exit 0
+          fi
+          git log --no-merges --format='%H%x1f%an%x1f%aI%x1f%B%x1e' "$range" \
+            | node src/cli.ts check --no-merge-skip
