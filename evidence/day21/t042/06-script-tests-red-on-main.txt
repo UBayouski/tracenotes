@@ -1,0 +1,32 @@
+All twelve tests of tests/commit-gate.test.ts (six on the text of the step, six that run its script), against check.yml as it is on main (288b828), where the step does not exist.
+Run through Git Bash with the platform check overridden for this run only. Recorded after the step was written (Qodo local review finding e821e7a8): the working check.yml was put aside, main's version put in its place, the tests run, the working file restored.
+  ✖ the step exists and runs only for a pull request, on the Linux job (criteria 1, 2) (0.7574ms)
+  ✖ it pipes the commits the pull request adds into tracenotes check (criterion 1) (0.7539ms)
+  ✖ no expression is written into the script (criterion 3) (0.1755ms)
+  ✖ a failing git command fails the step: bash with pipefail (criterion 3) (2.0889ms)
+  ✖ the checkout fetches the whole history and keeps no credential (criterion 3) (0.2711ms)
+  ✔ typecheck and tests still run for every event and system (criterion 2) (0.1089ms)
+✖ the commit check in check.yml (4.9998ms)
+  ✖ conventional commits pass (criterion 1) (340.1717ms)
+  ✖ a commit without a conventional header fails the step and is named (criterion 1) (309.7038ms)
+  ✖ an ordinary commit titled "Merge ..." is checked, not skipped (criterion 1) (328.0899ms)
+  ✖ a real merge of the base into the branch is left out, and so are the base commits it brings (criterion 1) (429.5959ms)
+  ✖ a pull request that adds no commit of its own is green and says so (criterion 1) (300.6612ms)
+  ✖ a checkout that is not a merge commit fails the step (criterion 3) (297.1596ms)
+✖ the step script on a real repository (2005.756ms)
+ℹ tests 12
+ℹ pass 1
+ℹ fail 11
+ℹ skipped 0
+✖ failing tests:
+✖ the step exists and runs only for a pull request, on the Linux job (criteria 1, 2) (0.7574ms)
+✖ it pipes the commits the pull request adds into tracenotes check (criterion 1) (0.7539ms)
+✖ no expression is written into the script (criterion 3) (0.1755ms)
+✖ a failing git command fails the step: bash with pipefail (criterion 3) (2.0889ms)
+✖ the checkout fetches the whole history and keeps no credential (criterion 3) (0.2711ms)
+✖ conventional commits pass (criterion 1) (340.1717ms)
+✖ a commit without a conventional header fails the step and is named (criterion 1) (309.7038ms)
+✖ an ordinary commit titled "Merge ..." is checked, not skipped (criterion 1) (328.0899ms)
+✖ a real merge of the base into the branch is left out, and so are the base commits it brings (criterion 1) (429.5959ms)
+✖ a pull request that adds no commit of its own is green and says so (criterion 1) (300.6612ms)
+✖ a checkout that is not a merge commit fails the step (criterion 3) (297.1596ms)

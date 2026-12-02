@@ -1,0 +1,21 @@
+Run on Windows through Git Bash with the platform check overridden for this run only (Docker was not running).
+On GitHub the same tests run on ubuntu-latest in the check job.
+  ✔ the step exists and runs only for a pull request, on the Linux job (criteria 1, 2) (0.4271ms)
+  ✔ it pipes the commits the pull request adds into tracenotes check (criterion 1) (0.1641ms)
+  ✔ no expression is written into the script (criterion 3) (0.563ms)
+  ✔ a failing git command fails the step: bash with pipefail (criterion 3) (0.0805ms)
+  ✔ the checkout fetches the whole history and keeps no credential (criterion 3) (0.1298ms)
+  ✔ typecheck and tests still run for every event and system (criterion 2) (0.0732ms)
+✔ the commit check in check.yml (2.1385ms)
+  ✔ conventional commits pass (criterion 1) (477.1716ms)
+  ✔ a commit without a conventional header fails the step and is named (criterion 1) (481.54ms)
+  ✔ an ordinary commit titled "Merge ..." is checked, not skipped (criterion 1) (464.9001ms)
+  ✔ a real merge of the base into the branch is left out, and so are the base commits it brings (criterion 1) (590.3679ms)
+  ✔ a pull request that adds no commit of its own is green and says so (criterion 1) (323.9114ms)
+  ✔ the test repository is not the one GIT_DIR of the caller names (402.6274ms)
+  ✔ a checkout that is not a merge commit fails the step (criterion 3) (356.2143ms)
+✔ the step script on a real repository (3097.2032ms)
+ℹ tests 13
+ℹ pass 13
+ℹ fail 0
+ℹ skipped 0

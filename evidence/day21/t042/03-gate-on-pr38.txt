@@ -1,0 +1,4 @@
+$ git log --no-merges --format=<log format> 'HEAD^1..HEAD^2' | node src/cli.ts check --no-merge-skip   # at the merge commit of pull request 38 (f453e5b)
+fail 8e15dc9 "Fixing Arnica findings"
+checked 3: 2 passed, 1 failed, 0 skipped, 0 malformed
+exit 1

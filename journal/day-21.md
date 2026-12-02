@@ -1,0 +1,99 @@
+# Final 3 days — Nov 30 to Dec 2 — Finalize your software factory
+
+Brief: https://github.com/orgs/qodo-hackathon/discussions/23. One thread for the last three
+days. Run the factory on a fresh, small ticket from request to review and keep the ticket and
+the reviewed pull request; write down every decision the factory could not make. Update the
+README, then let someone else or a fresh agent session follow it from a clean checkout. Post the
+final submission. Deadline: midnight Pacific at the end of Dec 2. (The plan had three days:
+"Step away from the factory", "Make it reproducible", "Submit your factory". The thread is
+canonical.)
+
+Status: in progress.
+
+## A question before the last ticket
+
+The human asked, before anything was built: the whole idea was that tracenotes becomes part of
+the factory, right?
+
+It was. The project note from Nov 4 says the reason for choosing tracenotes: by week 4 the
+factory uses its own product to describe its own releases. On Dec 1 that was half true:
+
+- The factory **published** with it (Day 20: its own release notes on every push to `main`) and
+  **audited** with it (Day 13: the `release-notes-audit` skill).
+- No **decision** depended on it. `AGENTS.md` has said since Day 2 that commit messages follow
+  Conventional Commits, and the `check` command was built on Day 12 to check exactly that, but
+  no workflow ran it.
+
+Decision (human, Dec 1): make tracenotes part of the factory first, then run the last ticket
+through the factory that includes it.
+
+## T-042: tracenotes checks the commits of every pull request
+
+Issue #45. The investigation ran the command the ticket describes on the history that exists
+(`evidence/day21/t042/01-history-check.txt`):
+
+- `checked 127: 87 passed, 12 failed, 28 skipped, 0 malformed`. Twelve commits on `main` break
+  the rule. All twelve are the human's; every bot commit and every agent session commit passes.
+- Of the 28 pull requests merged with a merge commit, 4 would have failed the gate (#21, #36,
+  #38, #42). The other 8 failing commits were pushed to `main` directly.
+- So the scope became: pull requests only, inside the existing required job (no change to
+  branch protection), blocking. A red commit check can only be fixed by rewording the commit,
+  which is the human's to do; agents never amend or force-push.
+
+Built on branch `t-042-commit-check-gate`: one step at the end of the `check` job (pull request
+events, Linux leg), `fetch-depth: 0` on the checkout, `tests/commit-gate.test.ts` (red first,
+`02-tests-red.txt`), the rule in `AGENTS.md`, gate 5a and a known gap in `FACTORY.md`, a
+paragraph in `README.md`. The first version changed nothing in `src/`; the review below found
+that the product was not ready to be a gate, and it got one new option.
+
+By hand, the gate's own command on pull request #38's range exits 1 and names `8e15dc9`
+"Fixing Arnica findings" (`03-gate-on-pr38.txt`).
+
+### Qodo local review (gate 3)
+
+Three deep reviews of the uncommitted change, issue #45 as the ticket
+(`evidence/day21/t042/local-review-1.json` to `-3.json`).
+
+| Review | Finding | Level | What it said | Outcome |
+|---|---|---|---|---|
+| 1 | 28431eb9 | High | `check` tells a merge commit by its message. An ordinary commit titled "Merge feature branch" would pass the gate unread. | Valid, and a hole in the product, not in the workflow. The product got `check --no-merge-skip`; the step lets git leave the real merges out (`--no-merges`) and checks every commit it is given. Resolved in review 2. |
+| 1 | 12ee2774 | Low | A pull request with no commit of its own ended in a usage error, red. | Fixed with the High: an empty range is green and says "no commits to check". Resolved in review 2. |
+| 1 | e2481b4b | Medium | A pull request retargeted to another base without a push keeps its old result. | **Open, waiting for the human.** True of every required check here (they are tied to the head commit). Rerunning on `edited` would rerun the jobs on every title or body edit, which `check.yml` avoids on purpose. Recorded as a known gap. |
+| 2 | e821e7a8 | Medium | The six script tests had no recorded failing run. | Valid. Recorded against `check.yml` as on `main`: 11 of 12 fail (`06-script-tests-red-on-main.txt`). Resolved in review 3. |
+| 2 | f37ac81f | Medium | The tests' git calls inherit `GIT_DIR` and friends; run from a hook they would commit into the developer's repository. | Valid. The helpers pass an environment without `GIT_` variables; a test proves it (red first, `07-tests-red-review-2.txt`). Resolved in review 3. |
+| 3 | none new | | Four resolved, e2481b4b still listed. | |
+
+The reviewer's comment after review 1 changed the design: take the range from the merge commit
+GitHub checks out (`HEAD^1..HEAD^2`), not from the event payload. The step no longer needs any
+value from the event.
+
+Tests: `npm run check` on Windows, 427 tests, 424 pass, 3 skipped. The script tests are skipped
+on Windows and run on Linux, where the step runs. Docker was not running, so their only run so
+far is through Git Bash with the platform check overridden for that run: 13 of 13
+(`05-gate-tests-git-bash.txt`). The first real Linux run is `check (ubuntu-latest)` on the pull
+request.
+
+Quality gate on the uncommitted change: **NOT MET** until the human decides e2481b4b. Two fix
+rounds used of three.
+
+_The pull request and the step's first run: to be filled in._
+
+## The fresh ticket
+
+_To be filled in._
+
+## Fresh setup
+
+_To be filled in._
+
+## Where the human stepped in
+
+_To be filled in._
+
+## What I missed
+
+_To be filled in._
+
+## Lesson
+
+_To be filled in._

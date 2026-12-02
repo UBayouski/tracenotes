@@ -56,6 +56,19 @@ describe('checkGitLog (T-009)', () => {
     assert.equal(result.skipped, 1);
   });
 
+  // T-042, Qodo local review finding 28431eb9: the stream carries no parents, so "starts with
+  // Merge" is a guess. A caller that has removed the merge commits with git (`--no-merges`)
+  // turns the guess off; then such a header is an ordinary one, and it is not conventional.
+  test('with skipMerges false a header that starts with Merge is checked like any other (T-042)', () => {
+    const records = [record(sha('1'), 'Merge feature branch\n'), record(sha('2'), "Merge branch 'x'\n"), record(sha('3'), 'feat: a\n')];
+    const result = checkGitLog(parseGitLog(records.join('')), { skipMerges: false });
+    assert.deepEqual(result.commits.map(c => c.verdict), ['fail', 'fail', 'pass']);
+    assert.equal(result.commits[0]!.reason, 'not a conventional commit header');
+    assert.equal(result.skipped, 0);
+    assert.equal(result.passed + result.failed + result.skipped + result.malformed.length, result.total);
+    assert.deepEqual(checkGitLog(parseGitLog(records.join('')), { skipMerges: true }), check(...records));
+  });
+
   test('the header is the first line only (criterion 4)', () => {
     assert.equal(check(record(sha('1'), 'bad header\n\nfeat: not the header\n')).commits[0]!.header, 'bad header');
   });

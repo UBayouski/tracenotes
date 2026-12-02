@@ -1,0 +1,52 @@
+▶ the commit check in check.yml
+  ✔ the step exists and runs only for a pull request, on the Linux job (criteria 1, 2) (0.439ms)
+  ✔ it pipes the commits the pull request adds into tracenotes check (criterion 1) (0.1628ms)
+  ✔ no expression is written into the script (criterion 3) (0.1334ms)
+  ✔ a failing git command fails the step: bash with pipefail (criterion 3) (0.0654ms)
+  ✔ the checkout fetches the whole history and keeps no credential (criterion 3) (0.127ms)
+  ✔ typecheck and tests still run for every event and system (criterion 2) (0.0719ms)
+✔ the commit check in check.yml (2.1639ms)
+▶ the step script on a real repository
+  ✔ conventional commits pass (criterion 1) (478.6707ms)
+  ✔ a commit without a conventional header fails the step and is named (criterion 1) (493.0616ms)
+  ✔ an ordinary commit titled "Merge ..." is checked, not skipped (criterion 1) (497.569ms)
+  ✔ a real merge of the base into the branch is left out, and so are the base commits it brings (criterion 1) (585.8523ms)
+  ✔ a pull request that adds no commit of its own is green and says so (criterion 1) (356.3275ms)
+  ✖ the test repository is not the one GIT_DIR of the caller names (46.0149ms)
+  ✔ a checkout that is not a merge commit fails the step (criterion 3) (325.84ms)
+✖ the step script on a real repository (2783.7853ms)
+ℹ tests 13
+ℹ suites 2
+ℹ pass 12
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2867.11
+
+✖ failing tests:
+
+test at tests\commit-gate.test.ts:194:3
+✖ the test repository is not the one GIT_DIR of the caller names (46.0149ms)
+  AssertionError [ERR_ASSERTION]: git add base.txt: fatal: this operation must be run in a work tree
+  
+  
+  128 !== 0
+  
+      at git (file:///D:/Projects/Qodo/dark_factory/tests/commit-gate.test.ts:91:12)
+      at commit (file:///D:/Projects/Qodo/dark_factory/tests/commit-gate.test.ts:97:5)
+      at pullRequest (file:///D:/Projects/Qodo/dark_factory/tests/commit-gate.test.ts:110:5)
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/commit-gate.test.ts:201:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 128,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

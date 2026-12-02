@@ -1,0 +1,273 @@
+▶ checkGitLog (T-009)
+  ✔ every conventional header passes (criterion 1) (1.5209ms)
+  ✔ pass, fail, skip and malformed keep stream order and add up (criteria 1, 2) (0.1953ms)
+  ✔ a header with leading whitespace fails (finding 88effe66) (0.8255ms)
+  ✔ an empty scope fails (criterion 6) (0.1356ms)
+  ✔ a merge commit is skipped, not failed, whatever its header (criterion 6) (0.0918ms)
+  ✖ with skipMerges false a header that starts with Merge is checked like any other (T-042) (0.8423ms)
+  ✔ the header is the first line only (criterion 4) (0.1382ms)
+✖ checkGitLog (T-009) (4.5626ms)
+▶ cli
+  ✔ parse with an argument prints JSON and exits 0 (92.7953ms)
+  ✔ parse reads the message from stdin when no argument is given (91.632ms)
+  ✔ empty input exits 2 with an error (92.0494ms)
+  ✔ unknown command exits 2 and prints usage (88.2757ms)
+  ✔ log parses a stream from stdin, reports malformed records, and exits 0 (77.9304ms)
+  ✔ log with empty stdin exits 2 (79.2818ms)
+  ✔ group prints ReleaseGroups, passes malformed through, exits 0 (79.7275ms)
+  ✔ group with empty stdin exits 2 (74.8636ms)
+  ✔ render prints Markdown with and without --repo-url, exits 0 (174.3503ms)
+  ✔ render rejects an invalid URL, a missing value and unknown options with nothing on stdout (360.3546ms)
+  ✔ render --format json prints the notes document, with and without --repo-url (262.691ms)
+  ✔ render output is Markdown by default and with --format markdown; the last --format wins (434.0427ms)
+  ✔ render rejects an invalid, wrong-case, padded or missing --format with nothing on stdout (646.6688ms)
+  ✔ render: an invalid --format before a valid one is overridden; an invalid last one fails (479.1488ms)
+  ✔ render --format json with empty stdin exits 2 (79.8407ms)
+  ✔ usage documents --format (74.7922ms)
+  ✔ render with empty stdin exits 2 (77.1879ms)
+  ✔ version prints the recommendation as JSON and exits 0 (77.0665ms)
+  ✔ version rejects bad arguments with nothing on stdout, before reading stdin (465.0693ms)
+  ✔ version with empty stdin exits 2 with usage (79.6771ms)
+  ✔ usage lists the version command (89.1938ms)
+  ✔ --help exits 0 and prints usage (73.2364ms)
+  ✔ piped stdin still parses (T-026 criterion 3) (74.9686ms)
+✔ cli (4126.6179ms)
+▶ cli --config
+  ✔ group lists commits ignored by config with their pattern (91.962ms)
+  ✔ render counts commits ignored by config in Markdown and JSON (167.6225ms)
+  ✔ version ignores matching commits but never a breaking one (93.2398ms)
+  ✔ without --config the output is what it was (543.151ms)
+  ✔ a missing value, a missing file and invalid files exit 2 with one error line naming the path (1299.0828ms)
+  ✔ a directory given as the config file is an error, not a crash (93.1659ms)
+  ✔ when --config is repeated only the last file is read (727.4078ms)
+  ✔ group now rejects an unknown argument with usage (222.5633ms)
+  ✔ a config file that is not valid UTF-8 is rejected, not repaired (268.3547ms)
+  ✔ a newline in the path or in the file cannot add lines to the error (169.0734ms)
+  ✔ usage documents --config on group, render and version (92.8672ms)
+✔ cli --config (3768.9982ms)
+▶ cli with a terminal stdin
+  ✔ render validates --repo-url before reading stdin (1.04ms)
+  ✔ render validates --format before reading stdin (T-007 criterion 9) (0.0829ms)
+  ✔ render --format json on a terminal prints error and usage, does not read stdin (0.096ms)
+  ✔ parse without argument prints error and usage, exits 2, does not read stdin (0.0731ms)
+  ✔ log prints error and usage, exits 2, does not read stdin (0.1138ms)
+  ✔ group prints error and usage, exits 2, does not read stdin (0.1136ms)
+  ✔ render prints error and usage, exits 2, does not read stdin (0.0548ms)
+  ✔ version prints error and usage on a terminal, does not read stdin (0.1508ms)
+  ✔ version validates --current before reading stdin (0.1361ms)
+  ✔ parse with an argument never consults stdin (0.5745ms)
+  ✔ usage says stdin is read only when not a terminal (0.0722ms)
+✔ cli with a terminal stdin (2.772ms)
+▶ cli --config with an injected reader
+  ✔ an invalid config fails before stdin is read (0.3011ms)
+  ✔ an unreadable config fails before stdin is read (0.0905ms)
+  ✔ control characters in a reader or parser message are escaped, one line out (0.3469ms)
+  ✔ the config is not read when another option is invalid, or without --config (0.5066ms)
+  ✔ only the last --config path is passed to the reader, exactly as given (0.2768ms)
+  ✔ DEL, C1 controls and line separators in the path are escaped in both error lines (0.17ms)
+✔ cli --config with an injected reader (1.8305ms)
+▶ cli render --origin with an injected reader
+  ✔ renders exactly as --repo-url would, in Markdown and JSON (criterion 6) (1.3511ms)
+  ✔ credentials in the remote never reach stdout (0.1659ms)
+  ✔ --origin with --repo-url is a usage error in either order, nothing read (criterion 7) (0.1016ms)
+  ✔ a repeated --origin is allowed and reads the remote once (0.1251ms)
+  ✔ the remote is read after the options are checked and before stdin (criterion 6) (0.151ms)
+  ✔ a failed read exits 2 with one line and never echoes git output (criterion 8) (0.0965ms)
+  ✔ git not found is reported as such (finding 56942752) (0.0679ms)
+  ✔ a git exit status is shown, git output is not (finding 56942752) (0.0585ms)
+  ✔ a status that is not an integer is never printed (finding 56942752) (0.0541ms)
+  ✔ a rejected remote exits 2 with one line and no part of the remote (criterion 8) (0.0865ms)
+  ✔ git is never run without --origin (criterion 8) (0.2542ms)
+✔ cli render --origin with an injected reader (2.7127ms)
+▶ cli render --origin as a child process
+  ✔ runs the git on PATH, not a git.exe in the current directory (Windows) (546.5519ms)
+  ✔ ignores url.*.insteadOf in the caller's global git config (154.4574ms)
+  ✔ ignores GIT_DIR, GIT_WORK_TREE and GIT_CONFIG_* inherited from the caller (197.2919ms)
+  ✔ builds links from the origin of the current repository, without its credentials (165.5514ms)
+  ✔ a repository without an origin remote exits 2 with one error line (186.7561ms)
+  ✔ ignores remote.origin.url in the caller's global git config (145.8922ms)
+  ✔ a directory that is not a repository exits 2 with one error line (109.2039ms)
+  ✔ usage documents --origin (75.3384ms)
+✔ cli render --origin as a child process (1601.9659ms)
+▶ cli check (T-009)
+  ✔ every commit passes: exit 0, only the summary line (criteria 3, 5) (79.4922ms)
+  ✔ a failing commit is listed and exits 1 (criteria 3, 5) (82.1563ms)
+  ✔ a malformed record alone exits 1 with its reason (criteria 3, 5) (78.607ms)
+  ✔ a stream of only merge commits exits 0 and lists every merge (criteria 3, 5) (93.5853ms)
+  ✖ --no-merge-skip checks a header that starts with Merge like any other (T-042) (155.7298ms)
+  ✖ --no-merge-skip twice, or any other option, is a usage error (T-042) (334.3751ms)
+  ✔ lines come in the order fail, malformed, skip, summary (criterion 3, finding 15aa08e5) (83.9859ms)
+  ✔ a control character in a header is printed escaped (criterion 4) (90.623ms)
+  ✔ no control, format or separator character reaches stdout raw (finding 14905284) (90.6629ms)
+  ✔ a format character above U+FFFF keeps the header a valid JSON string (finding 9858a1e5) (76.2364ms)
+  ✔ characters displayed as nothing and odd spaces are printed escaped (finding 9ef963f7) (93.4611ms)
+  ✔ an empty stream exits 2 with the usage text (criterion 5) (95.7833ms)
+  ✔ an argument after check exits 2 without reading stdin (criterion 5) (99.5196ms)
+  ✔ an unknown option is printed escaped (finding 731e5dee) (99.5444ms)
+  ✔ a terminal stdin exits 2 without reading it (criterion 5) (0.2251ms)
+  ✔ usage documents check (criterion 7) (89.7604ms)
+✖ cli check (T-009) (1644.8141ms)
+▶ cli usage errors escape what the user typed (T-031)
+  ✔ group: an unknown option is printed escaped (criterion 1) (78.337ms)
+  ✔ render: an unknown option is printed escaped (criterion 1) (84.6663ms)
+  ✔ version: an unknown option is printed escaped (criterion 1) (78.5905ms)
+  ✔ an unknown command is printed escaped (criterion 2) (85.0229ms)
+  ✔ an invalid --format value is printed escaped (criterion 3) (93.8473ms)
+  ✔ an invalid --repo-url value is printed escaped (criterion 3) (78.6792ms)
+  ✔ an invalid --current value is printed escaped (criterion 3) (88.5649ms)
+  ✔ printable bad values give the same errors as before (criterion 4) (261.6579ms)
+✔ cli usage errors escape what the user typed (T-031) (849.8069ms)
+ℹ tests 101
+ℹ suites 9
+ℹ pass 98
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12249.9322
+
+✖ failing tests:
+
+test at tests\check.test.ts:62:3
+✖ with skipMerges false a header that starts with Merge is checked like any other (T-042) (0.8423ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'skip',
+  +   'skip',
+  -   'fail',
+  -   'fail',
+      'pass'
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/check.test.ts:65:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'skip', 'skip', 'pass' ],
+    expected: [ 'fail', 'fail', 'pass' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\cli.test.ts:843:3
+✖ --no-merge-skip checks a header that starts with Merge like any other (T-042) (155.7298ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'error: unknown option "--no-merge-skip"\n' +
+  +   '\n' +
+  +   'tracenotes - release notes with receipts\n' +
+  +   '\n' +
+  +   'Usage:\n' +
+  +   '  tracenotes parse <message>    Parse a commit message and print JSON.\n' +
+  +   '  tracenotes parse              Read the message from stdin.\n' +
+  +   '  tracenotes log                Parse a git log stream from stdin and print JSON.\n' +
+  +   '                                Produce it with:\n' +
+  +   "                                git log --format='%H%x1f%an%x1f%aI%x1f%B%x1e' <range>\n" +
+  +   '  tracenotes group [--config <path>]\n' +
+  +   '                                Group a git log stream (same input as log) into\n' +
+  +   '                                release-note sections and print JSON.\n' +
+  +   '  tracenotes render [--repo-url <url> | --origin] [--format markdown|json] [--config <path>]\n' +
+  +   '                                Render a git log stream (same input as log) as\n' +
+  +   '                                Markdown release notes. With --repo-url\n' +
+  +   '                                https://<host>/<owner>/<repo>, SHAs and PRs are links.\n' +
+  +   '                                With --origin, the link base comes from\n' +
+  +   '                                git remote get-url origin (credentials dropped).\n' +
+  +   '                                With --format json, print the same notes as a JSON\n' +
+  +   '                                document: sections, entries with their source, counts.\n' +
+  +   '  tracenotes version --current <x.y.z> [--config <path>]\n' +
+  +   '                                Recommend the next version from a git log stream\n' +
+  +   '                                (same input as log) and print JSON with the rule\n' +
+  +   '                                and the commits that triggered it.\n' +
+  +   '  tracenotes check              Check that every commit in a git log stream (same\n' +
+  +   '                                input as log) has a Conventional Commits header.\n' +
+  +   '                                Lists each failing commit and unreadable record, skips\n' +
+  +   '                                merge commits, prints a summary; exits 1 on a problem.\n' +
+  +   '  tracenotes --help             Show this help.\n' +
+  +   '\n' +
+  +   '--config <path> names a JSON file such as {"ignore": ["^chore\\\\(deps\\\\)"]}. Each pattern is a\n' +
+  +   'regular expression tested against the first line of a commit message. A commit that matches is\n' +
+  +   'left out of the notes and counted as ignored; group lists it with the pattern. A breaking change\n' +
+  +   'is never ignored. No config file is read unless --config is given.\n' +
+  +   '\n' +
+  +   'parse (without a message), log, group, render, version and check read stdin only when it is not a terminal.\n' +
+  +   'Pipe or redirect input to them; in an interactive shell they print this usage and exit 2.\n'
+  - ''
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/cli.test.ts:847:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `error: unknown option "--no-merge-skip"\n\ntracenotes - release notes with receipts\n\nUsage:\n  tracenotes parse <message>    Parse a commit message and print JSON.\n  tracenotes parse              Read the message from stdin.\n  tracenotes log                Parse a git log stream from stdin and print JSON.\n                                Produce it with:\n                                git log --format='%H%x1f%an%x1f%aI%x1f%B%x1e' <range>\n  tracenotes group [--config <path>]\n                                Group a git log stream (same input as log) into\n                                release-note sections and print JSON.\n  tracenotes render [--repo-url <url> | --origin] [--format markdown|json] [--config <path>]\n                                Render a git log stream (same input as log) as\n                                Markdown release notes. With --repo-url\n                                https://<host>/<owner>/<repo>, SHAs and PRs are links.\n                                With --origin, the link base comes from\n                                git remote get-url origin (credentials dropped).\n                                With --format json, print the same notes as a JSON\n                                document: sections, entries with their source, counts.\n  tracenotes version --current <x.y.z> [--config <path>]\n                                Recommend the next version from a git log stream\n                                (same input as log) and print JSON with the rule\n                                and the commits that triggered it.\n  tracenotes check              Check that every commit in a git log stream (same\n                                input as log) has a Conventional Commits header.\n                                Lists each failing commit and unreadable record, skips\n                                merge commits, prints a summary; exits 1 on a problem.\n  tracenotes --help             Show this help.\n\n--config <path> names a JSON file such as {"ignore": ["^chore\\\\(deps\\\\)"]}. Each pattern is a\nregular expression tested against the first line of a commit message. A commit that matches is\nleft out of the notes and counted as ignored; group lists it with the pattern. A breaking change\nis never ignored. No config file is read unless --config is given.\n\nparse (without a message), log, group, render, version and check read stdin only when it is not a terminal.\nPipe or redirect input to them; in an interactive shell they print this usage and exit 2.\n`,
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\cli.test.ts:852:3
+✖ --no-merge-skip twice, or any other option, is a usage error (T-042) (334.3751ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /tracenotes check \[--no-merge-skip\]/. Input:
+  
+  'tracenotes - release notes with receipts\n' +
+    '\n' +
+    'Usage:\n' +
+    '  tracenotes parse <message>    Parse a commit message and print JSON.\n' +
+    '  tracenotes parse              Read the message from stdin.\n' +
+    '  tracenotes log                Parse a git log stream from stdin and print JSON.\n' +
+    '                                Produce it with:\n' +
+    "                                git log --format='%H%x1f%an%x1f%aI%x1f%B%x1e' <range>\n" +
+    '  tracenotes group [--config <path>]\n' +
+    '                                Group a git log stream (same input as log) into\n' +
+    '                                release-note sections and print JSON.\n' +
+    '  tracenotes render [--repo-url <url> | --origin] [--format markdown|json] [--config <path>]\n' +
+    '                                Render a git log stream (same input as log) as\n' +
+    '                                Markdown release notes. With --repo-url\n' +
+    '                                https://<host>/<owner>/<repo>, SHAs and PRs are links.\n' +
+    '                                With --origin, the link base comes from\n' +
+    '                                git remote get-url origin (credentials dropped).\n' +
+    '                                With --format json, print the same notes as a JSON\n' +
+    '                                document: sections, entries with their source, counts.\n' +
+    '  tracenotes version --current <x.y.z> [--config <path>]\n' +
+    '                                Recommend the next version from a git log stream\n' +
+    '                                (same input as log) and print JSON with the rule\n' +
+    '                                and the commits that triggered it.\n' +
+    '  tracenotes check              Check that every commit in a git log stream (same\n' +
+    '                                input as log) has a Conventional Commits header.\n' +
+    '                                Lists each failing commit and unreadable record, skips\n' +
+    '                                merge commits, prints a summary; exits 1 on a problem.\n' +
+    '  tracenotes --help             Show this help.\n' +
+    '\n' +
+    '--config <path> names a JSON file such as {"ignore": ["^chore\\\\(deps\\\\)"]}. Each pattern is a\n' +
+    'regular expression tested against the first line of a commit message. A commit that matches is\n' +
+    'left out of the notes and counted as ignored; group lists it with the pattern. A breaking change\n' +
+    'is never ignored. No config file is read unless --config is given.\n' +
+    '\n' +
+    'parse (without a message), log, group, render, version and check read stdin only when it is not a terminal.\n' +
+    'Pipe or redirect input to them; in an interactive shell they print this usage and exit 2.\n'
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/cli.test.ts:859:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `tracenotes - release notes with receipts\n\nUsage:\n  tracenotes parse <message>    Parse a commit message and print JSON.\n  tracenotes parse              Read the message from stdin.\n  tracenotes log                Parse a git log stream from stdin and print JSON.\n                                Produce it with:\n                                git log --format='%H%x1f%an%x1f%aI%x1f%B%x1e' <range>\n  tracenotes group [--config <path>]\n                                Group a git log stream (same input as log) into\n                                release-note sections and print JSON.\n  tracenotes render [--repo-url <url> | --origin] [--format markdown|json] [--config <path>]\n                                Render a git log stream (same input as log) as\n                                Markdown release notes. With --repo-url\n                                https://<host>/<owner>/<repo>, SHAs and PRs are links.\n                                With --origin, the link base comes from\n                                git remote get-url origin (credentials dropped).\n                                With --format json, print the same notes as a JSON\n                                document: sections, entries with their source, counts.\n  tracenotes version --current <x.y.z> [--config <path>]\n                                Recommend the next version from a git log stream\n                                (same input as log) and print JSON with the rule\n                                and the commits that triggered it.\n  tracenotes check              Check that every commit in a git log stream (same\n                                input as log) has a Conventional Commits header.\n                                Lists each failing commit and unreadable record, skips\n                                merge commits, prints a summary; exits 1 on a problem.\n  tracenotes --help             Show this help.\n\n--config <path> names a JSON file such as {"ignore": ["^chore\\\\(deps\\\\)"]}. Each pattern is a\nregular expression tested against the first line of a commit message. A commit that matches is\nleft out of the notes and counted as ignored; group lists it with the pattern. A breaking change\nis never ignored. No config file is read unless --config is given.\n\nparse (without a message), log, group, render, version and check read stdin only when it is not a terminal.\nPipe or redirect input to them; in an interactive shell they print this usage and exit 2.\n`,
+    expected: /tracenotes check \[--no-merge-skip\]/,
+    operator: 'match',
+    diff: 'simple'
+  }

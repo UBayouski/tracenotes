@@ -37,6 +37,17 @@ export interface CheckResult {
   skipped: number;
 }
 
+export interface CheckOptions {
+  /**
+   * Whether a message that starts with `Merge ` is skipped as a merge commit. Default true. The
+   * stream carries no parents, so this is a guess from the text: an ordinary commit titled
+   * "Merge the two parsers" is skipped too. A caller that has already left the merge commits out
+   * (`git log --no-merges`) sets this to false, and then every commit is checked (T-042, Qodo
+   * local review finding 28431eb9).
+   */
+  skipMerges?: boolean;
+}
+
 /** The first line of `raw`, without its line ending. */
 function firstLine(raw: string): string {
   const newline = raw.indexOf('\n');
@@ -52,13 +63,15 @@ function firstLine(raw: string): string {
  *          that starts with `Merge ` is a merge commit (the same test as `groupCommits()`) and is
  *          skipped whatever its header. A header passes when the parser calls it
  *          conventional; the parser reads the header as received, so a first line that starts
- *          with whitespace fails. Pure; never throws.
+ *          with whitespace fails. With `options.skipMerges` false nothing is skipped: a message
+ *          that starts with `Merge ` is checked like any other and fails. Pure; never throws.
  */
-export function checkGitLog(result: GitLogResult): CheckResult {
+export function checkGitLog(result: GitLogResult, options: CheckOptions = {}): CheckResult {
+  const skipMerges = options.skipMerges ?? true;
   const commits = result.commits.map((commit): CheckedCommit => {
     const message = commit.message;
     const base = { sha: commit.sha, shortSha: commit.sha.slice(0, 7), header: firstLine(message.raw) };
-    if (message.raw.startsWith('Merge ')) return { ...base, verdict: 'skip', reason: 'merge commit' };
+    if (skipMerges && message.raw.startsWith('Merge ')) return { ...base, verdict: 'skip', reason: 'merge commit' };
     // parseCommit() matches the header as received (AGENTS.md rule 6), so a header with leading
     // whitespace is not conventional (T-039; Qodo PR review finding 88effe66).
     if (message.conventional) return { ...base, verdict: 'pass', reason: null };

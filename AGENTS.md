@@ -119,6 +119,13 @@ selector needs that selector written as an escape.
 - Prefer small pure functions. Keep I/O at the edges.
 - Public functions have a doc comment stating inputs, outputs, and failure behavior.
 - Commit messages follow Conventional Commits. The project parses its own history, so malformed messages show up in its own notes.
+  Every commit of a pull request is checked: the `check` job runs `tracenotes check` on the pull
+  request's commits and fails on a header that is not conventional (T-042). Real merge commits
+  are left out by git, by their two parents; a commit that is merely titled "Merge ..." is
+  checked like any other. A failing commit can only be fixed by rewording it. That rewrites the branch, so it
+  is the human's to do, for the human's own commits; an agent never amends or force-pushes to
+  pass this check, it reports the failing commit and stops. Commits pushed to `main` directly
+  are not checked.
 
 ## Working with tickets
 

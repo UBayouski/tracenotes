@@ -7,10 +7,13 @@ same alert route, the saved notification, restore, and a note on what to investi
 (The plan said "Try to fool your factory", T-020, for today; the thread is canonical. T-020 moves
 to a free slot.)
 
-Status: complete, not posted yet. Deployed, both monitors passing on schedule, a controlled
+Status: complete and posted. Deployed, both monitors passing on schedule, a controlled
 failure and its e-mail captured for each, temporary monitors removed.
 
-- Reply in the thread: _TODO_
+- Reply in the thread (Nov 28, 01:15 UTC): https://github.com/orgs/qodo-hackathon/discussions/22#discussioncomment-19965880
+- After the pull request: the human committed the journal, `FACTORY.md` and the evidence on
+  `main` as `288b828`. `Check` and `Pages` ran green on it, and `build.json` then named
+  `288b828` with 127 commits: the publish step followed a second commit by itself.
 
 ## Starting point
 

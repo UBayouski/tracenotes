@@ -1,0 +1,93 @@
+main at 288b828, 2026-12-02T05:21Z
+
+## whole history: git log --format=<log format> | node src/cli.ts check
+fail 288b828 "Day 20 updates commit"
+fail ebb67dd "Journal updates."
+fail bb917d0 "Journal updates"
+fail 8e15dc9 "Fixing Arnica findings"
+fail 8f88b60 "Arnica report"
+fail fae957a "  fix(ci): do not keep the job token after checkout (T-035)"
+fail 9ccf4ec "Journal updates"
+fail 76fe68c "Journal updates"
+fail dc33624 "journal update"
+fail d0b3721 "Journl day 11 update"
+fail 05ab5f1 "Updating on journal entries"
+fail e3684e4 "PR commit to resolve issue"
+skip 6f0e2a1 merge commit
+skip b438a8c merge commit
+skip 2b8529a merge commit
+skip d1fd1f4 merge commit
+skip f453e5b merge commit
+skip 1a6f865 merge commit
+skip 0ed246a merge commit
+skip 49e7cee merge commit
+skip 7742d7f merge commit
+skip 3903f33 merge commit
+skip d8199fe merge commit
+skip 4d3062e merge commit
+skip 09c698f merge commit
+skip 138b35e merge commit
+skip b6ea01f merge commit
+skip 5f14bc7 merge commit
+skip 05bc8cb merge commit
+skip 7d24cb1 merge commit
+skip 76ca0e7 merge commit
+skip d5d16d5 merge commit
+skip 02ce479 merge commit
+skip a23048d merge commit
+skip f6eda5c merge commit
+skip 4271bad merge commit
+skip 1fc26e7 merge commit
+skip 1fe2aae merge commit
+skip aa6dc64 merge commit
+skip b40e806 merge commit
+checked 127: 87 passed, 12 failed, 28 skipped, 0 malformed
+exit 1
+
+## per merged pull request, range M^1..M^2
+PR #44 exit 0: checked 3: 3 passed, 0 failed, 0 skipped, 0 malformed
+PR #42 exit 1: checked 3: 2 passed, 1 failed, 0 skipped, 0 malformed
+fail bb917d0 "Journal updates"
+PR  exit 0: checked 4: 3 passed, 0 failed, 1 skipped, 0 malformed
+PR #40 exit 0: checked 3: 3 passed, 0 failed, 0 skipped, 0 malformed
+PR #38 exit 1: checked 3: 2 passed, 1 failed, 0 skipped, 0 malformed
+fail 8e15dc9 "Fixing Arnica findings"
+PR #36 exit 1: checked 3: 2 passed, 1 failed, 0 skipped, 0 malformed
+fail fae957a "  fix(ci): do not keep the job token after checkout (T-035)"
+PR #33 exit 0: checked 4: 4 passed, 0 failed, 0 skipped, 0 malformed
+PR #34 exit 0: checked 3: 3 passed, 0 failed, 0 skipped, 0 malformed
+PR #30 exit 0: checked 6: 6 passed, 0 failed, 0 skipped, 0 malformed
+PR #28 exit 0: checked 4: 4 passed, 0 failed, 0 skipped, 0 malformed
+PR #26 exit 0: checked 5: 5 passed, 0 failed, 0 skipped, 0 malformed
+PR #24 exit 0: checked 4: 4 passed, 0 failed, 0 skipped, 0 malformed
+PR #22 exit 0: checked 4: 4 passed, 0 failed, 0 skipped, 0 malformed
+PR #21 exit 1: checked 5: 4 passed, 1 failed, 0 skipped, 0 malformed
+fail e3684e4 "PR commit to resolve issue"
+PR #17 exit 0: checked 2: 2 passed, 0 failed, 0 skipped, 0 malformed
+PR #16 exit 0: checked 2: 2 passed, 0 failed, 0 skipped, 0 malformed
+PR #14 exit 0: checked 2: 2 passed, 0 failed, 0 skipped, 0 malformed
+PR  exit 0: checked 1: 1 passed, 0 failed, 0 skipped, 0 malformed
+PR #12 exit 0: checked 2: 2 passed, 0 failed, 0 skipped, 0 malformed
+PR #10 exit 0: checked 1: 1 passed, 0 failed, 0 skipped, 0 malformed
+PR #9 exit 0: checked 2: 2 passed, 0 failed, 0 skipped, 0 malformed
+PR #8 exit 0: checked 2: 2 passed, 0 failed, 0 skipped, 0 malformed
+PR #7 exit 0: checked 2: 2 passed, 0 failed, 0 skipped, 0 malformed
+PR #6 exit 0: checked 1: 1 passed, 0 failed, 0 skipped, 0 malformed
+PR #5 exit 0: checked 2: 2 passed, 0 failed, 0 skipped, 0 malformed
+PR #3 exit 0: checked 2: 2 passed, 0 failed, 0 skipped, 0 malformed
+PR #2 exit 0: checked 2: 2 passed, 0 failed, 0 skipped, 0 malformed
+PR #1 exit 0: checked 2: 2 passed, 0 failed, 0 skipped, 0 malformed
+
+## authors of the failing commits
+288b828 Uladzislau Bayouski | Day 20 updates commit
+ebb67dd Uladzislau Bayouski | Journal updates.
+bb917d0 Uladzislau Bayouski | Journal updates
+8e15dc9 Uladzislau Bayouski | Fixing Arnica findings
+8f88b60 Uladzislau Bayouski | Arnica report
+fae957a Uladzislau Bayouski |   fix(ci): do not keep the job token after checkout (T-035)
+9ccf4ec Uladzislau Bayouski | Journal updates
+76fe68c Uladzislau Bayouski | Journal updates
+dc33624 Uladzislau Bayouski | journal update
+d0b3721 Uladzislau Bayouski | Journl day 11 update
+05ab5f1 Uladzislau Bayouski | Updating on journal entries
+e3684e4 Uladzislau Bayouski | PR commit to resolve issue
