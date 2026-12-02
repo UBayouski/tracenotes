@@ -309,6 +309,11 @@ uncommitted change: **MET**.
 Three fix rounds used of three. The agent wrote the workflow in one pass and the reviews found
 a real fault in it three times in a row; none of them would have shown before the first tag.
 
+PR 51, https://github.com/UBayouski/tracenotes/pull/51, opened by the human (body `Closes #48`).
+`ticket-link` is red on the first commit as designed; the agent set the backlog row to
+`done (PR 51)`. Prediction: no "Qodo approved" label (workflows and scripts are inside the
+approval guard).
+
 ## The fresh ticket
 
 _To be filled in._

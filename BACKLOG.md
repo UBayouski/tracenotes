@@ -30,7 +30,7 @@ change through one of these tickets. Tickets are specified in `tickets/` as they
 | T-022 | Issue reference linking in rendered notes | spare | planned |
 | T-023 | Author attribution with opt-out | spare | planned |
 | T-024 | Monorepo: filter commits by path and scope | spare | planned |
-| T-025 | Self-hosting: a pushed version tag becomes a GitHub Release only when it is the version tracenotes computes, with the notes tracenotes renders (first written Nov 4 as "generates its own CHANGELOG on tag"; `scripts/release.ts`, `release.yml`) | Final 3 days, Dec 2 (issue #48; inside the approval guard) | planned |
+| T-025 | Self-hosting: a pushed version tag becomes a GitHub Release only when it is the version tracenotes computes, with the notes tracenotes renders (first written Nov 4 as "generates its own CHANGELOG on tag"; `scripts/release.ts`, `release.yml`) | Final 3 days, Dec 2 (issue #48; inside the approval guard) | done (PR 51) |
 | T-026 | Print usage instead of blocking when stdin is a terminal | 04 Nov 05 | done |
 | T-027 | Config: custom section names (split from T-008) | spare | planned |
 | T-028 | Source hygiene: no raw invisible or control characters in `.ts` files under `src/`, `tests/` and `scripts/`, rule in AGENTS.md plus a test that prints the escape to use (borrowed from pasokh, Day 2 reply) | 10 Nov 13 (built in session, checked against the factory diagram) | done (PR 24) |
