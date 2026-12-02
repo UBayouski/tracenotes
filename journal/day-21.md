@@ -346,6 +346,36 @@ the child-process cases in `tests/release.test.ts` answered the rule. 3a67374a s
 human ruled "dismiss": a known gap, only the owner pushes tags, `FACTORY.md` lists it. Dismissed
 as intentional with that explanation (`review-4-after-dismissal.json`).
 
+PR 51 merged by the human (`b2c72a3`).
+
+## T-044: the page explains the product at a glance
+
+Asked by the human after seeing the live page: make it look like something, and sell the idea
+better. Ticket `tickets/T-044-page-at-a-glance.md`, issue #50. Two changes to the request after
+the investigation: a link to the releases page, not a version badge (the page is built before
+a tag is pushed and would lag one release); and the minor sections folded, because `docs` (47)
+and `Unclassified` (12) took most of the page.
+
+Built: four tiles, an accent for Breaking changes, Features and Bug fixes (class chosen by
+comparing the title, never made from it), every other section a closed `<details>`, a
+three-step strip, a releases link. No script; the policy is unchanged apart from the style
+hash. Tests red first (`evidence/day21/t044/01-tests-red.txt`, 7 failing), then
+`02-check-green.txt`. One T-043 assertion changed: the counts sentence became tiles. Two of my
+own new expectations were wrong (a breaking feature is shown once, not twice) and were
+corrected, not the code. `notes.json`, `notes.md` and `build.json` built from `a9e04e5` are
+byte-identical to the live files. Screenshots: `03-page-light.png`, `04-page-dark-full.png`.
+Not verified: a phone width (headless Edge does not go below 500px).
+
+Qodo local review, issue #50 as the ticket (`evidence/day21/t044/local-review-1.json`, `-2.json`):
+
+| Review | Finding | Level | What it said | Outcome |
+|---|---|---|---|---|
+| 1 | e6e00a62 | Medium | The page says merge commits are the ignored ones; the product ignores any commit whose message starts with "Merge ". | The page says exactly that. Test red first (`05-tests-red-review-1.txt`). Resolved. |
+| 1, 2 | d41cec41 | Medium | No screenshots in the diff. | They are in `evidence/day21/t044/` (retaken after the wording fix); the reviewer does not see image files in a local diff. Open locally; to be read again on the pull request. |
+| 2 | e738a587 | High | The backlog row says `planned`, so `ticket-link` will fail. | True and by design: the row can only name the pull request once it has a number. The agent sets it right after the human opens the PR. |
+
+No open finding is about the code. One fix round used.
+
 ## The fresh ticket
 
 _To be filled in._
