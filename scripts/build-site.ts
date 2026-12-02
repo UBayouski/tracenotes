@@ -131,6 +131,22 @@ footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line
 }
 `;
 
+/**
+ * The icon of the page (T-048): the three bars of the page on a dark tile. Fixed text, the
+ * same for every history. It is written into the page as a data: URL, so the page still asks
+ * the network for nothing; the policy allows data: images for it and for nothing else.
+ */
+const ICON_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+  '<rect width="32" height="32" rx="7" fill="#14181d"/>' +
+  '<rect x="7" y="8" width="18" height="4" rx="2" fill="#56d364"/>' +
+  '<rect x="7" y="14" width="13" height="4" rx="2" fill="#6cb0ff"/>' +
+  '<rect x="7" y="20" width="8" height="4" rx="2" fill="#9aa6b3"/>' +
+  '</svg>';
+
+/** The icon as a URL. Percent-encoded: no quote, angle bracket or space is left in it. */
+const ICON_HREF = `data:image/svg+xml,${encodeURIComponent(ICON_SVG).replace(/'/g, '%27')}`;
+
 /** One backslash, for the visible escapes on the page. */
 const BACKSLASH = String.fromCodePoint(0x5c);
 
@@ -253,8 +269,8 @@ function mixHtml(notes: NotesDocument): string[] {
  * @param notes The notes document for the history being published.
  * @param commit The commit the site is built from, 40 lower-case hex characters.
  * @param repoUrl The checked repository URL.
- * @returns One HTML document with one inline style sheet, no script and nothing loaded from
- *          elsewhere. Every value from the document goes through htmlText. Deterministic.
+ * @returns One HTML document with one inline style sheet, its icon inside it, no script and
+ *          nothing loaded from elsewhere. Every value from the document goes through htmlText. Deterministic.
  */
 function indexHtml(notes: NotesDocument, commit: string, repoUrl: string, release?: string): string {
   const style = release === undefined ? STYLE : STYLE + LATEST_STYLE;
@@ -266,7 +282,11 @@ function indexHtml(notes: NotesDocument, commit: string, repoUrl: string, releas
     '<html lang="en">',
     '<head>',
     '<meta charset="utf-8">',
-    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-${styleHash}'; base-uri 'none'; form-action 'none'">`,
+    // img-src data: is there for the icon alone, and it is a standing permission: an <img>, a
+    // url( in the style or a second icon link could use it without a change here. The tests
+    // forbid all three (tests/build-site.test.ts, "the page runs no script and loads nothing").
+    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-${styleHash}'; base-uri 'none'; form-action 'none'">`,
+    `<link rel="icon" type="image/svg+xml" href="${ICON_HREF}">`,
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<title>tracenotes: release notes of this repository</title>',
     '<meta name="description" content="The release notes of the tracenotes repository, written by tracenotes from its own git history. Every entry links to its commit.">',

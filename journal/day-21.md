@@ -709,3 +709,33 @@ Checks green at `0394957`. Qodo's review at that head: one open finding, informa
 | b20ee325 | The finding of local review 4 about a commit typed "Features", raised again. | Shown as outdated by Qodo at the head; not a fault (see above). |
 
 `npm run check`: 505 tests, 502 pass, 3 skipped.
+
+## After the submission: a favicon (T-048)
+
+The human: "can we add favicon?". Ticket `tickets/T-048-favicon.md`, issue #63, pull request #64.
+
+- **Not free.** The policy of the page refuses every image, an icon included. The agent laid
+  out two ways: a fifth file and `img-src 'self'`, or the icon inside the page as a `data:` URL
+  and `img-src data:`, and said the second lets any `data:` image through. The human chose the
+  second, "unless any concerns". Looked at: the page has no place to name an image (no `<img>`,
+  no `url(`, both held by tests) and every value from the history is escaped. No concern
+  found, and the page keeps one thing the file would have cost: it asks the network for nothing.
+- **The icon:** the three bars of the page on a dark tile; four rectangles of fixed text.
+- **Red first** (`evidence/day21/t048/01-tests-red.txt`, 5 failing). Two existing tests of
+  T-043 changed, as the ticket says: the one that forbade any `<link` and pinned the policy,
+  and the one that reads every `href`.
+- **Looked at:** the icon at 256, 64, 32 and 16 pixels and as it sits in a light and a dark tab
+  (`03-icon-sizes.png`). Headless Edge shows no tab, so the policy was probed with the same
+  URL as an image: shown under the new policy, refused under the old (`04-policy-probe.png`).
+  The first try, reading the browser's log for a refusal, showed nothing for the control
+  either and proved nothing; it was dropped.
+- `notes.json`, `notes.md` and `build.json` of the real history are identical to a build with
+  the script of `main`. The site is still four files.
+
+Not checked: the icon in a real tab (the human looks after the merge), Safari.
+
+`npm run check`: 510 tests, 507 pass, 3 skipped.
+
+Qodo local review, issue #63 as the ticket (`evidence/day21/t048/local-review-1.json`): no
+finding. Its comment asked for a note beside the policy saying that `img-src data:` is a
+standing permission and which tests keep it to the icon; added.

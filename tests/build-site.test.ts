@@ -204,15 +204,18 @@ describe('index.html shows the release notes (T-043)', () => {
 
   test('the page runs no script and loads nothing; its policy names the hash of its style (criterion 4)', () => {
     const html = page(stream, head);
-    for (const part of ['<script', '<link', '<img', '<iframe', '<object', '<form', '@import', 'url(', ' style=', ' on']) {
+    for (const part of ['<script', '<img', '<iframe', '<object', '<form', '@import', 'url(', ' style=', ' on']) {
       if (part === ' on') assert.equal(/<[^>]* on[a-z]+=/.test(html), false, 'an event handler attribute');
       else assert.equal(html.includes(part), false, part);
     }
+    // T-048: one link element, the icon, which is inside the page (tested below). No other.
+    assert.equal(count(html, '<link'), 1);
+    assert.equal(count(html, '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'), 1);
     assert.equal(count(html, '<style>'), 1);
     const style = /<style>([\s\S]*?)<\/style>/.exec(html)![1]!;
     const hash = createHash('sha256').update(style, 'utf8').digest('base64');
     assert.ok(
-      html.includes(`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-${hash}'; base-uri 'none'; form-action 'none'">`),
+      html.includes(`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-${hash}'; base-uri 'none'; form-action 'none'">`),
       'the policy',
     );
     assert.ok(html.indexOf('Content-Security-Policy') < html.indexOf('<style>'), 'the policy comes before the style');
@@ -220,7 +223,10 @@ describe('index.html shows the release notes (T-043)', () => {
 
   test('every link goes to one of the three files or below the repository URL (criterion 3)', () => {
     const html = page(stream + record('c'.repeat(40), 'docs: "><a href="https://evil.example/">x</a> (#9)'), head);
-    const targets = [...html.matchAll(/href="([^"]*)"/g)].map(m => m[1]!);
+    const all = [...html.matchAll(/href="([^"]*)"/g)].map(m => m[1]!);
+    // T-048: the icon is the one target that is no address at all; every other keeps the rule.
+    const targets = all.filter(target => !target.startsWith('data:'));
+    assert.equal(all.length - targets.length, 1, 'one data: target, the icon');
     assert.notEqual(targets.length, 0);
     for (const target of targets) {
       assert.ok(['notes.json', 'notes.md', 'build.json'].includes(target) || target === repoUrl || target.startsWith(`${repoUrl}/`), target);
@@ -321,6 +327,62 @@ describe('index.html at a glance (T-044)', () => {
     const notes = JSON.parse(buildSite({ stream: mixed, commit: shas[0]!, repoUrl }).get('notes.json')!);
     const sectionTitles = [...html.matchAll(/<(?:div class="head"|summary)><h2>([^<]*)<\/h2>/g)].map(m => m[1]);
     assert.deepEqual(sectionTitles, notes.sections.map((s: { title: string }) => s.title));
+  });
+});
+
+// tickets/T-048-favicon.md
+// The page has an icon, written into the page itself. The policy allows data: images for it.
+describe('index.html has a favicon inside the page (T-048)', () => {
+  const page = (s: string, commit: string, release?: string) => buildSite({ stream: s, commit, repoUrl, release }).get('index.html')!;
+  const count = (text: string, part: string) => text.split(part).length - 1;
+  const iconOf = (html: string) => /<link rel="icon" type="image\/svg\+xml" href="(data:image\/svg\+xml,[^"]*)">/.exec(html)?.[1];
+
+  test('the head has one icon link, after the policy (criterion 1)', () => {
+    const html = page(stream, head);
+    const href = iconOf(html);
+    assert.ok(href, html.slice(0, 900));
+    assert.equal(count(html, '<link'), 1);
+    assert.ok(html.indexOf('Content-Security-Policy') < html.indexOf('<link rel="icon"'), 'the policy comes first');
+    assert.ok(html.indexOf('<link rel="icon"') < html.indexOf('</head>'));
+  });
+
+  test('the icon is a small fixed picture: a tile and three bars, nothing that runs or loads (criterion 2)', () => {
+    const href = iconOf(page(stream, head))!;
+    for (const ch of ['"', '<', '>', ' ', "'"]) assert.equal(href.includes(ch), false, JSON.stringify(ch));
+    const svg = decodeURIComponent(href.slice('data:image/svg+xml,'.length));
+    assert.equal(svg,
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+      '<rect width="32" height="32" rx="7" fill="#14181d"/>' +
+      '<rect x="7" y="8" width="18" height="4" rx="2" fill="#56d364"/>' +
+      '<rect x="7" y="14" width="13" height="4" rx="2" fill="#6cb0ff"/>' +
+      '<rect x="7" y="20" width="8" height="4" rx="2" fill="#9aa6b3"/>' +
+      '</svg>');
+    assert.deepEqual([...new Set([...svg.matchAll(/<([a-z]+)/g)].map(m => m[1]))], ['svg', 'rect']);
+    for (const part of ['script', 'href', 'style', 'url(', 'image', 'foreignObject', ' on']) assert.equal(svg.includes(part), false, part);
+    assert.equal(count(svg, 'http'), 1, 'the SVG namespace and no other address');
+  });
+
+  test('the policy lets data: images through and nothing else (criterion 3)', () => {
+    const html = page(stream, head);
+    const policy = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(html)![1]!;
+    const parts = policy.split('; ');
+    assert.equal(parts[0], "default-src 'none'");
+    assert.equal(parts[1], 'img-src data:');
+    assert.match(parts[2]!, /^style-src 'sha256-[A-Za-z0-9+/=]+'$/);
+    assert.deepEqual(parts.slice(3), ["base-uri 'none'", "form-action 'none'"]);
+  });
+
+  test('the icon is the same for every history, release or not (criterion 4)', () => {
+    const other = record(older, 'docs: only this');
+    assert.equal(iconOf(page(other, older)), iconOf(page(stream, head)));
+    assert.equal(iconOf(page(stream, head, 'v1.2.3')), iconOf(page(stream, head)));
+  });
+
+  test('the site is still four files and the page has no image element (criterion 5)', () => {
+    const files = buildSite({ stream, commit: head, repoUrl });
+    assert.deepEqual([...files.keys()], [...SITE_FILES]);
+    assert.equal(SITE_FILES.length, 4);
+    assert.equal(files.get('index.html')!.includes('<img'), false);
   });
 });
 

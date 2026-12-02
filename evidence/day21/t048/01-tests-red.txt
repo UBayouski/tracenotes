@@ -1,0 +1,209 @@
+▶ buildSite
+  ✔ produces the four files, the notes exactly as render prints them (criterion 1) (179.8318ms)
+  ✔ build.json names the commit and the number of commits, and no time (criterion 3) (1.2437ms)
+  ✔ index.html links the three files and the repository (T-043 criterion 5) (0.3683ms)
+  ✔ refuses a stream without a commit (criterion 2) (0.2906ms)
+  ✔ refuses a stream with a malformed record (criterion 2) (0.2064ms)
+  ✔ refuses a stream that does not start at the commit being published (criterion 2) (0.1306ms)
+  ✔ refuses a stream whose records are not all commits (criterion 2) (0.3486ms)
+  ✔ refuses a stream that does not end with a terminated record (criterion 2) (0.3612ms)
+  ✔ a stream with CR LF after every record builds like the one with LF (criterion 2) (0.4096ms)
+  ✔ refuses a repository URL that render rejects (criterion 2) (0.212ms)
+  ✔ refuses a commit that is not 40 lower-case hex characters, as received (criterion 2) (0.1677ms)
+✔ buildSite (184.6023ms)
+▶ index.html shows the release notes (T-043)
+  ✔ it shows the commit, the counts, every section and every entry with its links (criteria 1, 2) (0.4959ms)
+  ✔ an entry without a scope has no scope element, one without a pull request no such link (criterion 1) (0.1409ms)
+  ✔ the breaking notes of an entry are shown under it (criterion 1) (0.3409ms)
+  ✔ text from a commit is escaped and adds no element (criterion 3) (0.2454ms)
+  ✔ control characters and direction marks are shown as visible text (criterion 3) (0.5194ms)
+  ✔ every other invisible character is shown too, above U+FFFF in braces (criterion 3) (0.1893ms)
+  ✔ letters outside ASCII and emoji stay as they are (criterion 3) (0.1253ms)
+  ✔ a breaking note of several lines keeps its lines (criterion 1) (0.1984ms)
+  ✖ the page runs no script and loads nothing; its policy names the hash of its style (criterion 4) (0.8292ms)
+  ✖ every link goes to one of the three files or below the repository URL (criterion 3) (0.3231ms)
+  ✔ the same input gives the same page, and the other three files do not depend on it (criterion 6) (0.2606ms)
+✖ index.html shows the release notes (T-043) (4.392ms)
+▶ index.html at a glance (T-044)
+  ✔ tiles show the numbers of the document (criterion 1) (0.4248ms)
+  ✔ the page says which commits are ignored as the product decides it (criterion 1) (0.1403ms)
+  ✔ the three main sections are open and have their own accent; every section shows its count (criterion 2) (0.1422ms)
+  ✔ every other section is folded, closed, with its title and count in the summary (criterion 2) (0.1547ms)
+  ✔ a section title from a commit type is text, never a class (criteria 2, 5) (0.1859ms)
+  ✔ a strip says how the page is made and where else the factory runs its product (criterion 3) (0.2882ms)
+  ✔ it links the releases of the repository (criterion 4) (0.1724ms)
+  ✔ the fixed headings of the page are not counted as sections (criterion 5) (0.3093ms)
+✔ index.html at a glance (T-044) (1.9825ms)
+▶ index.html has a favicon inside the page (T-048)
+  ✖ the head has one icon link, after the policy (criterion 1) (0.3206ms)
+  ✖ the icon is a small fixed picture: a tile and three bars, nothing that runs or loads (criterion 2) (0.4891ms)
+  ✖ the policy lets data: images through and nothing else (criterion 3) (0.3297ms)
+  ✔ the icon is the same for every history, release or not (criterion 4) (0.3205ms)
+  ✔ the site is still four files and the page has no image element (criterion 5) (0.1472ms)
+✖ index.html has a favicon inside the page (T-048) (1.755ms)
+▶ index.html, the visual pass (T-047)
+  ✔ the header has a line above the title and the head a description (criterion 1) (0.2482ms)
+  ✔ a bar shows what the entries are, in numbers of entries (criterion 2) (0.1553ms)
+  ✔ a group without an entry is in neither the bar nor the legend; the widths add up (criterion 2) (0.2924ms)
+  ✔ a section a commit type only seems to name is counted as other (criteria 2, 5) (0.1182ms)
+  ✔ a commit whose type is written like a section title is other, not a feature (criterion 2) (0.1332ms)
+  ✔ a small group keeps a part of the bar that can be seen (criterion 2) (4.3696ms)
+  ✔ the parts always fill the bar exactly, whatever the rounding (criterion 2) (11.4444ms)
+  ✔ the gap between the parts of the bar is one pixel, half of it taken from each part (criterion 14) (0.4648ms)
+  ✔ with no entry there is no bar and no legend (criterion 2) (0.136ms)
+  ✔ the style has a focus outline and both colour schemes; nothing in it is loaded (criteria 4, 5) (0.2922ms)
+  ✔ a count of one is in the singular, more than one in the plural (criterion 8) (0.5973ms)
+  ✔ a link in running text is underlined, and the links of an entry look like links (criterion 9) (0.4168ms)
+  ✔ the commit and pull request links say what they are (criterion 10) (0.269ms)
+  ✔ text follows the font size of the reader, and nothing has a width it cannot shrink below (criterion 11) (0.3233ms)
+  ✔ in forced colours the bar and the dots go, the legend and edges with a border stay (criterion 12) (0.6386ms)
+  ✔ the whole width of a folded card opens it; the bar has a gap between its parts (criteria 13, 14) (1.2879ms)
+  ✔ the card of each main section has an edge in its own colour (goal) (0.2401ms)
+✔ index.html, the visual pass (T-047) (21.8901ms)
+▶ the latest release on the page (T-046)
+  ✔ with a release the page has one line naming it, linked to its release (criterion 1) (0.2184ms)
+  ✔ the policy still names the hash of the one style, which now has the rule for that line (criterion 1) (0.1726ms)
+  ✔ the file links can wrap: there is a space between them (criterion 4) (0.0978ms)
+  ✔ the other three files never change with the release (criterion 1) (0.1554ms)
+  ✔ without a release the page has no line for one and no style rule for it (criterion 1) (0.1079ms)
+  ✔ a release that is not v<major>.<minor>.<patch> is refused (criterion 1) (0.2525ms)
+  ✔ as a child process: --release reaches the page; a bad one exits 1 and writes nothing (criterion 1) (301.6417ms)
+✔ the latest release on the page (T-046) (302.8151ms)
+▶ pages.yml asks which tag is released before it builds (T-046)
+  ✔ the workflow still only reads the repository (criterion 2) (0.1361ms)
+  ✔ one step holds a token, it is the first, and it runs nothing from the repository (criterion 2) (0.1177ms)
+  ✔ the build passes --release only for the nearest released version tag on the commit's own line (criterion 2) (0.0727ms)
+✔ pages.yml asks which tag is released before it builds (T-046) (0.3981ms)
+▶ build-site command
+  ✔ writes the four files into a new directory (criteria 1, 5) (97.0494ms)
+  ✔ a refusal prints one line, exits 1 and writes nothing (criterion 2) (337.4463ms)
+  ﹣ the directory and its files are readable by everyone (criterion 5) (0.0522ms) # SKIP
+  ﹣ the modes are the same under a restrictive umask (criterion 5) (0.0236ms) # SKIP
+  ﹣ refuses an output path that is a link to nothing (criterion 5) (0.0201ms) # SKIP
+  ✔ refuses an output directory that exists, empty or not (criterion 5) (280.5714ms)
+  ✔ does not create missing parent directories (criterion 5) (96.157ms)
+  ✔ a write that fails part-way leaves nothing behind (criterion 5) (2.0646ms)
+  ✔ a stream with a leading byte order mark builds like the parser reads it (criterion 1) (0.2629ms)
+  ✔ input that is not valid UTF-8 is refused, not repaired (criterion 2, rule 6) (105.8878ms)
+  ✔ usage errors exit 2 and keep the value on one line (criteria 2, 5) (580.5118ms)
+✔ build-site command (1500.4558ms)
+ℹ tests 73
+ℹ suites 8
+ℹ pass 65
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 2181.7885
+
+✖ failing tests:
+
+test at tests\build-site.test.ts:205:3
+✖ the page runs no script and loads nothing; its policy names the hash of its style (criterion 4) (0.8292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:212:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\build-site.test.ts:224:3
+✖ every link goes to one of the three files or below the repository URL (criterion 3) (0.3231ms)
+  AssertionError [ERR_ASSERTION]: one data: target, the icon
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:229:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\build-site.test.ts:340:3
+✖ the head has one icon link, after the policy (criterion 1) (0.3206ms)
+  AssertionError [ERR_ASSERTION]: <!doctype html>
+  <html lang="en">
+  <head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-9XOqObJ7t61MxdS+eoZ4FYGQlFMACIx2uFmpsFANuHM='; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tracenotes: release notes of this repository</title>
+  <meta name="description" content="The release notes of the tracenotes repository, written by tracenotes from its own git history. Every entry links to its commit.">
+  <style>
+  :root { color-scheme: light dark; --bg: #f7f9fb; --card: #ffffff; --fg: #14181d; --muted: #566270; --line: #e1e6ec; --accent: #0b5fd0; --pill: #edf1f6; --warn: #b3261e; --feat: #1a7f37; --fix: #0b5fd0; --other: #768390; --glow: #dce9fb; --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(16, 24, 40, .05); }
+  @media (prefers-color-scheme: dark) {
+    :roo
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:343:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\build-site.test.ts:349:3
+✖ the icon is a small fixed picture: a tile and three bars, nothing that runs or loads (criterion 2) (0.4891ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'includes')
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:351:67)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests\build-site.test.ts:365:3
+✖ the policy lets data: images through and nothing else (criterion 3) (0.3297ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + "style-src 'sha256-9XOqObJ7t61MxdS+eoZ4FYGQlFMACIx2uFmpsFANuHM='"
+  - 'img-src data:'
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:370:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "style-src 'sha256-9XOqObJ7t61MxdS+eoZ4FYGQlFMACIx2uFmpsFANuHM='",
+    expected: 'img-src data:',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
