@@ -386,6 +386,9 @@ the screenshots finding is implemented; one new Medium.
 |---|---|---|
 | 27edc7e4 | In the red run the tiles test failed on my wrong `shown` count, before it reached the markup assertion; the tile markup was never seen failing. | Right. The final tests were run against `scripts/build-site.ts` of main: 8 fail, the tiles test on its markup assertion (`evidence/day21/pr53/02-tests-red-against-main.txt`). The code is unchanged. |
 
+Qodo kept 27edc7e4 pending after the evidence was added. The human ruled "dismiss"; dismissed as
+intentional with the evidence file as the explanation (`evidence/day21/pr53/review-2-after-dismissal.json`).
+
 ### The first release
 
 With PR 51 merged the human asked tracenotes for the number and pushed `v0.1.0` on `b2c72a3`.
