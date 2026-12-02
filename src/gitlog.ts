@@ -10,6 +10,12 @@
  *
  * Nothing vanishes: records that cannot be parsed are reported in `malformed` with a reason,
  * and `count` always equals `commits.length + malformed.length`.
+ *
+ * Framing versus records (T-040): every piece of the stream that is followed by a record
+ * separator is a record, even an empty or whitespace-only one, which is reported as malformed
+ * with the reason `empty record`. Only the piece after the last separator (usually the line
+ * break git prints after the final terminator) is framing, and it is skipped when it is empty
+ * or whitespace-only. A stream with no separator that is empty or whitespace-only is empty.
  */
 import { parseCommit, type ParsedCommit } from './commit.ts';
 
@@ -88,7 +94,10 @@ function isMalformed(entry: LoggedCommit | MalformedRecord): entry is MalformedR
  *
  * @param stream The raw text produced by the git command in the module comment.
  * @returns Commits in input order plus any records that could not be parsed. Never throws on
- *          string input. Empty or whitespace-only input yields an empty result.
+ *          string input. Every piece followed by a record separator is a record; an empty or
+ *          whitespace-only one is malformed (`empty record`, raw unchanged). The piece after the
+ *          last separator is framing and is skipped when empty or whitespace-only, so input
+ *          without any separator that is empty or whitespace-only yields an empty result.
  */
 export function parseGitLog(stream: string): GitLogResult {
   const commits: LoggedCommit[] = [];
@@ -98,13 +107,18 @@ export function parseGitLog(stream: string): GitLogResult {
   // It is stream framing, not part of the first SHA, so it is removed once here.
   const input = stream.startsWith('\uFEFF') ? stream.slice(1) : stream;
 
-  for (const raw of input.split(RECORD_SEPARATOR)) {
+  const pieces = input.split(RECORD_SEPARATOR);
+  pieces.forEach((raw, index) => {
+    const terminated = index < pieces.length - 1;
     // The text after the final terminator is framing (usually "\n"), not a record.
-    if (raw.trim().length === 0) continue;
+    if (raw.trim().length === 0) {
+      if (terminated) malformed.push({ raw, reason: 'empty record' });
+      return;
+    }
     const entry = parseRecord(raw);
     if (isMalformed(entry)) malformed.push(entry);
     else commits.push(entry);
-  }
+  });
 
   return { commits, malformed, count: commits.length + malformed.length };
 }

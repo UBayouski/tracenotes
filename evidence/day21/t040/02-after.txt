@@ -1,0 +1,7 @@
+$ tracenotes check
+malformed empty record
+checked 3: 2 passed, 0 failed, 0 skipped, 1 malformed
+exit 1
+$ tracenotes log (count, malformed)
+      "reason": "empty record"
+  "count": 3

@@ -50,11 +50,39 @@ describe('parseGitLog', () => {
     assert.equal(result.malformed[0]?.reason, 'missing fields');
   });
 
-  // Criterion 4
-  test('empty or whitespace-and-separator-only input yields an empty result', () => {
-    for (const input of ['', '   \n', `${RECORD_SEPARATOR}\n${RECORD_SEPARATOR}`, `\n${RECORD_SEPARATOR}  \n`]) {
-      const result = parseGitLog(input);
-      assert.deepEqual(result, { commits: [], malformed: [], count: 0 });
+  // Criterion 4 (Day 3), split by T-040: framing without a separator is an empty result.
+  test('input without a record separator that is empty or whitespace-only yields an empty result', () => {
+    for (const input of ['', '   \n']) {
+      assert.deepEqual(parseGitLog(input), { commits: [], malformed: [], count: 0 });
+    }
+  });
+
+  // T-040 criterion 1: a terminated empty record is a record, reported as malformed.
+  test('a terminated empty or whitespace-only record is malformed, raw unchanged (T-040)', () => {
+    const commit = (digit: string) => `${digit.repeat(40)}${FIELD_SEPARATOR}Ada${FIELD_SEPARATOR}2026-11-18T10:00:00Z${FIELD_SEPARATOR}feat: a\n${RECORD_SEPARATOR}\n`;
+    for (const blank of ['', '  ', '\n \t\n']) {
+      const between = parseGitLog(commit('1') + blank + RECORD_SEPARATOR + '\n' + commit('2'));
+      assert.equal(between.commits.length, 2, JSON.stringify(blank));
+      // raw is the piece as split: it keeps the line break git printed after the previous terminator.
+      assert.deepEqual(between.malformed, [{ raw: `\n${blank}`, reason: 'empty record' }]);
+      assert.equal(between.count, 3);
+      const first = parseGitLog(blank + RECORD_SEPARATOR + '\n' + commit('1'));
+      assert.deepEqual(first.malformed, [{ raw: blank, reason: 'empty record' }]);
+      assert.equal(first.commits.length, 1);
+    }
+    const two = parseGitLog(`${RECORD_SEPARATOR}\n \n${RECORD_SEPARATOR}`);
+    assert.deepEqual(two.malformed, [{ raw: '', reason: 'empty record' }, { raw: '\n \n', reason: 'empty record' }]);
+    assert.equal(two.count, 2);
+    assert.equal(parseGitLog(`\n${RECORD_SEPARATOR}  \n`).malformed[0]?.raw, '\n');
+  });
+
+  // T-040 criterion 2
+  test('the piece after the last separator is still framing (T-040)', () => {
+    const one = `${SHA1}${FIELD_SEPARATOR}Ada${FIELD_SEPARATOR}2026-11-18T10:00:00Z${FIELD_SEPARATOR}feat: a\n${RECORD_SEPARATOR}`;
+    for (const tail of ['', '\n', '\r\n', '  \n ']) {
+      const result = parseGitLog(one + tail);
+      assert.equal(result.commits.length, 1, JSON.stringify(tail));
+      assert.deepEqual(result.malformed, []);
     }
   });
 
