@@ -570,7 +570,7 @@ know.
 The human asked whether the story of the tool inside its own factory is a strong one. The
 agent's answer: real and checkable, but late (two of the four uses are two days old) and told
 in pieces. The human asked for the small things named in that answer, and for the item left
-from the page list of T-044, the release badge. Ticket `tickets/T-046-loose-ends.md`, issue #59.
+from the page list of T-044, the release badge. Ticket `tickets/T-046-loose-ends.md`, issue #59, pull request #60.
 
 - **The page names the latest release.** `scripts/build-site.ts --release <tag>`; `pages.yml`
   asks GitHub which version tags have a release in a first step before the checkout (the only
