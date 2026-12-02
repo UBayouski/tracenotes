@@ -341,6 +341,11 @@ ended by the closed pipe, and under `pipefail` that reads as "not on main". Git 
 did not show it. The list now goes through a file. Caught by the Linux job before any tag: the
 same fault in the real run would have refused the first release.
 
+Qodo at `2b6a709` (`review-3-extended.json`): six of seven implemented, 9d83b38a among them, so
+the child-process cases in `tests/release.test.ts` answered the rule. 3a67374a stayed open. The
+human ruled "dismiss": a known gap, only the owner pushes tags, `FACTORY.md` lists it. Dismissed
+as intentional with that explanation (`review-4-after-dismissal.json`).
+
 ## The fresh ticket
 
 _To be filled in._
