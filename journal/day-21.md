@@ -376,6 +376,9 @@ Qodo local review, issue #50 as the ticket (`evidence/day21/t044/local-review-1.
 
 No open finding is about the code. One fix round used.
 
+PR 53, https://github.com/UBayouski/tracenotes/pull/53, opened by the human (body `Closes #50`).
+The agent set the backlog row to `done (PR 53)`.
+
 ## The fresh ticket
 
 _To be filled in._
