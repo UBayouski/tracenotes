@@ -908,6 +908,19 @@ describe('cli check (T-009)', () => {
     assert.ok(stdout.startsWith('fail 1111111 "feat\\u034f\\u3164\\ufe0f\\u2800\\ufffd\\u00a0\\u3000: x"\n'), stdout);
   });
 
+  // T-040 criterion 4
+  test('a whitespace-only record is malformed and exits 1; log counts it (T-040)', () => {
+    const stream = rec('1', 'feat: a\n') + '\n  \n\u001e\n' + rec('2', 'fix: b\n');
+    const { code, stdout } = runCli(['check'], stream);
+    assert.equal(code, 1);
+    assert.equal(stdout, 'malformed empty record\nchecked 3: 2 passed, 0 failed, 0 skipped, 1 malformed\n');
+    const log = runCli(['log'], stream);
+    assert.equal(log.code, 0);
+    const result = JSON.parse(log.stdout);
+    assert.equal(result.count, 3);
+    assert.equal(result.malformed.length, 1);
+  });
+
   test('an empty stream exits 2 with the usage text (criterion 5)', () => {
     const { code, stdout, stderr } = runCli(['check'], ' \n');
     assert.equal(code, 2);

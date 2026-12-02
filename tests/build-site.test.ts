@@ -85,7 +85,7 @@ describe('buildSite', () => {
     for (const blank of [' ', '\n', '\t\n', '']) {
       const extra = `${blank}\u001e\n`;
       for (const framed of [extra + first + second, first + extra + second, first + second + extra]) {
-        assert.throws(() => buildSite({ stream: framed, commit: head, repoUrl }), /3 records but 2 commits/, JSON.stringify(framed));
+        assert.throws(() => buildSite({ stream: framed, commit: head, repoUrl }), /1 malformed record; first: "empty record"/, JSON.stringify(framed));
       }
     }
   });

@@ -102,7 +102,7 @@ describe('releaseNotes', () => {
     assert.throws(() => releaseNotes({ ...base, stream: '' }), /^RangeError: the history has no commit$/);
     assert.throws(() => releaseNotes({ ...base, stream: stream.trimEnd().slice(0, -1) }), /^RangeError: the history does not end with a record terminator$/);
     assert.throws(() => releaseNotes({ ...base, stream: stream + `junk${RS}\n` }), /^RangeError: the history has 1 malformed record; first: "missing fields"$/);
-    assert.throws(() => releaseNotes({ ...base, stream: stream + `\n \n${RS}\n` }), /^RangeError: the history has 3 records but 2 commits$/);
+    assert.throws(() => releaseNotes({ ...base, stream: stream + `\n \n${RS}\n` }), /^RangeError: the history has 1 malformed record; first: "empty record"$/);
     assert.throws(() => releaseNotes({ ...base, commit: older }), new RegExp(`^RangeError: the history starts at ${head}, not at ${older}$`));
     assert.throws(() => releaseNotes({ ...base, commit: head.toUpperCase() }), /^RangeError: invalid commit "A{40}": expected 40 lower-case hex characters$/);
   });
