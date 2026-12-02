@@ -73,7 +73,7 @@ that commits to `main`, which this factory does not allow. A GitHub Release need
 4. `.github/workflows/release.yml` runs on a push of a tag `v*.*.*`. Job `notes`
    (`contents: read`): full checkout without credentials; its first step, before the checkout, lists the tags that have a release (the only step with
    the read-only token); refuses a shallow history; refuses a tag that has a release already;
-   refuses a tag whose commit is not an ancestor of `origin/main`; finds the previous release; runs
+   refuses a tag whose commit is not on the first-parent line of `origin/main` *(tightened Dec 2 after PR 51 review finding 641219c0; it said "not an ancestor")*; finds the previous release; runs
    the script; passes the notes on as a base64 job output. Job `release` (`contents: write`):
    no checkout, no repository code; it asks GitHub which commit the tag points at now and stops
    if it is not the commit the notes were made for *(added Dec 2 after Qodo local review

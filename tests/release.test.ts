@@ -47,7 +47,8 @@ describe('releaseNotes', () => {
     assert.ok(markdown.startsWith('## Unreleased\n\n'));
     assert.equal(
       notes,
-      'Version 0.1.0, after 0.0.0. Rule `feat`: A new feature (type feat) with no breaking change bumps the minor version. 1 commit triggered it.\n\n' +
+      'Version 0.1.0, after 0.0.0. Rule `feat`: A new feature (type feat) with no breaking change bumps the minor version.\n\n' +
+      `Triggered by 1 commit: [${head.slice(0, 7)}](${repoUrl}/commit/${head}).\n\n` +
       markdown.slice('## Unreleased\n\n'.length) +
       `\nVersion and notes by [tracenotes](${repoUrl}), from the commits of this release.\n`,
     );
@@ -58,7 +59,8 @@ describe('releaseNotes', () => {
     const fixes = record(head, 'fix: one') + record(older, 'fix: two');
     const notes = releaseNotes({ ...base, stream: fixes, tag: 'v1.4.3', current: '1.4.2', packageVersion: '1.4.3' });
     assert.ok(notes.startsWith('Version 1.4.3, after 1.4.2. Rule `fix`: '), notes);
-    assert.ok(notes.includes(' 2 commits triggered it.\n'));
+    // PR 51 review finding ecffb05e: a count alone does not explain a bump (project rule 3).
+    assert.ok(notes.includes(`\n\nTriggered by 2 commits: [${head.slice(0, 7)}](${repoUrl}/commit/${head}), [${older.slice(0, 7)}](${repoUrl}/commit/${older}).\n\n`), notes);
   });
 
   test('refuses a tag that is not the version tracenotes computes, and names both (criterion 2)', () => {
@@ -103,12 +105,60 @@ describe('releaseNotes', () => {
     assert.throws(() => releaseNotes({ ...base, stream: stream + `\n \n${RS}\n` }), /^RangeError: the history has 3 records but 2 commits$/);
     assert.throws(() => releaseNotes({ ...base, commit: older }), new RegExp(`^RangeError: the history starts at ${head}, not at ${older}$`));
     assert.throws(() => releaseNotes({ ...base, commit: head.toUpperCase() }), /^RangeError: invalid commit "A{40}": expected 40 lower-case hex characters$/);
-    assert.throws(() => releaseNotes({ ...base, repoUrl: 'http://github.com/example/project' }), /^RangeError: invalid repoUrl /);
+  });
+
+  // PR 51 review finding 1b00b7e8: the product's message for a rejected URL quotes the URL, and a
+  // URL can carry a token. The release command says what it expects and repeats nothing.
+  test('a rejected repository URL is not repeated in the message (criterion 2)', () => {
+    for (const url of ['http://github.com/example/project', 'https://user:s3cr3t-token@github.com/example/project', '']) {
+      assert.throws(
+        () => releaseNotes({ ...base, repoUrl: url }),
+        { name: 'RangeError', message: 'invalid repository URL: expected https://<host>/<owner>/<repo>' },
+        JSON.stringify(url),
+      );
+    }
+    inTempDir(dir => {
+      const result = run(args({ out: path.join(dir, 'notes.md'), repoUrl: 'https://user:s3cr3t-token@github.com/example/project' }), stream);
+      assert.equal(result.status, 1);
+      assert.equal(result.stderr, 'error: invalid repository URL: expected https://<host>/<owner>/<repo>\n');
+      assert.equal((result.stdout + result.stderr).includes('s3cr3t'), false);
+    });
   });
 });
 
+const run = (argv: string[], input: string) => spawnSync(process.execPath, [script, ...argv], { input, encoding: 'utf8' });
+
 describe('release command', () => {
-  const run = (argv: string[], input: string) => spawnSync(process.execPath, [script, ...argv], { input, encoding: 'utf8' });
+  // PR 51 review finding 9d83b38a: the boundary of the command (arguments, stdin, exit codes,
+  // the direct-invocation check) is tested through a real child process, as the project rule
+  // asks for the CLI. The cases live in this file, next to the script's other tests, as those
+  // of scripts/build-site.ts live in tests/build-site.test.ts.
+  test('as a child process: usage errors exit 2 with the usage text, and nothing is written (criterion 1)', () => {
+    inTempDir(dir => {
+      const out = path.join(dir, 'notes.md');
+      const none = run([], '');
+      assert.equal(none.status, 2);
+      assert.equal(none.stdout, '');
+      assert.match(none.stderr, /^error: --tag, --current, --commit, --package-version, --repo-url and --out are all required\n\nUsage: git log /);
+      const unknown = run([...args({ out }), '--force', 'yes'], stream);
+      assert.equal(unknown.status, 2);
+      assert.match(unknown.stderr, /^error: unknown option "--force"\n/);
+      const twice = run([...args({ out }), '--out', out], stream);
+      assert.equal(twice.status, 2);
+      assert.match(twice.stderr, /^error: --out given twice\n/);
+      assert.equal(existsSync(out), false);
+    });
+  });
+
+  test('as a child process: empty stdin is a refusal, exit 1 (criterion 1)', () => {
+    inTempDir(dir => {
+      const out = path.join(dir, 'notes.md');
+      const result = run(args({ out }), '');
+      assert.equal(result.status, 1);
+      assert.equal(result.stderr, 'error: the history has no commit\n');
+      assert.equal(existsSync(out), false);
+    });
+  });
 
   test('writes the notes to the file and prints nothing (criterion 1)', () => {
     inTempDir(dir => {
@@ -392,6 +442,7 @@ describe('the notes job script on a real repository', { skip: process.platform =
       assert.equal(result.status, 0, result.stderr);
       assert.ok(result.notes.startsWith('Version 0.1.0, after 0.0.0. Rule `feat`: '), result.output);
       assert.ok(result.notes.includes('_2 of 2 commits shown; '), result.notes);
+      assert.ok(result.notes.includes(`\n\nTriggered by 1 commit: [`), result.notes);
       assert.equal(result.commit, git(clone, 'rev-parse', 'HEAD'));
       assert.deepEqual(result.output.split('\n').map(line => line.split('=')[0]), ['commit', 'notes', ''], 'one line per output');
     });
@@ -530,7 +581,41 @@ describe('the notes job script on a real repository', { skip: process.platform =
     }, 'v0.1.0', clone => {
       const result = runNotes(clone, 'v0.1.0');
       assert.equal(result.status, 1);
-      assert.equal(result.stderr, 'error: the commit of tag v0.1.0 is not on main\n');
+      assert.equal(result.stderr, 'error: the commit of tag v0.1.0 is not on the first-parent line of main\n');
+      assert.equal(result.output, '');
+    });
+  });
+
+  // PR 51 review finding 641219c0: a commit that reached main inside a merged branch is an
+  // ancestor of main, but the next release would not find its tag on main's own line.
+  test('a tag on a commit that came in through a merged branch makes no notes (criterion 4)', () => {
+    inRepository(origin => {
+      git(origin, 'switch', '-q', '-c', 'side');
+      commit(origin, 'a.txt', 'feat: one');
+      git(origin, 'tag', 'v0.1.0');
+      git(origin, 'switch', '-q', 'main');
+      commit(origin, 'b.txt', 'docs: words');
+      git(origin, 'merge', '-q', '--no-ff', '-m', "Merge branch 'side'", 'side');
+    }, 'v0.1.0', clone => {
+      const result = runNotes(clone, 'v0.1.0');
+      assert.equal(result.status, 1);
+      assert.equal(result.stderr, 'error: the commit of tag v0.1.0 is not on the first-parent line of main\n');
+      assert.equal(result.output, '');
+    });
+  });
+
+  // PR 51 review finding ed5d4466: command substitution drops trailing line breaks, so a
+  // version "0.1.0\n" in package.json compared equal to the tag.
+  test('a package version with a line break at its end is not the tag (criterion 4)', () => {
+    inRepository(origin => {
+      writeFileSync(path.join(origin, 'package.json'), '{ "version": "0.1.0\\n" }\n');
+      git(origin, 'add', 'package.json');
+      git(origin, 'commit', '-q', '-m', 'feat: one');
+      git(origin, 'tag', 'v0.1.0');
+    }, 'v0.1.0', clone => {
+      const result = runNotes(clone, 'v0.1.0');
+      assert.equal(result.status, 1);
+      assert.equal(result.stderr, 'error: package.json says version "0.1.0\\n", the tag is v0.1.0\n');
       assert.equal(result.output, '');
     });
   });

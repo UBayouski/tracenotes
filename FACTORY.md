@@ -71,7 +71,7 @@ flowchart TD
   MON --> MR{{"Human reads the alert<br/>first: build.json and the response body,<br/>then the last Pages run on main,<br/>then GitHub Pages status"}}:::taken
   MR -- "fix: a new ticket" --> T
   MAIN --> TAG{{"Human pushes a version tag on main<br/>after asking tracenotes version for the number"}}:::taken
-  TAG --> REL["Release (T-025)<br/>release.yml, job notes (read only): tracenotes computes the version<br/>from the commits since the previous tag and renders their notes;<br/>refuses a tag that is another number, a tag not on main,<br/>a package.json that disagrees, a history it could not read<br/>job release (contents: write, no checkout): GitHub Release for the tag"]:::taken
+  TAG --> REL["Release (T-025)<br/>release.yml, job notes (read only): tracenotes computes the version<br/>from the commits since the previous tag and renders their notes;<br/>refuses a tag that is another number, a tag not on main's first-parent line,<br/>a package.json that disagrees, a history it could not read<br/>job release (contents: write, no checkout): GitHub Release for the tag"]:::taken
   REL -- "refused: no release; fix is a new ticket or a new tag" --> T
   G4 -. "planned" .-> AP["PLANNED<br/>Arnica checks and comments on the pull request<br/>needs the repository itself in an organization"]:::planned
 

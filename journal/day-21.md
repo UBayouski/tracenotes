@@ -314,6 +314,27 @@ PR 51, https://github.com/UBayouski/tracenotes/pull/51, opened by the human (bod
 `done (PR 51)`. Prediction: no "Qodo approved" label (workflows and scripts are inside the
 approval guard).
 
+Checks at `de1754c`: `check (ubuntu-latest)`, `check (windows-latest)` and `ticket-link`
+green. The workflow script's tests ran on real Linux for the first time and passed; the commit
+gate printed `checked 2: 2 passed`. No "Qodo approved" label, as predicted.
+
+Qodo PR review at `de1754c` (`evidence/day21/pr51/review-1-extended.json`): seven findings,
+all Medium, after four clean-ending local reviews of the same files.
+
+| Finding | What it said | Outcome |
+|---|---|---|
+| 1b00b7e8 | A rejected `--repo-url` is quoted in the error, and a URL can carry a token. | The command checks the URL first and prints what it expects, nothing of the value. Test. |
+| ecffb05e | The notes give a count of triggering commits, not the commits (project rule 3). | The lead names every triggering commit, linked. Test. |
+| 641219c0 | A tag on a commit that came in through a merged branch gets a release, and the next release never finds it. | Only a commit on the first-parent line of main is released. Test on a real repository. The ticket's criterion was tightened to match and says so. |
+| ed5d4466 | `$(node -p ...)` drops line breaks, so a version `"0.1.0
+"` equals the tag. | The version is passed exactly as written. Test on a real repository. |
+| 360fcd5d | After a failed close the descriptor may still be open; on Windows the file then cannot be removed. | The descriptor is closed again before the removal, whichever step failed. No new test: the failure cannot be made on demand; the existing close test still passes. |
+| 9d83b38a | The command's boundary is not tested in `tests/cli.test.ts`. | Two child-process cases added (usage errors, empty stdin), in `tests/release.test.ts` next to the script's other tests, as for `scripts/build-site.ts`. Whether that answers the rule is the human's ruling. |
+| 3a67374a | Between the tag check and `gh release create` the tag can still be moved. | Open: no command binds a release to a commit for an existing tag. The human's ruling. |
+
+Red first: `evidence/day21/pr51/02-tests-red-review-1.txt` (7 of 38 through Git Bash). After:
+`03-check-green.txt`.
+
 ## The fresh ticket
 
 _To be filled in._

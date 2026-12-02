@@ -13,6 +13,7 @@ import { closeSync, openSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { groupGitLog, recommendVersion, renderMarkdown } from '../src/index.ts';
+import { checkRepoUrl } from '../src/render.ts';
 import { readWholeHistory, reason, shown } from './history.ts';
 
 /** What the notes of a release are made from. */
@@ -55,6 +56,14 @@ export function releaseNotes(input: ReleaseInput): string {
   const { stream, tag, current, commit, packageVersion, repoUrl } = input;
   if (!TAG.test(tag)) throw new RangeError(`invalid tag ${shown(tag)}: expected v<major>.<minor>.<patch>`);
   const version = tag.slice(1);
+  // The product's message for a rejected URL quotes the URL, and a URL can carry a token. This
+  // command says what it expects and repeats nothing (PR 51 review finding 1b00b7e8).
+  try {
+    if (repoUrl === '') throw new RangeError('empty');
+    checkRepoUrl(repoUrl);
+  } catch {
+    throw new RangeError('invalid repository URL: expected https://<host>/<owner>/<repo>');
+  }
 
   const groups = groupGitLog(readWholeHistory(stream, commit));
   const recommendation = recommendVersion(groups, current);
@@ -73,10 +82,13 @@ export function releaseNotes(input: ReleaseInput): string {
   // The heading is the product's fixed title. If it ever changes, this stops instead of
   // cutting something else off the notes.
   if (!markdown.startsWith(HEADING)) throw new RangeError('the rendered notes do not start with the heading "## Unreleased"');
-  const triggers = recommendation.triggers.length;
+  // Explain Every Bump (project rule 3): the rule and the commits that triggered it, by name.
+  // A count alone cannot be checked by a reader (PR 51 review finding ecffb05e).
+  const triggers = recommendation.triggers;
   const lead =
-    `Version ${version}, after ${current}. Rule \`${rule}\`: ${recommendation.rule.description} ` +
-    `${triggers} ${triggers === 1 ? 'commit' : 'commits'} triggered it.`;
+    `Version ${version}, after ${current}. Rule \`${rule}\`: ${recommendation.rule.description}\n\n` +
+    `Triggered by ${triggers.length} ${triggers.length === 1 ? 'commit' : 'commits'}: ` +
+    `${triggers.map(trigger => `[${trigger.shortSha}](${repoUrl}/commit/${trigger.sha})`).join(', ')}.`;
   const close = `Version and notes by [tracenotes](${repoUrl}), from the commits of this release.`;
   return `${lead}\n\n${markdown.slice(HEADING.length)}\n${close}\n`;
 }
@@ -158,14 +170,14 @@ export function main(
   } catch (error) {
     return failed(error);
   }
-  let open = true;
   try {
     write(fd, notes);
-    open = false;
     closeSync(fd);
   } catch (error) {
     // A failed close counts as a failed write: exit 1 means there is no file (finding 2c8928b6).
-    if (open) try { closeSync(fd); } catch { /* the first error is the one reported */ }
+    // The descriptor is closed again whichever step failed: after a failed close it may still
+    // be open, and an open file cannot be removed on Windows (PR 51 review finding 360fcd5d).
+    try { closeSync(fd); } catch { /* the first error is the one reported */ }
     try { rmSync(out, { force: true }); } catch { /* the first error is the one reported */ }
     return failed(error);
   }

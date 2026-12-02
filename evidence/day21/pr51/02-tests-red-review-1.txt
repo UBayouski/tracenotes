@@ -1,0 +1,253 @@
+▶ releaseNotes
+  ✖ the notes are the version line, what render prints without its heading, and a closing line (criterion 3) (2.8615ms)
+  ✖ a fix after a release is a patch; several triggering commits are counted (criterion 3) (0.3085ms)
+  ✔ refuses a tag that is not the version tracenotes computes, and names both (criterion 2) (0.7049ms)
+  ✔ refuses a range that makes no new version (criterion 2) (0.1335ms)
+  ✔ refuses a package version that is not the tag (criterion 2) (0.1813ms)
+  ✔ refuses a tag that is not v and three numbers, as received (criterion 2, rule 6) (0.1934ms)
+  ✔ refuses a current version that version itself rejects (criterion 2) (0.112ms)
+  ✔ refuses what the site build refuses: the same history checks (criterion 2) (0.2718ms)
+  ✖ a rejected repository URL is not repeated in the message (criterion 2) (0.1975ms)
+✖ releaseNotes (5.9428ms)
+▶ release command
+  ✔ as a child process: usage errors exit 2 with the usage text, and nothing is written (criterion 1) (242.1583ms)
+  ✔ as a child process: empty stdin is a refusal, exit 1 (criterion 1) (93.5003ms)
+  ✔ writes the notes to the file and prints nothing (criterion 1) (79.115ms)
+  ✔ a refusal prints one line, exits 1 and writes nothing (criterion 1) (89.7799ms)
+  ✔ does not write over a file that exists (criterion 1) (75.3666ms)
+  ✔ a write that fails part-way leaves no file behind (criterion 1) (1.3462ms)
+  ✔ a file that cannot be closed is removed too (criterion 1) (0.9085ms)
+  ✔ a path that is taken is left alone: the writer is not called and nothing is removed (criterion 1) (1.1055ms)
+  ✔ input that is not valid UTF-8 is refused, not repaired (criterion 2, rule 6) (0.729ms)
+  ✔ usage errors exit 2 and keep the value on one line (criterion 1) (0.1438ms)
+✔ release command (584.5999ms)
+▶ release.yml
+  ✔ it runs on a pushed version tag and on nothing else (criterion 4) (0.0847ms)
+  ✔ the workflow and the notes job can only read; only the release job can write (criterion 4) (0.143ms)
+  ✔ the release job checks nothing out and runs no code of the repository (criterion 4) (0.1889ms)
+  ✔ the release job makes the release only if the tag still points at the checked commit (criterion 4) (0.0783ms)
+  ✔ no expression is written into a script; values come through env (criterion 4) (0.0871ms)
+  ✔ the notes job asks GitHub which tags are releases, before anything is checked out (criterion 4) (0.1428ms)
+  ✔ the notes job fetches the whole history, keeps no credential and uses bash with pipefail (criterion 4) (0.078ms)
+✔ release.yml (0.9221ms)
+▶ the notes job script on a real repository
+  ✖ the first tag: the whole history from 0.0.0 (criterion 4) (745.5811ms)
+  ✔ a later tag: only the commits since the previous version tag (criterion 4) (1028.1389ms)
+  ✔ the previous release is the nearest version tag on the first-parent line (criterion 4) (1206.9286ms)
+  ✔ of two earlier releases the nearer one counts, not the higher one (criterion 4) (1293.3189ms)
+  ✔ a version tag without a release is not a previous release (criterion 4) (869.061ms)
+  ✔ a tag that has a release already, and a tag with no commit since the last release, are refused with a message (criterion 4) (783.7803ms)
+  ✔ a tag that does not exist and a shallow clone are refused with a message (criterion 4) (659.4941ms)
+  ✔ a tag that is not the computed version makes no notes (criterion 4) (767.4495ms)
+  ✖ a tag whose commit is not on main makes no notes (criterion 4) (537.8824ms)
+  ✖ a tag on a commit that came in through a merged branch makes no notes (criterion 4) (964.7757ms)
+  ✖ a package version with a line break at its end is not the tag (criterion 4) (825.5246ms)
+  ✔ a tag name that is not a version is refused before git is asked (criterion 4) (352.8684ms)
+✖ the notes job script on a real repository (10035.7506ms)
+ℹ tests 38
+ℹ suites 4
+ℹ pass 31
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10756.1278
+
+✖ failing tests:
+
+test at tests\release.test.ts:44:3
+✖ the notes are the version line, what render prints without its heading, and a closing line (criterion 3) (2.8615ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Version 0.1.0, after 0.0.0. Rule `feat`: A new feature (type feat) with no breaking change bumps the minor version. 1 commit triggered it.\n' +
+  - 'Version 0.1.0, after 0.0.0. Rule `feat`: A new feature (type feat) with no breaking change bumps the minor version.\n' +
+      '\n' +
+  -   'Triggered by 1 commit: [aaaaaaa](https://github.com/example/project/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa).\n' +
+  -   '\n' +
+      '### Features\n' +
+      '\n' +
+      '- **render:** add a thing ([aaaaaaa](https://github.com/example/project/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa), [#7](https://github.com/example/project/pull/7))\n' +
+      '\n' +
+      '### Bug fixes\n' +
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:48:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Version 0.1.0, after 0.0.0. Rule `feat`: A new feature (type feat) with no breaking change bumps the minor version. 1 commit triggered it.\n\n### Features\n\n- **render:** add a thing ([aaaaaaa](https://github.com/example/project/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa), [#7](https://github.com/example/project/pull/7))\n\n### Bug fixes\n\n- mend a thing ([bbbbbbb](https://github.com/example/project/commit/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb))\n\n_2 of 2 commits shown; 0 merge commits ignored; 0 malformed records skipped._\n\nVersion and notes by [tracenotes](https://github.com/example/project), from the commits of this release.\n',
+    expected: 'Version 0.1.0, after 0.0.0. Rule `feat`: A new feature (type feat) with no breaking change bumps the minor version.\n\nTriggered by 1 commit: [aaaaaaa](https://github.com/example/project/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa).\n\n### Features\n\n- **render:** add a thing ([aaaaaaa](https://github.com/example/project/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa), [#7](https://github.com/example/project/pull/7))\n\n### Bug fixes\n\n- mend a thing ([bbbbbbb](https://github.com/example/project/commit/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb))\n\n_2 of 2 commits shown; 0 merge commits ignored; 0 malformed records skipped._\n\nVersion and notes by [tracenotes](https://github.com/example/project), from the commits of this release.\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\release.test.ts:58:3
+✖ a fix after a release is a patch; several triggering commits are counted (criterion 3) (0.3085ms)
+  AssertionError [ERR_ASSERTION]: Version 1.4.3, after 1.4.2. Rule `fix`: A fix, performance improvement or revert with no feature or breaking change bumps the patch version. 2 commits triggered it.
+  
+  ### Bug fixes
+  
+  - one ([aaaaaaa](https://github.com/example/project/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa))
+  - two ([bbbbbbb](https://github.com/example/project/commit/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb))
+  
+  _2 of 2 commits shown; 0 merge commits ignored; 0 malformed records skipped._
+  
+  Version and notes by [tracenotes](https://github.com/example/project), from the commits of this release.
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:63:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\release.test.ts:112:3
+✖ a rejected repository URL is not repeated in the message (criterion 2) (0.1975ms)
+  AssertionError [ERR_ASSERTION]: "http://github.com/example/project"
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:114:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: RangeError: invalid repoUrl "http://github.com/example/project": expected https://<host>/<owner>/<repo> with no trailing slash, .git suffix, query or fragment
+        at checkRepoUrl (file:///D:/Projects/Qodo/dark_factory/src/render.ts:35:11)
+        at notesDocument (file:///D:/Projects/Qodo/dark_factory/src/render.ts:106:30)
+        at renderMarkdown (file:///D:/Projects/Qodo/dark_factory/src/render.ts:163:15)
+        at releaseNotes (file:///D:/Projects/Qodo/dark_factory/scripts/release.ts:72:20)
+        at assert.throws.name (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:115:15)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:114:14)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1402:25),
+    expected: { name: 'RangeError', message: 'invalid repository URL: expected https://<host>/<owner>/<repo>' },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests\release.test.ts:436:3
+✖ the first tag: the whole history from 0.0.0 (criterion 4) (745.5811ms)
+  AssertionError [ERR_ASSERTION]: Version 0.1.0, after 0.0.0. Rule `feat`: A new feature (type feat) with no breaking change bumps the minor version. 1 commit triggered it.
+  
+  ### Features
+  
+  - one ([83b97ed](https://github.com/example/project/commit/83b97ed2f35cac77be7a4fb5f1216546d2af874e))
+  
+  ### chore
+  
+  - base ([ab453e9](https://github.com/example/project/commit/ab453e99bd144630917b19eaaa0d598a14164b40))
+  
+  _2 of 2 commits shown; 0 merge commits ignored; 0 malformed records skipped._
+  
+  Version and notes by [tracenotes](https://github.com/example/project), from the commits of this release.
+  
+      at file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:445:14
+      at inRepository (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:430:7)
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:437:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\release.test.ts:575:3
+✖ a tag whose commit is not on main makes no notes (criterion 4) (537.8824ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'error: the commit of tag v0.1.0 is not on main\n'
+  - 'error: the commit of tag v0.1.0 is not on the first-parent line of main\n'
+  
+      at file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:584:14
+      at inRepository (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:430:7)
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:576:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'error: the commit of tag v0.1.0 is not on main\n',
+    expected: 'error: the commit of tag v0.1.0 is not on the first-parent line of main\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\release.test.ts:591:3
+✖ a tag on a commit that came in through a merged branch makes no notes (criterion 4) (964.7757ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:601:14
+      at inRepository (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:430:7)
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:592:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\release.test.ts:609:3
+✖ a package version with a line break at its end is not the tag (criterion 4) (825.5246ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:617:14
+      at inRepository (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:430:7)
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/release.test.ts:610:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

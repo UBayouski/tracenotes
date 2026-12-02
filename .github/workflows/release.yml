@@ -16,8 +16,8 @@
 # A version tag is a previous release only if it has a GitHub Release. A tag this workflow
 # refused has none, so it does not stand in the way of the next, correct tag.
 #
-# A tag can point at any commit. Only a commit on main is released: that history went through
-# the gates.
+# A tag can point at any commit. Only a commit on the first-parent line of main is released:
+# that history went through the gates, and the next release looks for this tag on that line.
 name: Release
 
 on:
@@ -82,8 +82,10 @@ jobs:
             echo "error: there is no tag $TAG" >&2
             exit 1
           fi
-          if ! git merge-base --is-ancestor "$commit" refs/remotes/origin/main; then
-            echo "error: the commit of tag $TAG is not on main" >&2
+          # Main's own line, not any ancestor: a commit that came in through a merged branch
+          # is not where the next release looks for the previous one.
+          if ! git rev-list --first-parent refs/remotes/origin/main | grep -qxF -- "$commit"; then
+            echo "error: the commit of tag $TAG is not on the first-parent line of main" >&2
             exit 1
           fi
           # The previous release: the nearest version tag on the first-parent line of this
@@ -117,7 +119,10 @@ jobs:
               exit 1
             fi
           fi
-          package="$(node -p 'JSON.parse(require("node:fs").readFileSync("package.json", "utf8")).version')"
+          # The version exactly as package.json has it: command substitution would drop line
+          # breaks at its end, so a mark is printed after it and taken off again.
+          package="$(node -e 'process.stdout.write(String(JSON.parse(require("node:fs").readFileSync("package.json", "utf8")).version))'; printf x)"
+          package="${package%x}"
           git log --format='%H%x1f%an%x1f%aI%x1f%B%x1e' "$range" \
             | node scripts/release.ts --tag "$TAG" --current "$current" --commit "$commit" \
                 --package-version "$package" --repo-url "$REPO_URL" --out "$RUNNER_TEMP/release-notes.md"
