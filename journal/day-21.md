@@ -8,7 +8,8 @@ final submission. Deadline: midnight Pacific at the end of Dec 2. (The plan had 
 "Step away from the factory", "Make it reproducible", "Submit your factory". The thread is
 canonical.)
 
-Status: in progress.
+Status: done. Final submission posted in the thread (Dec 2):
+https://github.com/orgs/qodo-hackathon/discussions/23#discussioncomment-20075854
 
 ## A question before the last ticket
 
