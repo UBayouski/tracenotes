@@ -66,7 +66,7 @@ flowchart TD
   MAIN --> AR["Security scan, after the merge, by hand (Day 16)<br/>the human syncs the organization fork of main<br/>Arnica scans it: dependencies and licenses,<br/>secrets, infrastructure files, code"]:::taken
   AR --> AF{{"Human reads the findings in Arnica's dashboard<br/>the agent investigates against the code and run logs<br/>human decides: fix, investigate further,<br/>or dismiss with a reason"}}:::taken
   AF -- "fix: a new ticket" --> T
-  MAIN --> PUB["Publish, on every push to main (Day 20)<br/>pages.yml: tracenotes renders the notes of this repository<br/>from its full history; the build refuses a shallow clone,<br/>a malformed record, a history that starts elsewhere<br/>GitHub Pages serves notes.json, notes.md, build.json"]:::taken
+  MAIN --> PUB["Publish, on every push to main (Day 20)<br/>pages.yml: tracenotes renders the notes of this repository<br/>from its full history; the build refuses a shallow clone,<br/>a malformed record, a history that starts elsewhere<br/>GitHub Pages serves the notes as a page, notes.json, notes.md, build.json"]:::taken
   PUB --> MON["Two outside monitors, on a schedule<br/>Checkly: notes.json holds a known entry (PR 19)<br/>Better Stack: notes.md holds that entry's link<br/>a failed check sends an email"]:::taken
   MON --> MR{{"Human reads the alert<br/>first: build.json and the response body,<br/>then the last Pages run on main,<br/>then GitHub Pages status"}}:::taken
   MR -- "fix: a new ticket" --> T

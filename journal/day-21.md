@@ -168,6 +168,66 @@ Quality gate on the pull request: **MET** at `289f712`. Two fix rounds used of t
 on GitHub: a retarget itself (this pull request has no other base to go to), and an edit of the
 body after this fix. Both now take the same path as a push, which is the path that works.
 
+Before merging, the human asked for the Low to be dismissed too ("dismiss first"). The agent
+recorded 6d3e3bd8 in Qodo as `intentional`, with the Day 10 reason: the approval guard sends a
+change to the workflows or scripts to a person, and the unguarded checker under `src/` is a
+listed known gap. Qodo's answer: `dismissed`, and `reconciled: false` for the merge-policy
+effect, which this repository does not rely on. State after it:
+`evidence/day21/pr46/review-4-after-dismissal.json` (two implemented, one dismissed). Merge
+state still `CLEAN` at `1456041`.
+
+## Before the fresh ticket: two more pieces
+
+After PR 46 was merged (`e12ce8f`) the human asked what was still missing for the idea, and
+whether the release ticket (T-025) was crucial. The agent's answer: of the four roles the
+product can have in its factory (gate, published output, audit, release) three exist, the
+release is missing, and the published page works but shows only links. Decision (human, Dec 2):
+do both before the fresh ticket, so that T-040 runs through the finished factory.
+
+### T-043: the published page shows the release notes
+
+Issue #47. Investigation in the ticket. The page is built from `notesDocument()`, the data
+`notes.json` and `notes.md` are printed from, so it cannot disagree with them. T-041 had kept
+all history text out of the page on purpose; this ticket replaces that with escaping:
+
+- every value goes through one function: the five HTML characters as references, control
+  characters and direction marks as visible `\uXXXX` text;
+- no script, nothing loaded; a Content-Security-Policy with the hash of the one style sheet.
+
+Red first: 7 of 27 fail (`evidence/day21/t043/01-tests-red.txt`). One assertion in the agent's
+own new test was wrong twice (it counted `href=` inside escaped text) and was corrected; the
+code under test did not change for it. `npm run check`: 438 tests, 435 pass, 3 skipped
+(`02-check-green.txt`). Built from the real history at `e12ce8f`: `notes.json`, `notes.md`
+and `build.json` are byte-identical to the live files; the page in light and dark:
+`03-page-light.png`, `04-page-dark.png`. No phone screenshot: headless Edge does not go below
+a 500 pixel window, so the picture it made was cut off and proved nothing.
+
+Qodo local review (gate 3), three deep reviews, issue #47 as the ticket
+(`evidence/day21/t043/local-review-1.json` to `-3.json`):
+
+| Review | Finding | Level | What it said | Outcome |
+|---|---|---|---|---|
+| 1 | 6af39f5c | Medium | The evidence the ticket names is not in the branch. | The directory was not among the reviewed paths. Included in review 2; resolved. |
+| 1 | 020dac1c | Medium | The tests build characters with `String.fromCharCode`; the project rule says `fromCodePoint`. | Valid. Changed in the tests and the script; the escaping reads by code point. Resolved. |
+| 1 | 6cceaf42 | Medium | A zero width space in a subject reaches the page unseen. | Valid. The page now shows every character the source hygiene check calls invisible, the ordinary space left out, and a lone surrogate. Red first (`06-tests-red-review-1.txt`). Resolved. |
+| 1 | 0ab101b1 | Medium | A wrapped breaking note shows literal `\u000a`. | Valid. Lines are split and joined with `<br>`. Resolved. |
+| 2 | fba75d7d | Medium | The line breaks of a breaking note are now line breaks, not `\uXXXX` text as criterion 3 says. | It asks for the opposite of 0ab101b1. The agent's view: the fix is right and criterion 3 was worded too widely. The agent does not edit a ticket so that the code passes, so it asked. **Human: keep the line breaks.** The ticket now says so (criteria 1 and 3). Qodo refused the dismissal as stale (the ticket had changed); review 3, against the amended ticket, no longer lists it. |
+| 3 | none | | No finding introduced, none still open (`local-review-3.json`). | |
+| 2 | 491cd907 | Low | A subject that spells out `\u202e` looks the same as one that holds the character. | Reported. True; the page cannot tell them apart without escaping every backslash. |
+
+`npm run check`: 441 tests, 438 pass, 3 skipped (`07-check-green-review-1.txt`). The page built
+from the real history has no visible escape in it. One fix round used of three.
+
+Quality gate on the uncommitted change: **MET** after the human's decision on fba75d7d: no open
+High or Medium; one Low reported.
+
+### T-025: ticket only so far
+
+Issue #48, `tickets/T-025-release-on-tag.md`. The backlog row from Nov 4 said "CHANGELOG on
+tag"; the investigation turned it into a GitHub Release on tag (no workflow may commit to
+`main`) and added a version check: from the whole history `tracenotes version --current 0.0.0`
+computes `0.1.0`, the number `package.json` already has.
+
 ## The fresh ticket
 
 _To be filled in._

@@ -1,6 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -53,11 +54,12 @@ describe('buildSite', () => {
     assert.deepEqual(buildSite({ stream, commit: head, repoUrl }), files);
   });
 
-  test('index.html links the three files and holds nothing from the history (criterion 4)', () => {
-    const one = buildSite({ stream, commit: head, repoUrl }).get('index.html')!;
-    const other = buildSite({ stream: record(older, 'feat: <script>alert(1)</script>'), commit: older, repoUrl }).get('index.html');
-    assert.equal(one, other);
-    for (const name of ['notes.json', 'notes.md', 'build.json']) assert.ok(one.includes(`href="${name}"`), name);
+  test('index.html links the three files and the repository (T-043 criterion 5)', () => {
+    const page = buildSite({ stream, commit: head, repoUrl }).get('index.html')!;
+    for (const name of ['notes.json', 'notes.md', 'build.json']) assert.ok(page.includes(`href="${name}"`), name);
+    assert.ok(page.includes(`href="${repoUrl}"`));
+    assert.ok(page.includes('<meta name="viewport" content="width=device-width, initial-scale=1">'));
+    assert.ok(page.includes('prefers-color-scheme: dark'));
   });
 
   test('refuses a stream without a commit (criterion 2)', () => {
@@ -113,6 +115,120 @@ describe('buildSite', () => {
     for (const commit of [` ${head}`, `${head}\n`, head.toUpperCase(), head.slice(1), '']) {
       assert.throws(() => buildSite({ stream, commit, repoUrl }), /invalid commit/, JSON.stringify(commit));
     }
+  });
+});
+
+// tickets/T-043-presentable-page.md
+// The page shows the notes: built from the same document as notes.json, every value escaped.
+describe('index.html shows the release notes (T-043)', () => {
+  const page = (s: string, commit: string) => buildSite({ stream: s, commit, repoUrl }).get('index.html')!;
+  const count = (text: string, part: string) => text.split(part).length - 1;
+  const ch = (code: number) => String.fromCodePoint(code);
+
+  test('it shows the commit, the counts, every section and every entry with its links (criteria 1, 2)', () => {
+    const html = page(stream, head);
+    const notes = JSON.parse(buildSite({ stream, commit: head, repoUrl }).get('notes.json')!);
+
+    assert.ok(html.includes(`<a href="${repoUrl}/commit/${head}"><code>${head.slice(0, 7)}</code></a>`), 'the commit the page was built from');
+    assert.ok(html.includes('2 commits, 2 shown, 0 ignored'));
+    assert.deepEqual(
+      [...html.matchAll(/<h2>([^<]*)<\/h2>/g)].map(m => m[1]),
+      notes.sections.map((s: { title: string }) => s.title),
+    );
+    assert.equal(count(html, '<li class="entry">'), notes.counts.shown);
+    assert.ok(html.includes('<span class="scope">render</span> add a thing'));
+    assert.ok(html.includes(`<a class="sha" href="${repoUrl}/commit/${head}">${head.slice(0, 7)}</a>`));
+    assert.ok(html.includes(`<a class="pr" href="${repoUrl}/pull/7">#7</a>`));
+    assert.ok(html.includes(`<a class="sha" href="${repoUrl}/commit/${older}">${older.slice(0, 7)}</a>`));
+  });
+
+  test('an entry without a scope has no scope element, one without a pull request no such link (criterion 1)', () => {
+    const html = page(record(older, 'fix: mend a thing'), older);
+    assert.equal(count(html, 'class="scope"'), 0);
+    assert.equal(count(html, 'class="pr"'), 0);
+    assert.equal(count(html, '<li class="entry">'), 1);
+  });
+
+  test('the breaking notes of an entry are shown under it (criterion 1)', () => {
+    const html = page(record(older, 'feat!: drop the old flag\n\nBREAKING CHANGE: use --new <now>'), older);
+    assert.ok(html.includes('<p class="note">use --new &lt;now&gt;</p>'), html);
+  });
+
+  test('text from a commit is escaped and adds no element (criterion 3)', () => {
+    const plain = page(record(older, 'feat: plain'), older);
+    const html = page(record(older, `feat(a&b): <script>alert(1)</script> "q" 'r' & <img src=x onerror=1>`), older);
+    assert.ok(html.includes('<span class="scope">a&amp;b</span> &lt;script&gt;alert(1)&lt;/script&gt; &quot;q&quot; &#39;r&#39; &amp; &lt;img src=x onerror=1&gt;'), html);
+    for (const tag of ['<script', '<img', '<a ', '<li', '<span', '<p']) {
+      assert.equal(count(html, tag) - count(plain, tag), tag === '<span' ? 1 : 0, tag);
+    }
+  });
+
+  test('control characters and direction marks are shown as visible text (criterion 3)', () => {
+    const codes = [0x00, 0x1b, 0x7f, 0x85, 0x061c, 0x200e, 0x200f, 0x202a, 0x202e, 0x2028, 0x2029, 0x2066, 0x2069];
+    const html = page(record(older, `feat: a${codes.map(ch).join('')}b`), older);
+    const visible = codes.map(code => `${ch(0x5c)}u${code.toString(16).padStart(4, '0')}`).join('');
+    assert.ok(html.includes(` a${visible}b`), html);
+    for (const code of codes) assert.equal(html.includes(ch(code)), false, code.toString(16));
+  });
+
+  // Qodo local review finding 6cceaf42: a zero width space went into the page unchanged. The
+  // page shows what the source hygiene check calls invisible, the ordinary space left out.
+  test('every other invisible character is shown too, above U+FFFF in braces (criterion 3)', () => {
+    // Zero width space and joiner, soft hyphen, no-break space, ideographic space, byte order
+    // mark, word joiner, a variation selector, a language tag.
+    const codes = [0x200b, 0x200d, 0x00ad, 0x00a0, 0x3000, 0xfeff, 0x2060, 0xfe0f, 0xe0001];
+    const html = page(record(older, `feat: a b${codes.map(ch).join('')}c`), older);
+    const visible = codes
+      .map(code => (code > 0xffff ? `${ch(0x5c)}u{${code.toString(16)}}` : `${ch(0x5c)}u${code.toString(16).padStart(4, '0')}`))
+      .join('');
+    assert.ok(html.includes(`>a b${visible}c <`), html);
+    for (const code of codes) assert.equal(html.includes(ch(code)), false, code.toString(16));
+  });
+
+  test('letters outside ASCII and emoji stay as they are (criterion 3)', () => {
+    const subject = `caf${ch(0xe9)} ${ch(0x65e5)}${ch(0x672c)} ${ch(0x1f680)}`;
+    assert.ok(page(record(older, `feat: ${subject}`), older).includes(`>${subject} <`));
+  });
+
+  // Qodo local review finding 0ab101b1: a wrapped BREAKING CHANGE footer has line breaks; they
+  // are line breaks on the page, not escape codes.
+  test('a breaking note of several lines keeps its lines (criterion 1)', () => {
+    const html = page(record(older, 'feat!: drop the old flag\n\nBREAKING CHANGE: use --new\n  it takes <one> value\n  and no more'), older);
+    assert.ok(html.includes('<p class="note">use --new<br>  it takes &lt;one&gt; value<br>  and no more</p>'), html);
+    assert.equal(html.includes(`${ch(0x5c)}u000a`), false);
+  });
+
+  test('the page runs no script and loads nothing; its policy names the hash of its style (criterion 4)', () => {
+    const html = page(stream, head);
+    for (const part of ['<script', '<link', '<img', '<iframe', '<object', '<form', '@import', 'url(', ' style=', ' on']) {
+      if (part === ' on') assert.equal(/<[^>]* on[a-z]+=/.test(html), false, 'an event handler attribute');
+      else assert.equal(html.includes(part), false, part);
+    }
+    assert.equal(count(html, '<style>'), 1);
+    const style = /<style>([\s\S]*?)<\/style>/.exec(html)![1]!;
+    const hash = createHash('sha256').update(style, 'utf8').digest('base64');
+    assert.ok(
+      html.includes(`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-${hash}'; base-uri 'none'; form-action 'none'">`),
+      'the policy',
+    );
+    assert.ok(html.indexOf('Content-Security-Policy') < html.indexOf('<style>'), 'the policy comes before the style');
+  });
+
+  test('every link goes to one of the three files or below the repository URL (criterion 3)', () => {
+    const html = page(stream + record('c'.repeat(40), 'docs: "><a href="https://evil.example/">x</a> (#9)'), head);
+    const targets = [...html.matchAll(/href="([^"]*)"/g)].map(m => m[1]!);
+    assert.notEqual(targets.length, 0);
+    for (const target of targets) {
+      assert.ok(['notes.json', 'notes.md', 'build.json'].includes(target) || target === repoUrl || target.startsWith(`${repoUrl}/`), target);
+    }
+    // The subject's own text is there once, escaped, and is not a link.
+    assert.equal(count(html, 'href=&quot;https://evil.example/&quot;'), 1);
+    assert.equal(count(html, '<a '), targets.length, 'every link element has one double-quoted target');
+  });
+
+  test('the same input gives the same page, and the other three files do not depend on it (criterion 6)', () => {
+    assert.equal(page(stream, head), page(stream, head));
+    assert.equal(/\b20[0-9]{2}-[0-9]{2}-[0-9]{2}/.test(page(stream, head)), false, 'no date on the page');
   });
 });
 
