@@ -41,15 +41,32 @@ const NEWLINE = String.fromCodePoint(0x0a);
 // The one style sheet of the page. The Content-Security-Policy of the page names its hash, so
 // no other style and no script can run there, whatever a commit message holds.
 const STYLE = `
-:root { color-scheme: light dark; --bg: #ffffff; --fg: #1c2024; --muted: #5f6b7a; --line: #e3e7ec; --accent: #0b62d6; --pill: #eef2f7; --warn: #b3261e; }
+:root { color-scheme: light dark; --bg: #ffffff; --fg: #1c2024; --muted: #5f6b7a; --line: #e3e7ec; --accent: #0b62d6; --pill: #eef2f7; --warn: #b3261e; --feat: #1a7f37; --fix: #0b62d6; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #111418; --fg: #e6e9ed; --muted: #9aa5b1; --line: #262c33; --accent: #6cb0ff; --pill: #1c232b; --warn: #ff8a80; }
+  :root { --bg: #111418; --fg: #e6e9ed; --muted: #9aa5b1; --line: #262c33; --accent: #6cb0ff; --pill: #1c232b; --warn: #ff8a80; --feat: #56d364; --fix: #6cb0ff; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
 h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .5rem; letter-spacing: -.01em; }
-h2 { font-size: 1.05rem; margin: 2.25rem 0 .5rem; padding-bottom: .35rem; border-bottom: 1px solid var(--line); }
+h2 { font-size: 1.05rem; margin: 0; }
+.head, summary { display: flex; align-items: baseline; gap: .6rem; margin: 2.25rem 0 .5rem; padding: 0 0 .35rem .6rem; border-bottom: 1px solid var(--line); border-left: 4px solid var(--line); }
+.breaking .head { border-left-color: var(--warn); }
+.features .head { border-left-color: var(--feat); }
+.fixes .head { border-left-color: var(--fix); }
+summary { cursor: pointer; list-style: none; color: var(--muted); }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "show"; margin-left: auto; font-size: .8rem; }
+details[open] summary::after { content: "hide"; }
+.count { padding: 0 .5rem; border-radius: .6rem; background: var(--pill); color: var(--muted); font-size: .8rem; }
+.tiles { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0 1rem; }
+.tiles li { flex: 1 1 8rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: .6rem; color: var(--muted); font-size: .85rem; }
+.tiles b { display: block; color: var(--fg); font-size: 1.6rem; line-height: 1.2; }
+.made { margin: 0 0 .75rem; color: var(--fg); font-weight: 600; }
+.steps { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 1rem; padding: 0; list-style: none; counter-reset: step; }
+.steps li { flex: 1 1 12rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: .6rem; counter-increment: step; }
+.steps li::before { content: counter(step); display: inline-block; width: 1.5rem; height: 1.5rem; margin-right: .5rem; border-radius: 50%; background: var(--accent); color: var(--bg); text-align: center; line-height: 1.5rem; font-weight: 600; }
+.steps b { color: var(--fg); }
 p { margin: .5rem 0; }
 a { color: var(--accent); text-decoration: none; }
 a:hover, a:focus { text-decoration: underline; }
@@ -77,6 +94,9 @@ const BACKSLASH = String.fromCodePoint(0x5c);
 // two are on that check's list by name: the blank braille pattern, which looks like a space,
 // and the replacement character (PR 49 review finding 76a5f9ca).
 const HIDDEN = /[\p{Cc}\p{Cf}\p{Zs}\p{Zl}\p{Zp}\p{Cs}\p{Default_Ignorable_Code_Point}\u{2800}\u{fffd}]/u;
+
+/** The sections the product titles itself, and the class that gives each its accent. */
+const MAIN_SECTIONS = new Map([['Breaking changes', 'breaking'], ['Features', 'features'], ['Bug fixes', 'fixes']]);
 
 /** A code point as visible text: backslash, "u" and four hex digits, or more of them in braces. */
 function visible(code: number): string {
@@ -154,16 +174,38 @@ function indexHtml(notes: NotesDocument, commit: string, repoUrl: string): strin
     '<h1>tracenotes</h1>',
     '<p class="lead">Release notes written from git history. tracenotes reads Conventional Commits, groups them into sections and links every entry to the commit it came from.</p>',
     '<p>This page is its output for its own repository, rebuilt on every push to main.</p>',
-    `<p class="built">Built from commit <a href="${repo}/commit/${commit}"><code>${commit.slice(0, 7)}</code></a>: ${counts.total} commits, ${counts.shown} shown, ${counts.ignored} ignored (merge commits).</p>`,
-    `<p class="files"><a href="notes.md">notes.md</a><a href="notes.json">notes.json</a><a href="build.json">build.json</a><a href="${repo}">repository</a></p>`,
+    '<ul class="tiles">',
+    `<li><b>${counts.total}</b> commits read</li>`,
+    `<li><b>${counts.shown}</b> entries shown</li>`,
+    `<li><b>${counts.ignored}</b> commits ignored</li>`,
+    `<li><b>${notes.sections.length}</b> sections</li>`,
+    '</ul>',
+    `<p class="built">Built from commit <a href="${repo}/commit/${commit}"><code>${commit.slice(0, 7)}</code></a>. Ignored: commits whose message starts with &quot;Merge &quot;. Every other commit is an entry below.</p>`,
+    `<p class="files"><a href="notes.md">notes.md</a><a href="notes.json">notes.json</a><a href="build.json">build.json</a><a href="${repo}/releases">releases</a><a href="${repo}">repository</a></p>`,
     `<p class="release">${htmlText(notes.title)}</p>`,
   ];
   for (const section of notes.sections) {
-    lines.push('<section>', `<h2>${htmlText(section.title)}</h2>`, '<ul>', ...section.entries.map(entryHtml), '</ul>', '</section>');
+    const title = `<h2>${htmlText(section.title)}</h2><span class="count">${section.entries.length}</span>`;
+    const entries = ['<ul>', ...section.entries.map(entryHtml), '</ul>'];
+    // The accent is chosen by comparing the title with the product's three fixed titles. A
+    // title that is a commit type as written is text only and never becomes a class (T-044).
+    const accent = MAIN_SECTIONS.get(section.title);
+    if (accent === undefined) {
+      // Folded, not left out: the entries are in the page and open without a script.
+      lines.push('<details class="minor">', `<summary>${title}</summary>`, ...entries, '</details>');
+    } else {
+      lines.push(`<section class="${accent}">`, `<div class="head">${title}</div>`, ...entries, '</section>');
+    }
   }
   lines.push(
     '<footer>',
-    '<p>No one wrote this page by hand. A workflow runs tracenotes on the full history of the main branch and publishes what it prints; the same notes are in notes.md and notes.json. The commits of every pull request are checked by tracenotes before they can be merged.</p>',
+    '<p class="made">How this page is made</p>',
+    '<ol class="steps">',
+    '<li><b>The git history</b> of the main branch: every commit, read in full.</li>',
+    '<li><b>tracenotes</b> groups the commits into sections and links every entry to its commit.</li>',
+    '<li><b>This page</b>, notes.md and notes.json are what it prints. No one writes them by hand.</li>',
+    '</ol>',
+    '<p>The factory that builds tracenotes runs it in two more places. The commits of every pull request are checked by tracenotes before they can be merged. And a version tag becomes a release only when it is the version tracenotes computes from the commits since the last release.</p>',
     '</footer>',
     '</main>',
     '</body>',

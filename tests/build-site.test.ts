@@ -130,7 +130,8 @@ describe('index.html shows the release notes (T-043)', () => {
     const notes = JSON.parse(buildSite({ stream, commit: head, repoUrl }).get('notes.json')!);
 
     assert.ok(html.includes(`<a href="${repoUrl}/commit/${head}"><code>${head.slice(0, 7)}</code></a>`), 'the commit the page was built from');
-    assert.ok(html.includes('2 commits, 2 shown, 0 ignored'));
+    // T-044 moved the counts from this sentence into tiles (tested below).
+    assert.ok(html.includes('<li><b>2</b> commits read</li>'));
     assert.deepEqual(
       [...html.matchAll(/<h2>([^<]*)<\/h2>/g)].map(m => m[1]),
       notes.sections.map((s: { title: string }) => s.title),
@@ -231,6 +232,94 @@ describe('index.html shows the release notes (T-043)', () => {
   test('the same input gives the same page, and the other three files do not depend on it (criterion 6)', () => {
     assert.equal(page(stream, head), page(stream, head));
     assert.equal(/\b20[0-9]{2}-[0-9]{2}-[0-9]{2}/.test(page(stream, head)), false, 'no date on the page');
+  });
+});
+
+// tickets/T-044-page-at-a-glance.md
+// The page explains the product at a glance: tiles, coloured main sections, the minor sections
+// folded, a strip on how the page is made. Still no script.
+describe('index.html at a glance (T-044)', () => {
+  const page = (s: string, commit: string) => buildSite({ stream: s, commit, repoUrl }).get('index.html')!;
+  const count = (text: string, part: string) => text.split(part).length - 1;
+  const shas = ['a', 'b', 'c', 'd', 'e', 'f'].map(ch => ch.repeat(40));
+  const mixed =
+    record(shas[0]!, 'feat!: drop the old flag\n\nBREAKING CHANGE: use --new') +
+    record(shas[1]!, 'feat(render): add a thing') +
+    record(shas[2]!, 'fix: mend a thing') +
+    record(shas[3]!, 'docs: words') +
+    record(shas[4]!, 'docs: more words') +
+    record(shas[5]!, "Merge branch 'side'");
+
+  test('tiles show the numbers of the document (criterion 1)', () => {
+    const html = page(mixed, shas[0]!);
+    const notes = JSON.parse(buildSite({ stream: mixed, commit: shas[0]!, repoUrl }).get('notes.json')!);
+    assert.deepEqual(notes.counts, { shown: 5, total: 6, ignored: 1, malformed: 0 }, 'the breaking feature is shown once, under Breaking changes; the merge is ignored');
+    assert.ok(html.includes(
+      '<ul class="tiles">\n' +
+      `<li><b>${notes.counts.total}</b> commits read</li>\n` +
+      `<li><b>${notes.counts.shown}</b> entries shown</li>\n` +
+      `<li><b>${notes.counts.ignored}</b> commits ignored</li>\n` +
+      `<li><b>${notes.sections.length}</b> sections</li>\n` +
+      '</ul>',
+    ), html);
+    assert.ok(html.includes(`Built from commit <a href="${repoUrl}/commit/${shas[0]}"><code>aaaaaaa</code></a>`));
+  });
+
+  // Qodo local review finding e6e00a62: the page said "merge commits" are the ignored ones, but
+  // the product tells a merge by its message, so the page says exactly that.
+  test('the page says which commits are ignored as the product decides it (criterion 1)', () => {
+    const html = page(mixed, shas[0]!);
+    assert.ok(html.includes('Ignored: commits whose message starts with &quot;Merge &quot;. Every other commit is an entry below.'), html);
+    assert.equal(html.includes('Merge commits are the ignored ones'), false);
+  });
+
+  test('the three main sections are open and have their own accent; every section shows its count (criterion 2)', () => {
+    const html = page(mixed, shas[0]!);
+    assert.ok(html.includes('<section class="breaking">\n<div class="head"><h2>Breaking changes</h2><span class="count">1</span></div>'), html);
+    assert.ok(html.includes('<section class="features">\n<div class="head"><h2>Features</h2><span class="count">1</span></div>'));
+    assert.ok(html.includes('<section class="fixes">\n<div class="head"><h2>Bug fixes</h2><span class="count">1</span></div>'));
+  });
+
+  test('every other section is folded, closed, with its title and count in the summary (criterion 2)', () => {
+    const html = page(mixed, shas[0]!);
+    assert.ok(html.includes('<details class="minor">\n<summary><h2>docs</h2><span class="count">2</span></summary>'), html);
+    assert.equal(count(html, '<details'), 1);
+    assert.equal(html.includes('<details open'), false);
+    assert.equal(count(html, '<section'), 3);
+    // Folded is not left out: every entry is in the page.
+    assert.equal(count(html, '<li class="entry">'), 5);
+    assert.ok(html.includes('more words'));
+  });
+
+  test('a section title from a commit type is text, never a class (criteria 2, 5)', () => {
+    const html = page(record(shas[0]!, 'features"onclick="x: odd type') + record(shas[1]!, 'Bug: capital type'), shas[0]!);
+    const classes = [...html.matchAll(/ class="([^"]*)"/g)].map(m => m[1]!);
+    const fixed = ['lead', 'tiles', 'built', 'files', 'release', 'breaking', 'features', 'fixes', 'minor', 'head', 'count', 'entry', 'scope', 'sha', 'pr', 'note', 'steps', 'made'];
+    for (const name of classes) assert.ok(fixed.includes(name), name);
+    assert.equal(/<[^>]* on[a-z]+=/.test(html), false);
+  });
+
+  test('a strip says how the page is made and where else the factory runs its product (criterion 3)', () => {
+    const html = page(mixed, shas[0]!);
+    // Not a heading of its own level: the h2 elements of the page are the sections of the notes.
+    assert.ok(html.includes('<p class="made">How this page is made</p>'));
+    const steps = /<ol class="steps">\n([\s\S]*?)<\/ol>/.exec(html);
+    assert.ok(steps, 'the steps');
+    assert.equal(count(steps[1]!, '<li>'), 3);
+    assert.match(steps[1]!, /git history[\s\S]*tracenotes[\s\S]*This page/);
+    assert.match(html, /commits of every pull request are checked by tracenotes/);
+    assert.match(html, /version tag becomes a release only when it is the version tracenotes computes/);
+  });
+
+  test('it links the releases of the repository (criterion 4)', () => {
+    assert.ok(page(mixed, shas[0]!).includes(`<a href="${repoUrl}/releases">releases</a>`));
+  });
+
+  test('the fixed headings of the page are not counted as sections (criterion 5)', () => {
+    const html = page(mixed, shas[0]!);
+    const notes = JSON.parse(buildSite({ stream: mixed, commit: shas[0]!, repoUrl }).get('notes.json')!);
+    const sectionTitles = [...html.matchAll(/<(?:div class="head"|summary)><h2>([^<]*)<\/h2>/g)].map(m => m[1]);
+    assert.deepEqual(sectionTitles, notes.sections.map((s: { title: string }) => s.title));
   });
 });
 
