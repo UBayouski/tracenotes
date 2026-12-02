@@ -138,9 +138,10 @@ describe('index.html shows the release notes (T-043)', () => {
     );
     assert.equal(count(html, '<li class="entry">'), notes.counts.shown);
     assert.ok(html.includes('<span class="scope">render</span> add a thing'));
-    assert.ok(html.includes(`<a class="sha" href="${repoUrl}/commit/${head}">${head.slice(0, 7)}</a>`));
-    assert.ok(html.includes(`<a class="pr" href="${repoUrl}/pull/7">#7</a>`));
-    assert.ok(html.includes(`<a class="sha" href="${repoUrl}/commit/${older}">${older.slice(0, 7)}</a>`));
+    // T-047 gave both links a name that says what they are (the aria-label).
+    assert.ok(html.includes(`<a class="sha" href="${repoUrl}/commit/${head}" aria-label="Commit ${head.slice(0, 7)}">${head.slice(0, 7)}</a>`));
+    assert.ok(html.includes(`<a class="pr" href="${repoUrl}/pull/7" aria-label="Pull request #7">#7</a>`));
+    assert.ok(html.includes(`<a class="sha" href="${repoUrl}/commit/${older}" aria-label="Commit ${older.slice(0, 7)}">${older.slice(0, 7)}</a>`));
   });
 
   test('an entry without a scope has no scope element, one without a pull request no such link (criterion 1)', () => {
@@ -294,7 +295,7 @@ describe('index.html at a glance (T-044)', () => {
   test('a section title from a commit type is text, never a class (criteria 2, 5)', () => {
     const html = page(record(shas[0]!, 'features"onclick="x: odd type') + record(shas[1]!, 'Bug: capital type'), shas[0]!);
     const classes = [...html.matchAll(/ class="([^"]*)"/g)].map(m => m[1]!);
-    const fixed = ['lead', 'tiles', 'built', 'files', 'release', 'breaking', 'features', 'fixes', 'minor', 'head', 'count', 'entry', 'scope', 'sha', 'pr', 'note', 'steps', 'made'];
+    const fixed = ['lead', 'tiles', 'built', 'files', 'release', 'breaking', 'features', 'fixes', 'minor', 'head', 'count', 'entry', 'scope', 'sha', 'pr', 'note', 'steps', 'made', 'eyebrow', 'mix', 'legend', 'k-breaking', 'k-features', 'k-fixes', 'k-other'];
     for (const name of classes) assert.ok(fixed.includes(name), name);
     assert.equal(/<[^>]* on[a-z]+=/.test(html), false);
   });
@@ -320,6 +321,224 @@ describe('index.html at a glance (T-044)', () => {
     const notes = JSON.parse(buildSite({ stream: mixed, commit: shas[0]!, repoUrl }).get('notes.json')!);
     const sectionTitles = [...html.matchAll(/<(?:div class="head"|summary)><h2>([^<]*)<\/h2>/g)].map(m => m[1]);
     assert.deepEqual(sectionTitles, notes.sections.map((s: { title: string }) => s.title));
+  });
+});
+
+// tickets/T-047-page-polish.md
+// A visual pass. The style is looked at in pictures; what is tested is the markup it added.
+describe('index.html, the visual pass (T-047)', () => {
+  const page = (s: string, commit: string) => buildSite({ stream: s, commit, repoUrl }).get('index.html')!;
+  const count = (text: string, part: string) => text.split(part).length - 1;
+  const shas = ['a', 'b', 'c', 'd', 'e', 'f'].map(ch => ch.repeat(40));
+  const mixed =
+    record(shas[0]!, 'feat!: drop the old flag\n\nBREAKING CHANGE: use --new') +
+    record(shas[1]!, 'feat(render): add a thing') +
+    record(shas[2]!, 'fix: mend a thing') +
+    record(shas[3]!, 'docs: words') +
+    record(shas[4]!, 'docs: more words') +
+    record(shas[5]!, "Merge branch 'side'");
+
+  test('the header has a line above the title and the head a description (criterion 1)', () => {
+    const html = page(mixed, shas[0]!);
+    assert.ok(html.includes('<p class="eyebrow">Release notes with receipts</p>\n<h1>tracenotes</h1>'), html);
+    assert.ok(html.includes('<meta name="description" content="The release notes of the tracenotes repository, written by tracenotes from its own git history. Every entry links to its commit.">'));
+    assert.ok(html.indexOf('<meta name="description"') < html.indexOf('<style>'));
+  });
+
+  test('a bar shows what the entries are, in numbers of entries (criterion 2)', () => {
+    const html = page(mixed, shas[0]!);
+    assert.ok(html.includes(
+      '<svg class="mix" viewBox="0 0 1000 1" preserveAspectRatio="none" role="img" aria-label="Of 5 entries: 1 breaking, 1 feature, 1 bug fix, 2 other">' +
+      '<rect class="k-breaking" x="0" width="200" height="1"/>' +
+      '<rect class="k-features" x="200" width="200" height="1"/>' +
+      '<rect class="k-fixes" x="400" width="200" height="1"/>' +
+      '<rect class="k-other" x="600" width="400" height="1"/>' +
+      '</svg>\n' +
+      '<ul class="legend">\n' +
+      '<li class="k-breaking"><b>1</b> breaking</li>\n' +
+      '<li class="k-features"><b>1</b> feature</li>\n' +
+      '<li class="k-fixes"><b>1</b> bug fix</li>\n' +
+      '<li class="k-other"><b>2</b> other</li>\n' +
+      '</ul>',
+    ), html);
+    assert.ok(html.indexOf('</ul>\n<svg class="mix"') > html.indexOf('<ul class="tiles">'), 'the bar comes right after the tiles');
+  });
+
+  test('a group without an entry is in neither the bar nor the legend; the widths add up (criterion 2)', () => {
+    const html = page(stream, head);
+    assert.ok(html.includes(
+      '<svg class="mix" viewBox="0 0 1000 1" preserveAspectRatio="none" role="img" aria-label="Of 2 entries: 1 feature, 1 bug fix">' +
+      '<rect class="k-features" x="0" width="500" height="1"/>' +
+      '<rect class="k-fixes" x="500" width="500" height="1"/>' +
+      '</svg>',
+    ), html);
+    assert.equal(html.includes('k-breaking"'), false);
+    assert.equal(html.includes('k-other"'), false);
+
+    const many = record(shas[0]!, 'docs: a') + record(shas[1]!, 'chore: b') + record(shas[2]!, 'no type at all') + record(shas[3]!, 'fix: c');
+    const wide = page(many, shas[0]!);
+    const widths = [...wide.matchAll(/<rect class="k-[a-z]+" x="(\d+)" width="(\d+)" height="1"\/>/g)].map(m => [Number(m[1]), Number(m[2])]);
+    assert.deepEqual(widths, [[0, 250], [250, 750]], 'one fix, then three others (two types and one unclassified)');
+    assert.ok(wide.includes('viewBox="0 0 1000 1"'));
+  });
+
+  test('a section a commit type only seems to name is counted as other (criteria 2, 5)', () => {
+    // "Features" as a type gives a section titled as written. The product's own section of that
+    // title does not exist here, so the comparison of titles must not be fooled into two bars.
+    const html = page(record(shas[0]!, 'Bug: capital type') + record(shas[1]!, 'fix: real'), shas[0]!);
+    assert.equal(count(html, '<rect '), 2);
+    assert.ok(html.includes('aria-label="Of 2 entries: 1 bug fix, 1 other"'), html);
+  });
+
+  // Qodo local review finding b20ee325 said a commit typed "Features" gets a section of that
+  // title and is counted as a feature. It does not: the product lower-cases a type, so its
+  // section is "features", which is none of the three fixed titles. This test holds that.
+  test('a commit whose type is written like a section title is other, not a feature (criterion 2)', () => {
+    const html = page(record(shas[0]!, 'Features: odd type') + record(shas[1]!, 'feat: real') + record(shas[2]!, 'feat!: real and breaking'), shas[0]!);
+    assert.ok(html.includes('aria-label="Of 3 entries: 1 breaking, 1 feature, 1 other"'), html);
+    const alone = page(record(shas[0]!, 'Features: odd type'), shas[0]!);
+    assert.ok(alone.includes('aria-label="Of 1 entry: 1 other"'), alone);
+  });
+
+  // PR 62 review finding 3dd826e3: a bar as wide as the number of entries gives one entry among
+  // hundreds less than a pixel. The bar is 1000 wide; a part is its share in thousandths and
+  // never less than 20, a fiftieth of the bar; the largest part gives up what the small ones take.
+  test('a small group keeps a part of the bar that can be seen (criterion 2)', () => {
+    const sha = (i: number) => i.toString(16).padStart(40, '0');
+    let many = '';
+    for (let i = 0; i < 399; i += 1) many += record(sha(i), `feat: thing ${i}`);
+    many += record(sha(399), 'fix: the only one');
+    const html = page(many, sha(0));
+    assert.ok(html.includes('aria-label="Of 400 entries: 399 features, 1 bug fix"'), 'the label and the legend keep the true numbers');
+    assert.ok(html.includes('<rect class="k-features" x="0" width="980" height="1"/><rect class="k-fixes" x="980" width="20" height="1"/>'), /<svg[^>]*>.*<\/svg>/.exec(html)![0]);
+    assert.ok(html.includes('<li class="k-fixes"><b>1</b> bug fix</li>'));
+  });
+
+  test('the parts always fill the bar exactly, whatever the rounding (criterion 2)', () => {
+    const sha = (i: number) => i.toString(16).padStart(40, '0');
+    for (const [feats, fixes, others] of [[1, 1, 1], [2, 1, 4], [7, 0, 6], [1, 250, 3], [33, 33, 34], [1, 1, 998]] as const) {
+      let s = '';
+      let i = 0;
+      for (let n = 0; n < feats; n += 1) s += record(sha(i++), 'feat: a');
+      for (let n = 0; n < fixes; n += 1) s += record(sha(i++), 'fix: b');
+      for (let n = 0; n < others; n += 1) s += record(sha(i++), 'docs: c');
+      const html = page(s, sha(0));
+      const parts = [...html.matchAll(/<rect class="k-[a-z]+" x="(\d+)" width="(\d+)" height="1"\/>/g)].map(m => [Number(m[1]), Number(m[2])] as const);
+      let x = 0;
+      for (const [at, width] of parts) {
+        assert.equal(at, x, 'each part starts where the one before ends');
+        assert.ok(width >= 20, `${feats}/${fixes}/${others}: ${width}`);
+        x += width;
+      }
+      assert.equal(x, 1000, `${feats}/${fixes}/${others}`);
+    }
+  });
+
+  // Qodo local review finding 778b39e7: a gap of two pixels would cover a part two pixels wide.
+  test('the gap between the parts of the bar is one pixel, half of it taken from each part (criterion 14)', () => {
+    const style = /<style>([\s\S]*?)<\/style>/.exec(page(mixed, shas[0]!))![1]!;
+    assert.match(style, /\.mix rect \{[^}]*stroke-width: 1px;/);
+  });
+
+  test('with no entry there is no bar and no legend (criterion 2)', () => {
+    const html = page(record(shas[0]!, "Merge branch 'side'"), shas[0]!);
+    assert.ok(html.includes('<li><b>0</b> entries shown</li>'));
+    assert.equal(html.includes('<svg'), false);
+    assert.equal(html.includes('class="legend"'), false);
+  });
+
+  test('the style has a focus outline and both colour schemes; nothing in it is loaded (criteria 4, 5)', () => {
+    const html = page(mixed, shas[0]!);
+    const style = /<style>([\s\S]*?)<\/style>/.exec(html)![1]!;
+    assert.match(style, /:focus-visible \{[^}]*outline:/);
+    assert.match(style, /@media \(prefers-color-scheme: dark\)/);
+    for (const part of ['url(', '@import', '@font-face', 'http']) assert.equal(style.includes(part), false, part);
+  });
+
+  // The criteria from here on came from a review of the design by two other models (Codex and
+  // Antigravity, Dec 2; the journal has the outcome). Each names a fault a reader could meet.
+  test('a count of one is in the singular, more than one in the plural (criterion 8)', () => {
+    const one = page(stream, head);
+    assert.ok(one.includes('<li class="k-features"><b>1</b> feature</li>'));
+    assert.ok(one.includes('<li class="k-fixes"><b>1</b> bug fix</li>'));
+    const two = record(shas[0]!, 'feat: a') + record(shas[1]!, 'feat: b') + record(shas[2]!, 'fix: c') + record(shas[3]!, 'fix: d');
+    const html = page(two, shas[0]!);
+    assert.ok(html.includes('aria-label="Of 4 entries: 2 features, 2 bug fixes"'), html);
+    assert.ok(html.includes('<li class="k-features"><b>2</b> features</li>'));
+    assert.ok(html.includes('<li class="k-fixes"><b>2</b> bug fixes</li>'));
+    assert.ok(page(record(shas[0]!, 'fix: only'), shas[0]!).includes('aria-label="Of 1 entry: 1 bug fix"'));
+  });
+
+  test('a link in running text is underlined, and the links of an entry look like links (criterion 9)', () => {
+    const style = /<style>([\s\S]*?)<\/style>/.exec(buildSite({ stream: mixed, commit: shas[0]!, repoUrl, release: 'v1.2.3' }).get('index.html')!)![1]!;
+    assert.ok(style.includes('.built a, .entry a { text-decoration: underline; text-underline-offset: .15em; }'), style);
+    // The rule for the release line comes with that line only (T-046).
+    assert.ok(style.includes('.latest a { text-decoration: underline; text-underline-offset: .15em; }'));
+    assert.match(style, /\.sha, \.pr \{[^}]*color: var\(--accent\)/);
+  });
+
+  test('the commit and pull request links say what they are (criterion 10)', () => {
+    const html = page(stream, head);
+    assert.ok(html.includes(`aria-label="Commit ${head.slice(0, 7)}">${head.slice(0, 7)}</a>`));
+    assert.ok(html.includes('aria-label="Pull request #7">#7</a>'));
+    // The name starts with nothing the eye does not see after it: the visible text is in it.
+    for (const m of html.matchAll(/aria-label="([^"]*)">([^<]*)<\/a>/g)) assert.ok(m[1]!.endsWith(m[2]!), m[0]);
+    const style = /<style>([\s\S]*?)<\/style>/.exec(html)![1]!;
+    // Qodo local review finding abbbd47e: an alternative text for generated words is not read by
+    // every browser. So the control has no generated word at all: a drawn mark that turns.
+    assert.equal(/content: "[^"]+"/.test(style), false, 'no generated text anywhere in the style');
+    assert.match(style, /\nsummary::after \{ content: "";[^}]*border-right: 2px solid;[^}]*transform: rotate\(45deg\)/);
+    assert.match(style, /\ndetails\[open\] summary::after \{[^}]*transform: rotate\(-135deg\)/);
+  });
+
+  test('text follows the font size of the reader, and nothing has a width it cannot shrink below (criterion 11)', () => {
+    const html = buildSite({ stream: mixed, commit: shas[0]!, repoUrl, release: 'v1.2.3' }).get('index.html')!;
+    const style = /<style>([\s\S]*?)<\/style>/.exec(html)![1]!;
+    assert.match(style, /body \{[^}]*font: 1rem\/1\.55 /);
+    assert.equal(/font: \d+px/.test(style), false, 'no font size in pixels');
+    assert.ok(style.includes('grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));'));
+    assert.ok(style.includes('grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));'));
+    assert.match(style, /\nh1 \{[^}]*overflow-wrap: anywhere/);
+    assert.match(style, /\nh2 \{[^}]*min-width: 0;[^}]*overflow-wrap: anywhere/);
+    assert.match(style, /\.latest \{[^}]*overflow-wrap: anywhere/);
+    assert.match(style, /\.count \{[^}]*flex: none/);
+  });
+
+  test('in forced colours the bar and the dots go, the legend and edges with a border stay (criterion 12)', () => {
+    const style = /<style>([\s\S]*?)<\/style>/.exec(page(mixed, shas[0]!))![1]!;
+    const forced = /@media \(forced-colors: active\) \{\n([\s\S]*?)\n\}\n/.exec(style);
+    assert.ok(forced, 'the block');
+    assert.match(forced[1]!, /\.mix[^{]*\{ display: none; \}/);
+    assert.match(forced[1]!, /\.scope, \.sha, \.count \{ border: 1px solid CanvasText; \}/);
+    assert.match(forced[1]!, /section\.breaking, section\.features, section\.fixes \{ border-left: 4px solid CanvasText; \}/);
+    assert.equal(forced[1]!.includes('.legend {'), false, 'the legend itself is not hidden');
+    // Qodo local review finding 558a5f2d: the dot of the release line goes too, with its own rule
+    // set, since that line and its rules exist only when a release is named (T-046).
+    const named = /<style>([\s\S]*?)<\/style>/.exec(buildSite({ stream: mixed, commit: shas[0]!, repoUrl, release: 'v1.2.3' }).get('index.html')!)![1]!;
+    assert.ok(named.includes('@media (forced-colors: active) { .latest::before { display: none; } }'));
+    assert.equal(style.includes('.latest'), false);
+  });
+
+  test('the whole width of a folded card opens it; the bar has a gap between its parts (criteria 13, 14)', () => {
+    const style = /<style>([\s\S]*?)<\/style>/.exec(page(mixed, shas[0]!))![1]!;
+    assert.match(style, /\ndetails \{ padding: 0; \}/);
+    assert.match(style, /\nsummary \{[^}]*padding: \.85rem 1\.1rem/);
+    assert.match(style, /\ndetails > ul \{ padding: 0 1\.1rem; \}/);
+    assert.match(style, /\nsummary:hover \{ color: var\(--fg\); \}/);
+    assert.match(style, /\nsummary:focus-visible \{[^}]*outline-offset: -3px/);
+    assert.equal(/\nsummary \{[^}]*border-radius/.test(style), false, 'the rule that bent the line of an open section');
+    assert.equal(/\n:focus-visible \{[^}]*border-radius/.test(style), false);
+    assert.match(style, /\.mix rect \{[^}]*stroke: var\(--bg\);[^}]*vector-effect: non-scaling-stroke/);
+  });
+
+  // Qodo local review finding 280da51b: the cards of the three main sections were all alike but
+  // for a dot. Each has an edge in its own colour; the folded ones stay neutral.
+  test('the card of each main section has an edge in its own colour (goal)', () => {
+    const style = /<style>([\s\S]*?)<\/style>/.exec(page(mixed, shas[0]!))![1]!;
+    for (const [cls, colour] of [['breaking', 'warn'], ['features', 'feat'], ['fixes', 'fix']]) {
+      assert.ok(style.includes(`section.${cls} { box-shadow: inset 4px 0 0 var(--${colour}), var(--shadow); }`), cls);
+    }
+    assert.equal(/details[^{]*\{[^}]*inset 4px/.test(style), false);
   });
 });
 

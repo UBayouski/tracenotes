@@ -7,7 +7,7 @@ every version bump explains the rule behind it.
 · **Release:** [v0.1.0](https://github.com/UBayouski/tracenotes/releases/tag/v0.1.0) (number and
 notes decided by tracenotes)
 
-[![The published page: tiles with the counts, then the notes by section](assets/page.png)](https://ubayouski.github.io/tracenotes/)
+[![The published page: the latest release, tiles with the counts, a bar of what the entries are, then the notes by section](assets/page.png)](https://ubayouski.github.io/tracenotes/)
 
 Built during the [Qodo Hackathon 2026](https://hackathon.qodo.ai/), "Build a Software Factory
 in 30 Days". The repository is two things: the tool, and the factory that builds it (tickets,

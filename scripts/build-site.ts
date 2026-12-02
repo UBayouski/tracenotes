@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Site build (T-041, page T-043): the files GitHub Pages serves for this repository, made by
+ * Site build (T-041, page T-043, its look T-047): the files GitHub Pages serves for this repository, made by
  * tracenotes from the repository's own history. `.github/workflows/pages.yml` runs it on every push to `main`.
  *
  * Usage: `git log --format='%H%x1f%an%x1f%aI%x1f%B%x1e' | node scripts/build-site.ts
@@ -47,54 +47,88 @@ const NEWLINE = String.fromCodePoint(0x0a);
  * Added to the style only when the page names a release, so a page without one keeps its style
  * and its hash. The policy names the hash of what the page carries: STYLE, or STYLE and this.
  */
-const LATEST_STYLE = '.latest { display: inline-block; margin: .5rem 0 0; padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 1rem; font-size: .9rem; }\n';
+const LATEST_STYLE = '.latest { display: inline-block; overflow-wrap: anywhere; margin: .75rem 0 0; padding: .35rem .9rem; border: 1px solid var(--line); border-radius: 1.2rem; background: var(--card); box-shadow: var(--shadow); font-size: .9rem; }\n.latest::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-right: .5rem; border-radius: 50%; background: var(--feat); }\n.latest a { text-decoration: underline; text-underline-offset: .15em; }\n@media (forced-colors: active) { .latest::before { display: none; } }\n';
 
 // The style sheet of the page (with LATEST_STYLE after it when a release is named). The
 // Content-Security-Policy of the page names its hash, so no other style and no script can run
 // there, whatever a commit message holds.
 const STYLE = `
-:root { color-scheme: light dark; --bg: #ffffff; --fg: #1c2024; --muted: #5f6b7a; --line: #e3e7ec; --accent: #0b62d6; --pill: #eef2f7; --warn: #b3261e; --feat: #1a7f37; --fix: #0b62d6; }
+:root { color-scheme: light dark; --bg: #f7f9fb; --card: #ffffff; --fg: #14181d; --muted: #566270; --line: #e1e6ec; --accent: #0b5fd0; --pill: #edf1f6; --warn: #b3261e; --feat: #1a7f37; --fix: #0b5fd0; --other: #768390; --glow: #dce9fb; --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(16, 24, 40, .05); }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #111418; --fg: #e6e9ed; --muted: #9aa5b1; --line: #262c33; --accent: #6cb0ff; --pill: #1c232b; --warn: #ff8a80; --feat: #56d364; --fix: #6cb0ff; }
+  :root { --bg: #0d1014; --card: #151a20; --fg: #e8ebef; --muted: #9aa6b3; --line: #252c34; --accent: #6cb0ff; --pill: #1d252e; --warn: #ff8a80; --feat: #56d364; --fix: #6cb0ff; --other: #6e7c8c; --glow: #13243c; --shadow: 0 1px 2px rgba(0, 0, 0, .4); }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
-h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .5rem; letter-spacing: -.01em; }
-h2 { font-size: 1.05rem; margin: 0; }
-.head, summary { display: flex; align-items: baseline; gap: .6rem; margin: 2.25rem 0 .5rem; padding: 0 0 .35rem .6rem; border-bottom: 1px solid var(--line); border-left: 4px solid var(--line); }
-.breaking .head { border-left-color: var(--warn); }
-.features .head { border-left-color: var(--feat); }
-.fixes .head { border-left-color: var(--fix); }
-summary { cursor: pointer; list-style: none; color: var(--muted); }
-summary::-webkit-details-marker { display: none; }
-summary::after { content: "show"; margin-left: auto; font-size: .8rem; }
-details[open] summary::after { content: "hide"; }
-.count { padding: 0 .5rem; border-radius: .6rem; background: var(--pill); color: var(--muted); font-size: .8rem; }
-.tiles { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0 1rem; }
-.tiles li { flex: 1 1 8rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: .6rem; color: var(--muted); font-size: .85rem; }
-.tiles b { display: block; color: var(--fg); font-size: 1.6rem; line-height: 1.2; }
-.made { margin: 0 0 .75rem; color: var(--fg); font-weight: 600; }
-.steps { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 1rem; padding: 0; list-style: none; counter-reset: step; }
-.steps li { flex: 1 1 12rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: .6rem; counter-increment: step; }
-.steps li::before { content: counter(step); display: inline-block; width: 1.5rem; height: 1.5rem; margin-right: .5rem; border-radius: 50%; background: var(--accent); color: var(--bg); text-align: center; line-height: 1.5rem; font-weight: 600; }
-.steps b { color: var(--fg); }
+body { margin: 0; background: var(--bg) linear-gradient(180deg, var(--glow), var(--bg) 24rem) no-repeat; color: var(--fg); font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+main { max-width: 50rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; }
+.eyebrow { margin: 0 0 .6rem; color: var(--accent); font: 600 .75rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }
+h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); font-weight: 700; line-height: 1.05; margin: 0 0 1rem; letter-spacing: -.025em; overflow-wrap: anywhere; }
+h2 { font-size: 1.05rem; margin: 0; min-width: 0; overflow-wrap: anywhere; }
 p { margin: .5rem 0; }
 a { color: var(--accent); text-decoration: none; }
-a:hover, a:focus { text-decoration: underline; }
+a:hover { text-decoration: underline; }
+.built a, .entry a { text-decoration: underline; text-underline-offset: .15em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a:focus-visible { border-radius: .25rem; }
 code, .sha { font: .85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-.lead { font-size: 1.1rem; }
-.built, .files, footer { color: var(--muted); font-size: .9rem; }
-.files a { margin-right: 1rem; white-space: nowrap; }
-.release { margin: 2.5rem 0 0; font-size: 1.35rem; font-weight: 600; }
 ul { list-style: none; margin: 0; padding: 0; }
-.entry { padding: .4rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.lead { max-width: 40rem; font-size: 1.2rem; line-height: 1.5; }
+.lead + p { color: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .75rem; margin: 2rem 0 1rem; }
+.tiles li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); color: var(--muted); font-size: .85rem; }
+.tiles b { display: block; color: var(--fg); font-size: 2rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.k-breaking { --k: var(--warn); }
+.k-features { --k: var(--feat); }
+.k-fixes { --k: var(--fix); }
+.k-other { --k: var(--other); }
+.mix { display: block; width: 100%; height: .75rem; margin: 1.25rem 0 .6rem; border-radius: .375rem; overflow: hidden; }
+.mix rect { fill: var(--k); stroke: var(--bg); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0 0 1.25rem; color: var(--muted); font-size: .85rem; }
+.legend li::before { content: ""; display: inline-block; width: .6rem; height: .6rem; margin-right: .4rem; border-radius: 50%; background: var(--k); }
+.legend b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.built, .files, footer { color: var(--muted); font-size: .9rem; }
+.files { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }
+.files a { padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); white-space: nowrap; }
+.files a:hover { border-color: var(--accent); text-decoration: none; }
+.release { margin: 3rem 0 1rem; font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; }
+section, details { margin: 0 0 1rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); }
+section.breaking { box-shadow: inset 4px 0 0 var(--warn), var(--shadow); }
+section.features { box-shadow: inset 4px 0 0 var(--feat), var(--shadow); }
+section.fixes { box-shadow: inset 4px 0 0 var(--fix), var(--shadow); }
+details { padding: 0; }
+details > ul { padding: 0 1.1rem; }
+.head, summary { display: flex; align-items: center; gap: .6rem; padding: .85rem 0; }
+.head { border-bottom: 1px solid var(--line); }
+.head::before, summary::before { content: ""; flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--other); }
+.breaking .head::before { background: var(--warn); }
+.features .head::before { background: var(--feat); }
+.fixes .head::before { background: var(--fix); }
+summary { padding: .85rem 1.1rem; cursor: pointer; list-style: none; color: var(--muted); }
+summary:hover { color: var(--fg); }
+summary:focus-visible { outline-offset: -3px; border-radius: .7rem; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: .5rem; height: .5rem; margin: 0 .25rem .2rem auto; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); }
+details[open] summary { border-bottom: 1px solid var(--line); }
+details[open] summary::after { margin-bottom: -.2rem; transform: rotate(-135deg); }
+.count { flex: none; padding: .05rem .55rem; border-radius: .7rem; background: var(--pill); color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.entry { padding: .6rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .entry:last-child { border-bottom: 0; }
-.scope { display: inline-block; padding: 0 .45rem; border-radius: .6rem; background: var(--pill); color: var(--muted); font-size: .8rem; }
-.sha, .pr { margin-left: .35rem; color: var(--muted); white-space: nowrap; }
-.pr { font-size: .85rem; }
-.note { margin: .25rem 0 0; padding-left: .75rem; border-left: 3px solid var(--warn); font-size: .9rem; }
-footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.scope { display: inline-block; padding: 0 .5rem; border-radius: .6rem; background: var(--pill); color: var(--muted); font-size: .8rem; }
+.sha, .pr { color: var(--accent); white-space: nowrap; }
+.sha { padding: .1rem .4rem; border-radius: .35rem; background: var(--pill); }
+.pr { padding: .1rem .35rem; font-size: .85rem; }
+.note { margin: .35rem 0 0; padding-left: .75rem; border-left: 3px solid var(--warn); font-size: .9rem; }
+footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.made { margin: 0 0 .75rem; color: var(--fg); font-weight: 700; font-size: 1rem; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .75rem; margin: 0 0 1.25rem; padding: 0; list-style: none; counter-reset: step; }
+.steps li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); counter-increment: step; }
+.steps li::before { content: counter(step); display: block; width: 1.6rem; height: 1.6rem; margin-bottom: .5rem; border-radius: 50%; background: var(--accent); color: var(--card); text-align: center; line-height: 1.6rem; font-weight: 700; }
+.steps b { color: var(--fg); }
+@media (forced-colors: active) {
+  .mix, .legend li::before, .head::before, summary::before { display: none; }
+  .scope, .sha, .count { border: 1px solid CanvasText; }
+  .steps li::before { border: 1px solid CanvasText; }
+  section.breaking, section.features, section.fixes { border-left: 4px solid CanvasText; }
+}
 `;
 
 /** One backslash, for the visible escapes on the page. */
@@ -107,8 +141,17 @@ const BACKSLASH = String.fromCodePoint(0x5c);
 // and the replacement character (PR 49 review finding 76a5f9ca).
 const HIDDEN = /[\p{Cc}\p{Cf}\p{Zs}\p{Zl}\p{Zp}\p{Cs}\p{Default_Ignorable_Code_Point}\u{2800}\u{fffd}]/u;
 
-/** The sections the product titles itself, and the class that gives each its accent. */
-const MAIN_SECTIONS = new Map([['Breaking changes', 'breaking'], ['Features', 'features'], ['Bug fixes', 'fixes']]);
+/**
+ * The sections the product titles itself, in its order: the class that gives each card its
+ * accent, and for the bar (T-047) its class and the word for one entry and for several. One
+ * list for both. A commit type cannot give a section one of these titles: a type is lower-cased
+ * and has no space (src/commit.ts).
+ */
+const MAIN_SECTIONS = new Map([
+  ['Breaking changes', { accent: 'breaking', bar: 'k-breaking', one: 'breaking', several: 'breaking' }],
+  ['Features', { accent: 'features', bar: 'k-features', one: 'feature', several: 'features' }],
+  ['Bug fixes', { accent: 'fixes', bar: 'k-fixes', one: 'bug fix', several: 'bug fixes' }],
+]);
 
 /** A code point as visible text: backslash, "u" and four hex digits, or more of them in braces. */
 function visible(code: number): string {
@@ -146,16 +189,62 @@ function entryHtml(entry: NotesEntry): string {
   const scope = entry.scope === null ? '' : `<span class="scope">${htmlText(entry.scope)}</span> `;
   const sha = source.commitUrl === null
     ? ` <code>${htmlText(source.shortSha)}</code>`
-    : ` <a class="sha" href="${htmlText(source.commitUrl)}">${htmlText(source.shortSha)}</a>`;
+    : ` <a class="sha" href="${htmlText(source.commitUrl)}" aria-label="Commit ${htmlText(source.shortSha)}">${htmlText(source.shortSha)}</a>`;
   const pr = source.prUrl === null || source.prNumber === null
     ? ''
-    : ` <a class="pr" href="${htmlText(source.prUrl)}">#${source.prNumber}</a>`;
+    : ` <a class="pr" href="${htmlText(source.prUrl)}" aria-label="Pull request #${source.prNumber}">#${source.prNumber}</a>`;
   // A wrapped footer has line breaks (LF, or CR LF from a Windows editor). They stay line
   // breaks; everything else in a line is text.
   const notes = entry.breakingNotes
     .map(note => `<p class="note">${note.split(/\r?\n/).map(htmlText).join('<br>')}</p>`)
     .join('');
   return `<li class="entry">${scope}${htmlText(entry.subject)}${sha}${pr}${notes}</li>`;
+}
+
+/**
+ * The bar under the tiles (T-047): what the entries are, as one inline picture and a legend.
+ *
+ * @returns The lines of the bar and its legend; none when the notes have no entry. The widths
+ *          are shares of the entries: an attribute of the picture, since the policy of the page
+ *          allows no style attribute. The label and the legend carry the true numbers. Only
+ *          numbers and fixed words are written.
+ */
+const MIX_WIDTH = 1000;
+const MIX_LEAST = 20;
+
+function mixHtml(notes: NotesDocument): string[] {
+  const entriesOf = (title: string) => notes.sections
+    .filter(section => section.title === title)
+    .reduce((sum, section) => sum + section.entries.length, 0);
+  const total = notes.sections.reduce((sum, section) => sum + section.entries.length, 0);
+  const groups: Array<{ cls: string; words: string; n: number }> = [...MAIN_SECTIONS].map(([title, { bar, one, several }]) => {
+    const n = entriesOf(title);
+    return { cls: bar, words: n === 1 ? one : several, n };
+  });
+  groups.push({ cls: 'k-other', words: 'other', n: total - groups.reduce((sum, group) => sum + group.n, 0) });
+  const present = groups.filter(group => group.n > 0);
+  if (present.length === 0) return [];
+  // A part is its share of the entries in thousandths of the bar, and never less than
+  // MIX_LEAST: one entry among hundreds would otherwise be less than a pixel wide (PR 62 review
+  // finding 3dd826e3). The largest part gives up what the small ones take and what rounding
+  // leaves, so the parts fill the bar exactly. With at most four parts the largest is a quarter
+  // of the bar or more and cannot fall below the least.
+  const widths = present.map(group => Math.max(MIX_LEAST, Math.round(group.n * MIX_WIDTH / total)));
+  const largest = present.reduce((best, group, i) => (group.n > present[best]!.n ? i : best), 0);
+  widths[largest]! += MIX_WIDTH - widths.reduce((sum, width) => sum + width, 0);
+  let x = 0;
+  const rects = present.map((group, i) => {
+    const rect = `<rect class="${group.cls}" x="${x}" width="${widths[i]}" height="1"/>`;
+    x += widths[i]!;
+    return rect;
+  });
+  const label = `Of ${total} ${total === 1 ? 'entry' : 'entries'}: ${present.map(group => `${group.n} ${group.words}`).join(', ')}`;
+  return [
+    `<svg class="mix" viewBox="0 0 ${MIX_WIDTH} 1" preserveAspectRatio="none" role="img" aria-label="${label}">${rects.join('')}</svg>`,
+    '<ul class="legend">',
+    ...present.map(group => `<li class="${group.cls}"><b>${group.n}</b> ${group.words}</li>`),
+    '</ul>',
+  ];
 }
 
 /**
@@ -180,10 +269,12 @@ function indexHtml(notes: NotesDocument, commit: string, repoUrl: string, releas
     `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-${styleHash}'; base-uri 'none'; form-action 'none'">`,
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<title>tracenotes: release notes of this repository</title>',
+    '<meta name="description" content="The release notes of the tracenotes repository, written by tracenotes from its own git history. Every entry links to its commit.">',
     `<style>${style}</style>`,
     '</head>',
     '<body>',
     '<main>',
+    '<p class="eyebrow">Release notes with receipts</p>',
     '<h1>tracenotes</h1>',
     '<p class="lead">Release notes written from git history. tracenotes reads Conventional Commits, groups them into sections and links every entry to the commit it came from.</p>',
     '<p>This page is its output for its own repository, rebuilt on every push to main.</p>',
@@ -197,6 +288,7 @@ function indexHtml(notes: NotesDocument, commit: string, repoUrl: string, releas
     `<li><b>${counts.ignored}</b> commits ignored</li>`,
     `<li><b>${notes.sections.length}</b> sections</li>`,
     '</ul>',
+    ...mixHtml(notes),
     `<p class="built">Built from commit <a href="${repo}/commit/${commit}"><code>${commit.slice(0, 7)}</code></a>. Ignored: commits whose message starts with &quot;Merge &quot;. Every other commit is an entry below.</p>`,
     `<p class="files"><a href="notes.md">notes.md</a> <a href="notes.json">notes.json</a> <a href="build.json">build.json</a> <a href="${repo}/releases">releases</a> <a href="${repo}">repository</a></p>`,
     `<p class="release">${htmlText(notes.title)}</p>`,
@@ -206,7 +298,7 @@ function indexHtml(notes: NotesDocument, commit: string, repoUrl: string, releas
     const entries = ['<ul>', ...section.entries.map(entryHtml), '</ul>'];
     // The accent is chosen by comparing the title with the product's three fixed titles. A
     // title that is a commit type as written is text only and never becomes a class (T-044).
-    const accent = MAIN_SECTIONS.get(section.title);
+    const accent = MAIN_SECTIONS.get(section.title)?.accent;
     if (accent === undefined) {
       // Folded, not left out: the entries are in the page and open without a script.
       lines.push('<details class="minor">', `<summary>${title}</summary>`, ...entries, '</details>');

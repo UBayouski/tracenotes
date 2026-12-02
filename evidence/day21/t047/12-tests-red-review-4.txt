@@ -1,0 +1,187 @@
+▶ buildSite
+  ✔ produces the four files, the notes exactly as render prints them (criterion 1) (168.0553ms)
+  ✔ build.json names the commit and the number of commits, and no time (criterion 3) (0.7142ms)
+  ✔ index.html links the three files and the repository (T-043 criterion 5) (0.4254ms)
+  ✔ refuses a stream without a commit (criterion 2) (0.3172ms)
+  ✔ refuses a stream with a malformed record (criterion 2) (0.1907ms)
+  ✔ refuses a stream that does not start at the commit being published (criterion 2) (0.096ms)
+  ✔ refuses a stream whose records are not all commits (criterion 2) (0.2955ms)
+  ✔ refuses a stream that does not end with a terminated record (criterion 2) (0.2796ms)
+  ✔ a stream with CR LF after every record builds like the one with LF (criterion 2) (0.363ms)
+  ✔ refuses a repository URL that render rejects (criterion 2) (0.1633ms)
+  ✔ refuses a commit that is not 40 lower-case hex characters, as received (criterion 2) (0.1583ms)
+✔ buildSite (172.6413ms)
+▶ index.html shows the release notes (T-043)
+  ✔ it shows the commit, the counts, every section and every entry with its links (criteria 1, 2) (0.6301ms)
+  ✔ an entry without a scope has no scope element, one without a pull request no such link (criterion 1) (0.1387ms)
+  ✔ the breaking notes of an entry are shown under it (criterion 1) (0.3564ms)
+  ✔ text from a commit is escaped and adds no element (criterion 3) (0.2222ms)
+  ✔ control characters and direction marks are shown as visible text (criterion 3) (0.5183ms)
+  ✔ every other invisible character is shown too, above U+FFFF in braces (criterion 3) (0.271ms)
+  ✔ letters outside ASCII and emoji stay as they are (criterion 3) (0.134ms)
+  ✔ a breaking note of several lines keeps its lines (criterion 1) (0.1932ms)
+  ✔ the page runs no script and loads nothing; its policy names the hash of its style (criterion 4) (0.2849ms)
+  ✔ every link goes to one of the three files or below the repository URL (criterion 3) (0.6994ms)
+  ✔ the same input gives the same page, and the other three files do not depend on it (criterion 6) (0.2556ms)
+✔ index.html shows the release notes (T-043) (4.0253ms)
+▶ index.html at a glance (T-044)
+  ✔ tiles show the numbers of the document (criterion 1) (0.3836ms)
+  ✔ the page says which commits are ignored as the product decides it (criterion 1) (0.149ms)
+  ✔ the three main sections are open and have their own accent; every section shows its count (criterion 2) (0.1268ms)
+  ✔ every other section is folded, closed, with its title and count in the summary (criterion 2) (0.1487ms)
+  ✔ a section title from a commit type is text, never a class (criteria 2, 5) (0.1832ms)
+  ✔ a strip says how the page is made and where else the factory runs its product (criterion 3) (0.3084ms)
+  ✔ it links the releases of the repository (criterion 4) (0.1647ms)
+  ✔ the fixed headings of the page are not counted as sections (criterion 5) (0.3293ms)
+✔ index.html at a glance (T-044) (1.9584ms)
+▶ index.html, the visual pass (T-047)
+  ✔ the header has a line above the title and the head a description (criterion 1) (0.2287ms)
+  ✔ a bar shows what the entries are, in numbers of entries (criterion 2) (0.1519ms)
+  ✔ a group without an entry is in neither the bar nor the legend; the widths add up (criterion 2) (0.6765ms)
+  ✔ a section a commit type only seems to name is counted as other (criteria 2, 5) (0.1508ms)
+  ✔ a commit whose type is written like a section title is other, not a feature (criterion 2) (0.1459ms)
+  ✖ the gap between the parts of the bar is one pixel, half of it taken from each part (criterion 14) (0.9332ms)
+  ✔ with no entry there is no bar and no legend (criterion 2) (0.1331ms)
+  ✔ the style has a focus outline and both colour schemes; nothing in it is loaded (criteria 4, 5) (0.2283ms)
+  ✔ a count of one is in the singular, more than one in the plural (criterion 8) (0.2319ms)
+  ✔ a link in running text is underlined, and the links of an entry look like links (criterion 9) (0.2415ms)
+  ✔ the commit and pull request links say what they are (criterion 10) (0.2516ms)
+  ✔ text follows the font size of the reader, and nothing has a width it cannot shrink below (criterion 11) (0.2843ms)
+  ✔ in forced colours the bar and the dots go, the legend and edges with a border stay (criterion 12) (0.3359ms)
+  ✔ the whole width of a folded card opens it; the bar has a gap between its parts (criteria 13, 14) (0.2636ms)
+  ✔ the card of each main section has an edge in its own colour (goal) (0.2756ms)
+✖ index.html, the visual pass (T-047) (4.9144ms)
+▶ the latest release on the page (T-046)
+  ✔ with a release the page has one line naming it, linked to its release (criterion 1) (0.5192ms)
+  ✔ the policy still names the hash of the one style, which now has the rule for that line (criterion 1) (0.1784ms)
+  ✔ the file links can wrap: there is a space between them (criterion 4) (0.0897ms)
+  ✔ the other three files never change with the release (criterion 1) (0.1492ms)
+  ✔ without a release the page has no line for one and no style rule for it (criterion 1) (0.1161ms)
+  ✔ a release that is not v<major>.<minor>.<patch> is refused (criterion 1) (0.2386ms)
+  ✔ as a child process: --release reaches the page; a bad one exits 1 and writes nothing (criterion 1) (268.5353ms)
+✔ the latest release on the page (T-046) (270.0482ms)
+▶ pages.yml asks which tag is released before it builds (T-046)
+  ✔ the workflow still only reads the repository (criterion 2) (0.1442ms)
+  ✔ one step holds a token, it is the first, and it runs nothing from the repository (criterion 2) (0.1596ms)
+  ✔ the build passes --release only for the nearest released version tag on the commit's own line (criterion 2) (0.0768ms)
+✔ pages.yml asks which tag is released before it builds (T-046) (0.4639ms)
+▶ build-site command
+  ✔ writes the four files into a new directory (criteria 1, 5) (101.3002ms)
+  ✔ a refusal prints one line, exits 1 and writes nothing (criterion 2) (100.6545ms)
+  ﹣ the directory and its files are readable by everyone (criterion 5) (0.0491ms) # SKIP
+  ﹣ the modes are the same under a restrictive umask (criterion 5) (0.0287ms) # SKIP
+  ﹣ refuses an output path that is a link to nothing (criterion 5) (0.021ms) # SKIP
+  ✔ refuses an output directory that exists, empty or not (criterion 5) (276.9253ms)
+  ✔ does not create missing parent directories (criterion 5) (97.7928ms)
+  ✔ a write that fails part-way leaves nothing behind (criterion 5) (2.1971ms)
+  ✔ a stream with a leading byte order mark builds like the parser reads it (criterion 1) (0.2602ms)
+  ✔ input that is not valid UTF-8 is refused, not repaired (criterion 2, rule 6) (100.9112ms)
+  ✔ usage errors exit 2 and keep the value on one line (criteria 2, 5) (530.1588ms)
+✔ build-site command (1210.7333ms)
+ℹ tests 66
+ℹ suites 7
+ℹ pass 62
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 1800.9517
+
+✖ failing tests:
+
+test at tests\build-site.test.ts:404:3
+✖ the gap between the parts of the bar is one pixel, half of it taken from each part (criterion 14) (0.9332ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\.mix rect \{[^}]*stroke-width: 1px;/. Input:
+  
+  '\n' +
+    ':root { color-scheme: light dark; --bg: #f7f9fb; --card: #ffffff; --fg: #14181d; --muted: #566270; --line: #e1e6ec; --accent: #0b5fd0; --pill: #edf1f6; --warn: #b3261e; --feat: #1a7f37; --fix: #0b5fd0; --other: #768390; --glow: #dce9fb; --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(16, 24, 40, .05); }\n' +
+    '@media (prefers-color-scheme: dark) {\n' +
+    '  :root { --bg: #0d1014; --card: #151a20; --fg: #e8ebef; --muted: #9aa6b3; --line: #252c34; --accent: #6cb0ff; --pill: #1d252e; --warn: #ff8a80; --feat: #56d364; --fix: #6cb0ff; --other: #6e7c8c; --glow: #13243c; --shadow: 0 1px 2px rgba(0, 0, 0, .4); }\n' +
+    '}\n' +
+    '* { box-sizing: border-box; }\n' +
+    'body { margin: 0; background: var(--bg) linear-gradient(180deg, var(--glow), var(--bg) 24rem) no-repeat; color: var(--fg); font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }\n' +
+    'main { max-width: 50rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; }\n' +
+    '.eyebrow { margin: 0 0 .6rem; color: var(--accent); font: 600 .75rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }\n' +
+    'h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); font-weight: 700; line-height: 1.05; margin: 0 0 1rem; letter-spacing: -.025em; overflow-wrap: anywhere; }\n' +
+    'h2 { font-size: 1.05rem; margin: 0; min-width: 0; overflow-wrap: anywhere; }\n' +
+    'p { margin: .5rem 0; }\n' +
+    'a { color: var(--accent); text-decoration: none; }\n' +
+    'a:hover { text-decoration: underline; }\n' +
+    '.built a, .entry a { text-decoration: underline; text-underline-offset: .15em; }\n' +
+    ':focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }\n' +
+    'a:focus-visible { border-radius: .25rem; }\n' +
+    'code, .sha { font: .85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }\n' +
+    'ul { list-style: none; margin: 0; padding: 0; }\n' +
+    '.lead { max-width: 40rem; font-size: 1.2rem; line-height: 1.5; }\n' +
+    '.lead + p { color: var(--muted); }\n' +
+    '.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .75rem; margin: 2rem 0 1rem; }\n' +
+    '.tiles li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); color: var(--muted); font-size: .85rem; }\n' +
+    '.tiles b { display: block; color: var(--fg); font-size: 2rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }\n' +
+    '.k-breaking { --k: var(--warn); }\n' +
+    '.k-features { --k: var(--feat); }\n' +
+    '.k-fixes { --k: var(--fix); }\n' +
+    '.k-other { --k: var(--other); }\n' +
+    '.mix { display: block; width: 100%; height: .75rem; margin: 1.25rem 0 .6rem; border-radius: .375rem; overflow: hidden; }\n' +
+    '.mix rect { fill: var(--k); stroke: var(--bg); stroke-width: 2px; vector-effect: non-scaling-stroke; }\n' +
+    '.legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0 0 1.25rem; color: var(--muted); font-size: .85rem; }\n' +
+    '.legend li::before { content: ""; display: inline-block; width: .6rem; height: .6rem; margin-right: .4rem; border-radius: 50%; background: var(--k); }\n' +
+    '.legend b { color: var(--fg); font-variant-numeric: tabular-nums; }\n' +
+    '.built, .files, footer { color: var(--muted); font-size: .9rem; }\n' +
+    '.files { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }\n' +
+    '.files a { padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); white-space: nowrap; }\n' +
+    '.files a:hover { border-color: var(--accent); text-decoration: none; }\n' +
+    '.release { margin: 3rem 0 1rem; font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; }\n' +
+    'section, details { margin: 0 0 1rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); }\n' +
+    'section.breaking { box-shadow: inset 4px 0 0 var(--warn), var(--shadow); }\n' +
+    'section.features { box-shadow: inset 4px 0 0 var(--feat), var(--shadow); }\n' +
+    'section.fixes { box-shadow: inset 4px 0 0 var(--fix), var(--shadow); }\n' +
+    'details { padding: 0; }\n' +
+    'details > ul { padding: 0 1.1rem; }\n' +
+    '.head, summary { display: flex; align-items: center; gap: .6rem; padding: .85rem 0; }\n' +
+    '.head { border-bottom: 1px solid var(--line); }\n' +
+    '.head::before, summary::before { content: ""; flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--other); }\n' +
+    '.breaking .head::before { background: var(--warn); }\n' +
+    '.features .head::before { background: var(--feat); }\n' +
+    '.fixes .head::before { background: var(--fix); }\n' +
+    'summary { padding: .85rem 1.1rem; cursor: pointer; list-style: none; color: var(--muted); }\n' +
+    'summary:hover { color: var(--fg); }\n' +
+    'summary:focus-visible { outline-offset: -3px; border-radius: .7rem; }\n' +
+    'summary::-webkit-details-marker { display: none; }\n' +
+    'summary::after { content: ""; flex: none; width: .5rem; height: .5rem; margin: 0 .25rem .2rem auto; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); }\n' +
+    'details[open] summary { border-bottom: 1px solid var(--line); }\n' +
+    'details[open] summary::after { margin-bottom: -.2rem; transform: rotate(-135deg); }\n' +
+    '.count { flex: none; padding: .05rem .55rem; border-radius: .7rem; background: var(--pill); color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }\n' +
+    '.entry { padding: .6rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }\n' +
+    '.entry:last-child { border-bottom: 0; }\n' +
+    '.scope { display: inline-block; padding: 0 .5rem; border-radius: .6rem; background: var(--pill); color: var(--muted); font-size: .8rem; }\n' +
+    '.sha, .pr { color: var(--accent); white-space: nowrap; }\n' +
+    '.sha { padding: .1rem .4rem; border-radius: .35rem; background: var(--pill); }\n' +
+    '.pr { padding: .1rem .35rem; font-size: .85rem; }\n' +
+    '.note { margin: .35rem 0 0; padding-left: .75rem; border-left: 3px solid var(--warn); font-size: .9rem; }\n' +
+    'footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }\n' +
+    '.made { margin: 0 0 .75rem; color: var(--fg); font-weight: 700; font-size: 1rem; }\n' +
+    '.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .75rem; margin: 0 0 1.25rem; padding: 0; list-style: none; counter-reset: step; }\n' +
+    '.steps li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); counter-increment: step; }\n' +
+    '.steps li::before { content: counter(step); display: block; width: 1.6rem; height: 1.6rem; margin-bottom: .5rem; border-radius: 50%; background: var(--accent); color: var(--card); text-align: center; line-height: 1.6rem; font-weight: 700; }\n' +
+    '.steps b { color: var(--fg); }\n' +
+    '@media (forced-colors: active) {\n' +
+    '  .mix, .legend li::before, .head::before, summary::before { display: none; }\n' +
+    '  .scope, .sha, .count { border: 1px solid CanvasText; }\n' +
+    '  .steps li::before { border: 1px solid CanvasText; }\n' +
+    '  section.breaking, section.features, section.fixes { border-left: 4px solid CanvasText; }\n' +
+    '}\n'
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:406:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '\n:root { color-scheme: light dark; --bg: #f7f9fb; --card: #ffffff; --fg: #14181d; --muted: #566270; --line: #e1e6ec; --accent: #0b5fd0; --pill: #edf1f6; --warn: #b3261e; --feat: #1a7f37; --fix: #0b5fd0; --other: #768390; --glow: #dce9fb; --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(16, 24, 40, .05); }\n@media (prefers-color-scheme: dark) {\n  :root { --bg: #0d1014; --card: #151a20; --fg: #e8ebef; --muted: #9aa6b3; --line: #252c34; --accent: #6cb0ff; --pill: #1d252e; --warn: #ff8a80; --feat: #56d364; --fix: #6cb0ff; --other: #6e7c8c; --glow: #13243c; --shadow: 0 1px 2px rgba(0, 0, 0, .4); }\n}\n* { box-sizing: border-box; }\nbody { margin: 0; background: var(--bg) linear-gradient(180deg, var(--glow), var(--bg) 24rem) no-repeat; color: var(--fg); font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }\nmain { max-width: 50rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; }\n.eyebrow { margin: 0 0 .6rem; color: var(--accent); font: 600 .75rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }\nh1 { font-size: clamp(2.4rem, 7vw, 3.4rem); font-weight: 700; line-height: 1.05; margin: 0 0 1rem; letter-spacing: -.025em; overflow-wrap: anywhere; }\nh2 { font-size: 1.05rem; margin: 0; min-width: 0; overflow-wrap: anywhere; }\np { margin: .5rem 0; }\na { color: var(--accent); text-decoration: none; }\na:hover { text-decoration: underline; }\n.built a, .entry a { text-decoration: underline; text-underline-offset: .15em; }\n:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }\na:focus-visible { border-radius: .25rem; }\ncode, .sha { font: .85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }\nul { list-style: none; margin: 0; padding: 0; }\n.lead { max-width: 40rem; font-size: 1.2rem; line-height: 1.5; }\n.lead + p { color: var(--muted); }\n.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .75rem; margin: 2rem 0 1rem; }\n.tiles li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); color: var(--muted); font-size: .85rem; }\n.tiles b { display: block; color: var(--fg); font-size: 2rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }\n.k-breaking { --k: var(--warn); }\n.k-features { --k: var(--feat); }\n.k-fixes { --k: var(--fix); }\n.k-other { --k: var(--other); }\n.mix { display: block; width: 100%; height: .75rem; margin: 1.25rem 0 .6rem; border-radius: .375rem; overflow: hidden; }\n.mix rect { fill: var(--k); stroke: var(--bg); stroke-width: 2px; vector-effect: non-scaling-stroke; }\n.legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0 0 1.25rem; color: var(--muted); font-size: .85rem; }\n.legend li::before { content: ""; display: inline-block; width: .6rem; height: .6rem; margin-right: .4rem; border-radius: 50%; background: var(--k); }\n.legend b { color: var(--fg); font-variant-numeric: tabular-nums; }\n.built, .files, footer { color: var(--muted); font-size: .9rem; }\n.files { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }\n.files a { padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); white-space: nowrap; }\n.files a:hover { border-color: var(--accent); text-decoration: none; }\n.release { margin: 3rem 0 1rem; font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; }\nsection, details { margin: 0 0 1rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); }\nsection.breaking { box-shadow: inset 4px 0 0 var(--warn), var(--shadow); }\nsection.features { box-shadow: inset 4px 0 0 var(--feat), var(--shadow); }\nsection.fixes { box-shadow: inset 4px 0 0 var(--fix), var(--shadow); }\ndetails { padding: 0; }\ndetails > ul { padding: 0 1.1rem; }\n.head, summary { display: flex; align-items: center; gap: .6rem; padding: .85rem 0; }\n.head { border-bottom: 1px solid var(--line); }\n.head::before, summary::before { content: ""; flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--other); }\n.breaking .head::before { background: var(--warn); }\n.features .head::before { background: var(--feat); }\n.fixes .head::before { background: var(--fix); }\nsummary { padding: .85rem 1.1rem; cursor: pointer; list-style: none; color: var(--muted); }\nsummary:hover { color: var(--fg); }\nsummary:focus-visible { outline-offset: -3px; border-radius: .7rem; }\nsummary::-webkit-details-marker { display: none; }\nsummary::after { content: ""; flex: none; width: .5rem; height: .5rem; margin: 0 .25rem .2rem auto; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); }\ndetails[open] summary { border-bottom: 1px solid var(--line); }\ndetails[open] summary::after { margin-bottom: -.2rem; transform: rotate(-135deg); }\n.count { flex: none; padding: .05rem .55rem; border-radius: .7rem; background: var(--pill); color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }\n.entry { padding: .6rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }\n.entry:last-child { border-bottom: 0; }\n.scope { display: inline-block; padding: 0 .5rem; border-radius: .6rem; background: var(--pill); color: var(--muted); font-size: .8rem; }\n.sha, .pr { color: var(--accent); white-space: nowrap; }\n.sha { padding: .1rem .4rem; border-radius: .35rem; background: var(--pill); }\n.pr { padding: .1rem .35rem; font-size: .85rem; }\n.note { margin: .35rem 0 0; padding-left: .75rem; border-left: 3px solid var(--warn); font-size: .9rem; }\nfooter { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }\n.made { margin: 0 0 .75rem; color: var(--fg); font-weight: 700; font-size: 1rem; }\n.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .75rem; margin: 0 0 1.25rem; padding: 0; list-style: none; counter-reset: step; }\n.steps li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); counter-increment: step; }\n.steps li::before { content: counter(step); display: block; width: 1.6rem; height: 1.6rem; margin-bottom: .5rem; border-radius: 50%; background: var(--accent); color: var(--card); text-align: center; line-height: 1.6rem; font-weight: 700; }\n.steps b { color: var(--fg); }\n@media (forced-colors: active) {\n  .mix, .legend li::before, .head::before, summary::before { display: none; }\n  .scope, .sha, .count { border: 1px solid CanvasText; }\n  .steps li::before { border: 1px solid CanvasText; }\n  section.breaking, section.features, section.fixes { border-left: 4px solid CanvasText; }\n}\n',
+    expected: /\.mix rect \{[^}]*stroke-width: 1px;/,
+    operator: 'match',
+    diff: 'simple'
+  }

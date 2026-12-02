@@ -1,0 +1,857 @@
+▶ buildSite
+  ✔ produces the four files, the notes exactly as render prints them (criterion 1) (170.7254ms)
+  ✔ build.json names the commit and the number of commits, and no time (criterion 3) (0.595ms)
+  ✔ index.html links the three files and the repository (T-043 criterion 5) (0.6997ms)
+  ✔ refuses a stream without a commit (criterion 2) (0.2812ms)
+  ✔ refuses a stream with a malformed record (criterion 2) (0.1676ms)
+  ✔ refuses a stream that does not start at the commit being published (criterion 2) (0.0888ms)
+  ✔ refuses a stream whose records are not all commits (criterion 2) (0.2631ms)
+  ✔ refuses a stream that does not end with a terminated record (criterion 2) (0.2305ms)
+  ✔ a stream with CR LF after every record builds like the one with LF (criterion 2) (0.265ms)
+  ✔ refuses a repository URL that render rejects (criterion 2) (0.1613ms)
+  ✔ refuses a commit that is not 40 lower-case hex characters, as received (criterion 2) (0.1237ms)
+✔ buildSite (174.5671ms)
+▶ index.html shows the release notes (T-043)
+  ✖ it shows the commit, the counts, every section and every entry with its links (criteria 1, 2) (2.8049ms)
+  ✔ an entry without a scope has no scope element, one without a pull request no such link (criterion 1) (0.1385ms)
+  ✔ the breaking notes of an entry are shown under it (criterion 1) (0.3396ms)
+  ✔ text from a commit is escaped and adds no element (criterion 3) (0.2205ms)
+  ✔ control characters and direction marks are shown as visible text (criterion 3) (0.4675ms)
+  ✔ every other invisible character is shown too, above U+FFFF in braces (criterion 3) (0.6714ms)
+  ✔ letters outside ASCII and emoji stay as they are (criterion 3) (0.1456ms)
+  ✔ a breaking note of several lines keeps its lines (criterion 1) (0.2141ms)
+  ✔ the page runs no script and loads nothing; its policy names the hash of its style (criterion 4) (0.2512ms)
+  ✔ every link goes to one of the three files or below the repository URL (criterion 3) (0.2429ms)
+  ✔ the same input gives the same page, and the other three files do not depend on it (criterion 6) (0.1988ms)
+✖ index.html shows the release notes (T-043) (5.9789ms)
+▶ index.html at a glance (T-044)
+  ✔ tiles show the numbers of the document (criterion 1) (0.3877ms)
+  ✔ the page says which commits are ignored as the product decides it (criterion 1) (0.1209ms)
+  ✔ the three main sections are open and have their own accent; every section shows its count (criterion 2) (0.1108ms)
+  ✔ every other section is folded, closed, with its title and count in the summary (criterion 2) (0.1237ms)
+  ✔ a section title from a commit type is text, never a class (criteria 2, 5) (0.1481ms)
+  ✔ a strip says how the page is made and where else the factory runs its product (criterion 3) (0.2571ms)
+  ✔ it links the releases of the repository (criterion 4) (0.1352ms)
+  ✔ the fixed headings of the page are not counted as sections (criterion 5) (0.2628ms)
+✔ index.html at a glance (T-044) (1.7118ms)
+▶ index.html, the visual pass (T-047)
+  ✔ the header has a line above the title and the head a description (criterion 1) (0.4467ms)
+  ✖ a bar shows what the entries are, in numbers of entries (criterion 2) (0.2135ms)
+  ✖ a group without an entry is in neither the bar nor the legend; the widths add up (criterion 2) (0.1725ms)
+  ✖ a section a commit type only seems to name is counted as other (criteria 2, 5) (0.1483ms)
+  ✔ with no entry there is no bar and no legend (criterion 2) (0.0762ms)
+  ✔ the style has a focus outline and both colour schemes; nothing in it is loaded (criteria 4, 5) (0.1931ms)
+  ✖ a count of one is in the singular, more than one in the plural (criterion 8) (0.351ms)
+  ✖ a link in running text is underlined, and the links of an entry look like links (criterion 9) (0.2223ms)
+  ✖ the commit and pull request links say what they are (criterion 10) (0.2564ms)
+  ✖ text follows the font size of the reader, and nothing has a width it cannot shrink below (criterion 11) (0.4627ms)
+  ✖ in forced colours the bar and the dots go, the legend and edges with a border stay (criterion 12) (0.2618ms)
+  ✖ the whole width of a folded card opens it; the bar has a gap between its parts (criteria 13, 14) (0.4319ms)
+  ✔ the card of each main section has an edge in its own colour (goal) (0.2216ms)
+✖ index.html, the visual pass (T-047) (3.7206ms)
+▶ the latest release on the page (T-046)
+  ✔ with a release the page has one line naming it, linked to its release (criterion 1) (0.1581ms)
+  ✔ the policy still names the hash of the one style, which now has the rule for that line (criterion 1) (0.1298ms)
+  ✔ the file links can wrap: there is a space between them (criterion 4) (0.0859ms)
+  ✔ the other three files never change with the release (criterion 1) (0.1324ms)
+  ✔ without a release the page has no line for one and no style rule for it (criterion 1) (0.4183ms)
+  ✔ a release that is not v<major>.<minor>.<patch> is refused (criterion 1) (0.268ms)
+  ✔ as a child process: --release reaches the page; a bad one exits 1 and writes nothing (criterion 1) (247.8666ms)
+✔ the latest release on the page (T-046) (249.2691ms)
+▶ pages.yml asks which tag is released before it builds (T-046)
+  ✔ the workflow still only reads the repository (criterion 2) (0.1417ms)
+  ✔ one step holds a token, it is the first, and it runs nothing from the repository (criterion 2) (0.1145ms)
+  ✔ the build passes --release only for the nearest released version tag on the commit's own line (criterion 2) (0.0862ms)
+✔ pages.yml asks which tag is released before it builds (T-046) (0.4178ms)
+▶ build-site command
+  ✔ writes the four files into a new directory (criteria 1, 5) (90.3369ms)
+  ✔ a refusal prints one line, exits 1 and writes nothing (criterion 2) (82.6078ms)
+  ﹣ the directory and its files are readable by everyone (criterion 5) (0.0577ms) # SKIP
+  ﹣ the modes are the same under a restrictive umask (criterion 5) (0.0489ms) # SKIP
+  ﹣ refuses an output path that is a link to nothing (criterion 5) (0.0206ms) # SKIP
+  ✔ refuses an output directory that exists, empty or not (criterion 5) (277.3051ms)
+  ✔ does not create missing parent directories (criterion 5) (96.39ms)
+  ✔ a write that fails part-way leaves nothing behind (criterion 5) (2.3121ms)
+  ✔ a stream with a leading byte order mark builds like the parser reads it (criterion 1) (0.257ms)
+  ✔ input that is not valid UTF-8 is refused, not repaired (criterion 2, rule 6) (85.3727ms)
+  ✔ usage errors exit 2 and keep the value on one line (criteria 2, 5) (540.4783ms)
+✔ build-site command (1175.608ms)
+ℹ tests 64
+ℹ suites 7
+ℹ pass 51
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 1747.798
+
+✖ failing tests:
+
+test at tests\build-site.test.ts:128:3
+✖ it shows the commit, the counts, every section and every entry with its links (criteria 1, 2) (2.8049ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(html.includes(`<a class="sha" href="${repoUrl}/commit/${head}" aria-label="Commit ${head.slice(0, 7)}">${head.slice(0, 7)}</a>`))
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:142:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:504:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:478:3)
+      at node:internal/per_context/primordials:504:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\build-site.test.ts:348:3
+✖ a bar shows what the entries are, in numbers of entries (criterion 2) (0.2135ms)
+  AssertionError [ERR_ASSERTION]: <!doctype html>
+  <html lang="en">
+  <head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-WfJTLZfBYruHBL+SwJHzzPS+gX7IJAsOTdg/nh2Ot14='; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tracenotes: release notes of this repository</title>
+  <meta name="description" content="The release notes of the tracenotes repository, written by tracenotes from its own git history. Every entry links to its commit.">
+  <style>
+  :root { color-scheme: light dark; --bg: #f7f9fb; --card: #ffffff; --fg: #14181d; --muted: #566270; --line: #e1e6ec; --accent: #0b5fd0; --pill: #edf1f6; --warn: #b3261e; --feat: #1a7f37; --fix: #0b5fd0; --other: #a9b3bf; --glow: #dce9fb; --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(16, 24, 40, .05); }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0d1014; --card: #151a20; --fg: #e8ebef; --muted: #9aa6b3; --line: #252c34; --accent: #6cb0ff; --pill: #1d252e; --warn: #ff8a80; --feat: #56d364; --fix: #6cb0ff; --other: #4d5865; --glow: #13243c; --shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg) linear-gradient(180deg, var(--glow), var(--bg) 24rem) no-repeat; color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 50rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; }
+  .eyebrow { margin: 0 0 .6rem; color: var(--accent); font: 600 .75rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }
+  h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); font-weight: 800; line-height: 1.05; margin: 0 0 1rem; letter-spacing: -.035em; }
+  h2 { font-size: 1.05rem; margin: 0; }
+  p { margin: .5rem 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: .25rem; }
+  code, .sha { font: .85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .lead { max-width: 40rem; font-size: 1.2rem; line-height: 1.5; }
+  .lead + p { color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 2rem 0 1rem; }
+  .tiles li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); color: var(--muted); font-size: .85rem; }
+  .tiles b { display: block; color: var(--fg); font-size: 2rem; font-weight: 750; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .k-breaking { --k: var(--warn); }
+  .k-features { --k: var(--feat); }
+  .k-fixes { --k: var(--fix); }
+  .k-other { --k: var(--other); }
+  .mix { display: block; width: 100%; height: .6rem; margin: 1.25rem 0 .6rem; border-radius: .3rem; overflow: hidden; }
+  .mix rect { fill: var(--k); }
+  .legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0 0 1.25rem; color: var(--muted); font-size: .85rem; }
+  .legend li::before { content: ""; display: inline-block; width: .6rem; height: .6rem; margin-right: .4rem; border-radius: 50%; background: var(--k); }
+  .legend b { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .built, .files, footer { color: var(--muted); font-size: .9rem; }
+  .files { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }
+  .files a { padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); white-space: nowrap; }
+  .files a:hover { border-color: var(--accent); text-decoration: none; }
+  .release { margin: 3rem 0 1rem; font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; }
+  section, details { margin: 0 0 1rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); }
+  section.breaking { box-shadow: inset 4px 0 0 var(--warn), var(--shadow); }
+  section.features { box-shadow: inset 4px 0 0 var(--feat), var(--shadow); }
+  section.fixes { box-shadow: inset 4px 0 0 var(--fix), var(--shadow); }
+  .head, summary { display: flex; align-items: center; gap: .6rem; padding: .85rem 0; }
+  .head { border-bottom: 1px solid var(--line); }
+  .head::before, summary::before { content: ""; flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--other); }
+  .breaking .head::before { background: var(--warn); }
+  .features .head::before { background: var(--feat); }
+  .fixes .head::before { background: var(--fix); }
+  summary { cursor: pointer; list-style: none; color: var(--muted); border-radius: .5rem; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "show"; margin-left: auto; font-size: .8rem; }
+  details[open] summary { border-bottom: 1px solid var(--line); }
+  details[open] summary::after { content: "hide"; }
+  .count { padding: .05rem .55rem; border-radius: .7rem; background: var(--pill); color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+  .entry { padding: .6rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .entry:last-child { border-bottom: 0; }
+  .scope { display: inline-block; padding: 0 .5rem; border-radius: .6rem; background: var(--pill); color: var(--muted); font-size: .8rem; }
+  .sha, .pr { margin-left: .35rem; color: var(--muted); white-space: nowrap; }
+  .sha { padding: .1rem .4rem; border-radius: .35rem; background: var(--pill); }
+  .pr { font-size: .85rem; }
+  .note { margin: .35rem 0 0; padding-left: .75rem; border-left: 3px solid var(--warn); font-size: .9rem; }
+  footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .made { margin: 0 0 .75rem; color: var(--fg); font-weight: 700; font-size: 1rem; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; margin: 0 0 1.25rem; padding: 0; list-style: none; counter-reset: step; }
+  .steps li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); counter-increment: step; }
+  .steps li::before { content: counter(step); display: block; width: 1.6rem; height: 1.6rem; margin-bottom: .5rem; border-radius: 50%; background: var(--accent); color: var(--card); text-align: center; line-height: 1.6rem; font-weight: 700; }
+  .steps b { color: var(--fg); }
+  </style>
+  </head>
+  <body>
+  <main>
+  <p class="eyebrow">Release notes with receipts</p>
+  <h1>tracenotes</h1>
+  <p class="lead">Release notes written from git history. tracenotes reads Conventional Commits, groups them into sections and links every entry to the commit it came from.</p>
+  <p>This page is its output for its own repository, rebuilt on every push to main.</p>
+  <ul class="tiles">
+  <li><b>6</b> commits read</li>
+  <li><b>5</b> entries shown</li>
+  <li><b>1</b> commits ignored</li>
+  <li><b>4</b> sections</li>
+  </ul>
+  <svg class="mix" viewBox="0 0 5 1" preserveAspectRatio="none" role="img" aria-label="Of 5 entries: 1 breaking, 1 features, 1 bug fixes, 2 other"><rect class="k-breaking" x="0" width="1" height="1"/><rect class="k-features" x="1" width="1" height="1"/><rect class="k-fixes" x="2" width="1" height="1"/><rect class="k-other" x="3" width="2" height="1"/></svg>
+  <ul class="legend">
+  <li class="k-breaking"><b>1</b> breaking</li>
+  <li class="k-features"><b>1</b> features</li>
+  <li class="k-fixes"><b>1</b> bug fixes</li>
+  <li class="k-other"><b>2</b> other</li>
+  </ul>
+  <p class="built">Built from commit <a href="https://github.com/example/project/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"><code>aaaaaaa</code></a>. Ignored: commits whose message starts with &quot;Merge &quot;. Every other commit is an entry below.</p>
+  <p class="files"><a href="notes.md">notes.md</a> <a href="notes.json">notes.json</a> <a href="build.json">build.json</a> <a href="https://github.com/example/project/releases">releases</a> <a href="https://github.com/example/project">repository</a></p>
+  <p class="release">Unreleased</p>
+  <section class="breaking">
+  <div class="head"><h2>Breaking changes</h2><span class="count">1</span></div>
+  <ul>
+  <li class="entry">drop the old flag <a class="sha" href="https://github.com/example/project/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">aaaaaaa</a><p class="note">use --new</p></li>
+  </ul>
+  </section>
+  <section class="features">
+  <div class="head"><h2>Features</h2><span class="count">1</span></div>
+  <ul>
+  <li class="entry"><span class="scope">render</span> add a thing <a class="sha" href="https://github.com/example/project/commit/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb">bbbbbbb</a></li>
+  </ul>
+  </section>
+  <section class="fixes">
+  <div class="head"><h2>Bug fixes</h2><span class="count">1</span></div>
+  <ul>
+  <li class="entry">mend a thing <a class="sha" href="https://github.com/example/project/commit/cccccccccccccccccccccccccccccccccccccccc">ccccccc</a></li>
+  </ul>
+  </section>
+  <details class="minor">
+  <summary><h2>docs</h2><span class="count">2</span></summary>
+  <ul>
+  <li class="entry">words <a class="sha" href="https://github.com/example/project/commit/dddddddddddddddddddddddddddddddddddddddd">ddddddd</a></li>
+  <li class="entry">more words <a class="sha" href="https://github.com/example/project/commit/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee">eeeeeee</a></li>
+  </ul>
+  </details>
+  <footer>
+  <p class="made">How this page is made</p>
+  <ol class="steps">
+  <li><b>The git history</b> of the main branch: every commit, read in full.</li>
+  <li><b>tracenotes</b> groups the commits into sections and links every entry to its commit.</li>
+  <li><b>This page</b>, notes.md and notes.json are what it prints. No one writes them by hand.</li>
+  </ol>
+  <p>The factory that builds tracenotes runs it in two more places. The commits of every pull request are checked by tracenotes before they can be merged. And a version tag becomes a release only when it is the version tracenotes computes from the commits since the last release.</p>
+  </footer>
+  </main>
+  </body>
+  </html>
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:350:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\build-site.test.ts:367:3
+✖ a group without an entry is in neither the bar nor the legend; the widths add up (criterion 2) (0.1725ms)
+  AssertionError [ERR_ASSERTION]: <!doctype html>
+  <html lang="en">
+  <head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-WfJTLZfBYruHBL+SwJHzzPS+gX7IJAsOTdg/nh2Ot14='; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tracenotes: release notes of this repository</title>
+  <meta name="description" content="The release notes of the tracenotes repository, written by tracenotes from its own git history. Every entry links to its commit.">
+  <style>
+  :root { color-scheme: light dark; --bg: #f7f9fb; --card: #ffffff; --fg: #14181d; --muted: #566270; --line: #e1e6ec; --accent: #0b5fd0; --pill: #edf1f6; --warn: #b3261e; --feat: #1a7f37; --fix: #0b5fd0; --other: #a9b3bf; --glow: #dce9fb; --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(16, 24, 40, .05); }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0d1014; --card: #151a20; --fg: #e8ebef; --muted: #9aa6b3; --line: #252c34; --accent: #6cb0ff; --pill: #1d252e; --warn: #ff8a80; --feat: #56d364; --fix: #6cb0ff; --other: #4d5865; --glow: #13243c; --shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg) linear-gradient(180deg, var(--glow), var(--bg) 24rem) no-repeat; color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 50rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; }
+  .eyebrow { margin: 0 0 .6rem; color: var(--accent); font: 600 .75rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }
+  h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); font-weight: 800; line-height: 1.05; margin: 0 0 1rem; letter-spacing: -.035em; }
+  h2 { font-size: 1.05rem; margin: 0; }
+  p { margin: .5rem 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: .25rem; }
+  code, .sha { font: .85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .lead { max-width: 40rem; font-size: 1.2rem; line-height: 1.5; }
+  .lead + p { color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 2rem 0 1rem; }
+  .tiles li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); color: var(--muted); font-size: .85rem; }
+  .tiles b { display: block; color: var(--fg); font-size: 2rem; font-weight: 750; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .k-breaking { --k: var(--warn); }
+  .k-features { --k: var(--feat); }
+  .k-fixes { --k: var(--fix); }
+  .k-other { --k: var(--other); }
+  .mix { display: block; width: 100%; height: .6rem; margin: 1.25rem 0 .6rem; border-radius: .3rem; overflow: hidden; }
+  .mix rect { fill: var(--k); }
+  .legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0 0 1.25rem; color: var(--muted); font-size: .85rem; }
+  .legend li::before { content: ""; display: inline-block; width: .6rem; height: .6rem; margin-right: .4rem; border-radius: 50%; background: var(--k); }
+  .legend b { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .built, .files, footer { color: var(--muted); font-size: .9rem; }
+  .files { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }
+  .files a { padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); white-space: nowrap; }
+  .files a:hover { border-color: var(--accent); text-decoration: none; }
+  .release { margin: 3rem 0 1rem; font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; }
+  section, details { margin: 0 0 1rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); }
+  section.breaking { box-shadow: inset 4px 0 0 var(--warn), var(--shadow); }
+  section.features { box-shadow: inset 4px 0 0 var(--feat), var(--shadow); }
+  section.fixes { box-shadow: inset 4px 0 0 var(--fix), var(--shadow); }
+  .head, summary { display: flex; align-items: center; gap: .6rem; padding: .85rem 0; }
+  .head { border-bottom: 1px solid var(--line); }
+  .head::before, summary::before { content: ""; flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--other); }
+  .breaking .head::before { background: var(--warn); }
+  .features .head::before { background: var(--feat); }
+  .fixes .head::before { background: var(--fix); }
+  summary { cursor: pointer; list-style: none; color: var(--muted); border-radius: .5rem; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "show"; margin-left: auto; font-size: .8rem; }
+  details[open] summary { border-bottom: 1px solid var(--line); }
+  details[open] summary::after { content: "hide"; }
+  .count { padding: .05rem .55rem; border-radius: .7rem; background: var(--pill); color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+  .entry { padding: .6rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .entry:last-child { border-bottom: 0; }
+  .scope { display: inline-block; padding: 0 .5rem; border-radius: .6rem; background: var(--pill); color: var(--muted); font-size: .8rem; }
+  .sha, .pr { margin-left: .35rem; color: var(--muted); white-space: nowrap; }
+  .sha { padding: .1rem .4rem; border-radius: .35rem; background: var(--pill); }
+  .pr { font-size: .85rem; }
+  .note { margin: .35rem 0 0; padding-left: .75rem; border-left: 3px solid var(--warn); font-size: .9rem; }
+  footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .made { margin: 0 0 .75rem; color: var(--fg); font-weight: 700; font-size: 1rem; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; margin: 0 0 1.25rem; padding: 0; list-style: none; counter-reset: step; }
+  .steps li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); counter-increment: step; }
+  .steps li::before { content: counter(step); display: block; width: 1.6rem; height: 1.6rem; margin-bottom: .5rem; border-radius: 50%; background: var(--accent); color: var(--card); text-align: center; line-height: 1.6rem; font-weight: 700; }
+  .steps b { color: var(--fg); }
+  </style>
+  </head>
+  <body>
+  <main>
+  <p class="eyebrow">Release notes with receipts</p>
+  <h1>tracenotes</h1>
+  <p class="lead">Release notes written from git history. tracenotes reads Conventional Commits, groups them into sections and links every entry to the commit it came from.</p>
+  <p>This page is its output for its own repository, rebuilt on every push to main.</p>
+  <ul class="tiles">
+  <li><b>2</b> commits read</li>
+  <li><b>2</b> entries shown</li>
+  <li><b>0</b> commits ignored</li>
+  <li><b>2</b> sections</li>
+  </ul>
+  <svg class="mix" viewBox="0 0 2 1" preserveAspectRatio="none" role="img" aria-label="Of 2 entries: 1 features, 1 bug fixes"><rect class="k-features" x="0" width="1" height="1"/><rect class="k-fixes" x="1" width="1" height="1"/></svg>
+  <ul class="legend">
+  <li class="k-features"><b>1</b> features</li>
+  <li class="k-fixes"><b>1</b> bug fixes</li>
+  </ul>
+  <p class="built">Built from commit <a href="https://github.com/example/project/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"><code>aaaaaaa</code></a>. Ignored: commits whose message starts with &quot;Merge &quot;. Every other commit is an entry below.</p>
+  <p class="files"><a href="notes.md">notes.md</a> <a href="notes.json">notes.json</a> <a href="build.json">build.json</a> <a href="https://github.com/example/project/releases">releases</a> <a href="https://github.com/example/project">repository</a></p>
+  <p class="release">Unreleased</p>
+  <section class="features">
+  <div class="head"><h2>Features</h2><span class="count">1</span></div>
+  <ul>
+  <li class="entry"><span class="scope">render</span> add a thing <a class="sha" href="https://github.com/example/project/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">aaaaaaa</a> <a class="pr" href="https://github.com/example/project/pull/7">#7</a></li>
+  </ul>
+  </section>
+  <section class="fixes">
+  <div class="head"><h2>Bug fixes</h2><span class="count">1</span></div>
+  <ul>
+  <li class="entry">mend a thing <a class="sha" href="https://github.com/example/project/commit/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb">bbbbbbb</a></li>
+  </ul>
+  </section>
+  <footer>
+  <p class="made">How this page is made</p>
+  <ol class="steps">
+  <li><b>The git history</b> of the main branch: every commit, read in full.</li>
+  <li><b>tracenotes</b> groups the commits into sections and links every entry to its commit.</li>
+  <li><b>This page</b>, notes.md and notes.json are what it prints. No one writes them by hand.</li>
+  </ol>
+  <p>The factory that builds tracenotes runs it in two more places. The commits of every pull request are checked by tracenotes before they can be merged. And a version tag becomes a release only when it is the version tracenotes computes from the commits since the last release.</p>
+  </footer>
+  </main>
+  </body>
+  </html>
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:369:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\build-site.test.ts:385:3
+✖ a section a commit type only seems to name is counted as other (criteria 2, 5) (0.1483ms)
+  AssertionError [ERR_ASSERTION]: <!doctype html>
+  <html lang="en">
+  <head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-WfJTLZfBYruHBL+SwJHzzPS+gX7IJAsOTdg/nh2Ot14='; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tracenotes: release notes of this repository</title>
+  <meta name="description" content="The release notes of the tracenotes repository, written by tracenotes from its own git history. Every entry links to its commit.">
+  <style>
+  :root { color-scheme: light dark; --bg: #f7f9fb; --card: #ffffff; --fg: #14181d; --muted: #566270; --line: #e1e6ec; --accent: #0b5fd0; --pill: #edf1f6; --warn: #b3261e; --feat: #1a7f37; --fix: #0b5fd0; --other: #a9b3bf; --glow: #dce9fb; --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(16, 24, 40, .05); }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0d1014; --card: #151a20; --fg: #e8ebef; --muted: #9aa6b3; --line: #252c34; --accent: #6cb0ff; --pill: #1d252e; --warn: #ff8a80; --feat: #56d364; --fix: #6cb0ff; --other: #4d5865; --glow: #13243c; --shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg) linear-gradient(180deg, var(--glow), var(--bg) 24rem) no-repeat; color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 50rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; }
+  .eyebrow { margin: 0 0 .6rem; color: var(--accent); font: 600 .75rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }
+  h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); font-weight: 800; line-height: 1.05; margin: 0 0 1rem; letter-spacing: -.035em; }
+  h2 { font-size: 1.05rem; margin: 0; }
+  p { margin: .5rem 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: .25rem; }
+  code, .sha { font: .85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .lead { max-width: 40rem; font-size: 1.2rem; line-height: 1.5; }
+  .lead + p { color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 2rem 0 1rem; }
+  .tiles li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); color: var(--muted); font-size: .85rem; }
+  .tiles b { display: block; color: var(--fg); font-size: 2rem; font-weight: 750; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .k-breaking { --k: var(--warn); }
+  .k-features { --k: var(--feat); }
+  .k-fixes { --k: var(--fix); }
+  .k-other { --k: var(--other); }
+  .mix { display: block; width: 100%; height: .6rem; margin: 1.25rem 0 .6rem; border-radius: .3rem; overflow: hidden; }
+  .mix rect { fill: var(--k); }
+  .legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0 0 1.25rem; color: var(--muted); font-size: .85rem; }
+  .legend li::before { content: ""; display: inline-block; width: .6rem; height: .6rem; margin-right: .4rem; border-radius: 50%; background: var(--k); }
+  .legend b { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .built, .files, footer { color: var(--muted); font-size: .9rem; }
+  .files { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }
+  .files a { padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); white-space: nowrap; }
+  .files a:hover { border-color: var(--accent); text-decoration: none; }
+  .release { margin: 3rem 0 1rem; font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; }
+  section, details { margin: 0 0 1rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); }
+  section.breaking { box-shadow: inset 4px 0 0 var(--warn), var(--shadow); }
+  section.features { box-shadow: inset 4px 0 0 var(--feat), var(--shadow); }
+  section.fixes { box-shadow: inset 4px 0 0 var(--fix), var(--shadow); }
+  .head, summary { display: flex; align-items: center; gap: .6rem; padding: .85rem 0; }
+  .head { border-bottom: 1px solid var(--line); }
+  .head::before, summary::before { content: ""; flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--other); }
+  .breaking .head::before { background: var(--warn); }
+  .features .head::before { background: var(--feat); }
+  .fixes .head::before { background: var(--fix); }
+  summary { cursor: pointer; list-style: none; color: var(--muted); border-radius: .5rem; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "show"; margin-left: auto; font-size: .8rem; }
+  details[open] summary { border-bottom: 1px solid var(--line); }
+  details[open] summary::after { content: "hide"; }
+  .count { padding: .05rem .55rem; border-radius: .7rem; background: var(--pill); color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+  .entry { padding: .6rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .entry:last-child { border-bottom: 0; }
+  .scope { display: inline-block; padding: 0 .5rem; border-radius: .6rem; background: var(--pill); color: var(--muted); font-size: .8rem; }
+  .sha, .pr { margin-left: .35rem; color: var(--muted); white-space: nowrap; }
+  .sha { padding: .1rem .4rem; border-radius: .35rem; background: var(--pill); }
+  .pr { font-size: .85rem; }
+  .note { margin: .35rem 0 0; padding-left: .75rem; border-left: 3px solid var(--warn); font-size: .9rem; }
+  footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .made { margin: 0 0 .75rem; color: var(--fg); font-weight: 700; font-size: 1rem; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; margin: 0 0 1.25rem; padding: 0; list-style: none; counter-reset: step; }
+  .steps li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); counter-increment: step; }
+  .steps li::before { content: counter(step); display: block; width: 1.6rem; height: 1.6rem; margin-bottom: .5rem; border-radius: 50%; background: var(--accent); color: var(--card); text-align: center; line-height: 1.6rem; font-weight: 700; }
+  .steps b { color: var(--fg); }
+  </style>
+  </head>
+  <body>
+  <main>
+  <p class="eyebrow">Release notes with receipts</p>
+  <h1>tracenotes</h1>
+  <p class="lead">Release notes written from git history. tracenotes reads Conventional Commits, groups them into sections and links every entry to the commit it came from.</p>
+  <p>This page is its output for its own repository, rebuilt on every push to main.</p>
+  <ul class="tiles">
+  <li><b>2</b> commits read</li>
+  <li><b>2</b> entries shown</li>
+  <li><b>0</b> commits ignored</li>
+  <li><b>2</b> sections</li>
+  </ul>
+  <svg class="mix" viewBox="0 0 2 1" preserveAspectRatio="none" role="img" aria-label="Of 2 entries: 1 bug fixes, 1 other"><rect class="k-fixes" x="0" width="1" height="1"/><rect class="k-other" x="1" width="1" height="1"/></svg>
+  <ul class="legend">
+  <li class="k-fixes"><b>1</b> bug fixes</li>
+  <li class="k-other"><b>1</b> other</li>
+  </ul>
+  <p class="built">Built from commit <a href="https://github.com/example/project/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"><code>aaaaaaa</code></a>. Ignored: commits whose message starts with &quot;Merge &quot;. Every other commit is an entry below.</p>
+  <p class="files"><a href="notes.md">notes.md</a> <a href="notes.json">notes.json</a> <a href="build.json">build.json</a> <a href="https://github.com/example/project/releases">releases</a> <a href="https://github.com/example/project">repository</a></p>
+  <p class="release">Unreleased</p>
+  <section class="fixes">
+  <div class="head"><h2>Bug fixes</h2><span class="count">1</span></div>
+  <ul>
+  <li class="entry">real <a class="sha" href="https://github.com/example/project/commit/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb">bbbbbbb</a></li>
+  </ul>
+  </section>
+  <details class="minor">
+  <summary><h2>bug</h2><span class="count">1</span></summary>
+  <ul>
+  <li class="entry">capital type <a class="sha" href="https://github.com/example/project/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">aaaaaaa</a></li>
+  </ul>
+  </details>
+  <footer>
+  <p class="made">How this page is made</p>
+  <ol class="steps">
+  <li><b>The git history</b> of the main branch: every commit, read in full.</li>
+  <li><b>tracenotes</b> groups the commits into sections and links every entry to its commit.</li>
+  <li><b>This page</b>, notes.md and notes.json are what it prints. No one writes them by hand.</li>
+  </ol>
+  <p>The factory that builds tracenotes runs it in two more places. The commits of every pull request are checked by tracenotes before they can be merged. And a version tag becomes a release only when it is the version tracenotes computes from the commits since the last release.</p>
+  </footer>
+  </main>
+  </body>
+  </html>
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:390:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\build-site.test.ts:410:3
+✖ a count of one is in the singular, more than one in the plural (criterion 8) (0.351ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(one.includes('<li class="k-features"><b>1</b> feature</li>'))
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:412:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\build-site.test.ts:422:3
+✖ a link in running text is underlined, and the links of an entry look like links (criterion 9) (0.2223ms)
+  AssertionError [ERR_ASSERTION]: 
+  :root { color-scheme: light dark; --bg: #f7f9fb; --card: #ffffff; --fg: #14181d; --muted: #566270; --line: #e1e6ec; --accent: #0b5fd0; --pill: #edf1f6; --warn: #b3261e; --feat: #1a7f37; --fix: #0b5fd0; --other: #a9b3bf; --glow: #dce9fb; --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(16, 24, 40, .05); }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0d1014; --card: #151a20; --fg: #e8ebef; --muted: #9aa6b3; --line: #252c34; --accent: #6cb0ff; --pill: #1d252e; --warn: #ff8a80; --feat: #56d364; --fix: #6cb0ff; --other: #4d5865; --glow: #13243c; --shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg) linear-gradient(180deg, var(--glow), var(--bg) 24rem) no-repeat; color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 50rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; }
+  .eyebrow { margin: 0 0 .6rem; color: var(--accent); font: 600 .75rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }
+  h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); font-weight: 800; line-height: 1.05; margin: 0 0 1rem; letter-spacing: -.035em; }
+  h2 { font-size: 1.05rem; margin: 0; }
+  p { margin: .5rem 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: .25rem; }
+  code, .sha { font: .85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .lead { max-width: 40rem; font-size: 1.2rem; line-height: 1.5; }
+  .lead + p { color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 2rem 0 1rem; }
+  .tiles li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); color: var(--muted); font-size: .85rem; }
+  .tiles b { display: block; color: var(--fg); font-size: 2rem; font-weight: 750; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .k-breaking { --k: var(--warn); }
+  .k-features { --k: var(--feat); }
+  .k-fixes { --k: var(--fix); }
+  .k-other { --k: var(--other); }
+  .mix { display: block; width: 100%; height: .6rem; margin: 1.25rem 0 .6rem; border-radius: .3rem; overflow: hidden; }
+  .mix rect { fill: var(--k); }
+  .legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0 0 1.25rem; color: var(--muted); font-size: .85rem; }
+  .legend li::before { content: ""; display: inline-block; width: .6rem; height: .6rem; margin-right: .4rem; border-radius: 50%; background: var(--k); }
+  .legend b { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .built, .files, footer { color: var(--muted); font-size: .9rem; }
+  .files { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }
+  .files a { padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); white-space: nowrap; }
+  .files a:hover { border-color: var(--accent); text-decoration: none; }
+  .release { margin: 3rem 0 1rem; font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; }
+  section, details { margin: 0 0 1rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); }
+  section.breaking { box-shadow: inset 4px 0 0 var(--warn), var(--shadow); }
+  section.features { box-shadow: inset 4px 0 0 var(--feat), var(--shadow); }
+  section.fixes { box-shadow: inset 4px 0 0 var(--fix), var(--shadow); }
+  .head, summary { display: flex; align-items: center; gap: .6rem; padding: .85rem 0; }
+  .head { border-bottom: 1px solid var(--line); }
+  .head::before, summary::before { content: ""; flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--other); }
+  .breaking .head::before { background: var(--warn); }
+  .features .head::before { background: var(--feat); }
+  .fixes .head::before { background: var(--fix); }
+  summary { cursor: pointer; list-style: none; color: var(--muted); border-radius: .5rem; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "show"; margin-left: auto; font-size: .8rem; }
+  details[open] summary { border-bottom: 1px solid var(--line); }
+  details[open] summary::after { content: "hide"; }
+  .count { padding: .05rem .55rem; border-radius: .7rem; background: var(--pill); color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+  .entry { padding: .6rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .entry:last-child { border-bottom: 0; }
+  .scope { display: inline-block; padding: 0 .5rem; border-radius: .6rem; background: var(--pill); color: var(--muted); font-size: .8rem; }
+  .sha, .pr { margin-left: .35rem; color: var(--muted); white-space: nowrap; }
+  .sha { padding: .1rem .4rem; border-radius: .35rem; background: var(--pill); }
+  .pr { font-size: .85rem; }
+  .note { margin: .35rem 0 0; padding-left: .75rem; border-left: 3px solid var(--warn); font-size: .9rem; }
+  footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .made { margin: 0 0 .75rem; color: var(--fg); font-weight: 700; font-size: 1rem; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; margin: 0 0 1.25rem; padding: 0; list-style: none; counter-reset: step; }
+  .steps li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); counter-increment: step; }
+  .steps li::before { content: counter(step); display: block; width: 1.6rem; height: 1.6rem; margin-bottom: .5rem; border-radius: 50%; background: var(--accent); color: var(--card); text-align: center; line-height: 1.6rem; font-weight: 700; }
+  .steps b { color: var(--fg); }
+  .latest { display: inline-block; margin: .75rem 0 0; padding: .35rem .9rem; border: 1px solid var(--line); border-radius: 1.2rem; background: var(--card); box-shadow: var(--shadow); font-size: .9rem; }
+  .latest::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-right: .5rem; border-radius: 50%; background: var(--feat); }
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:424:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\build-site.test.ts:428:3
+✖ the commit and pull request links say what they are (criterion 10) (0.2564ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(html.includes(`aria-label="Commit ${head.slice(0, 7)}">${head.slice(0, 7)}</a>`))
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:430:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\build-site.test.ts:439:3
+✖ text follows the font size of the reader, and nothing has a width it cannot shrink below (criterion 11) (0.4627ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /body \{[^}]*font: 1rem\/1\.55 /. Input:
+  
+  '\n' +
+    ':root { color-scheme: light dark; --bg: #f7f9fb; --card: #ffffff; --fg: #14181d; --muted: #566270; --line: #e1e6ec; --accent: #0b5fd0; --pill: #edf1f6; --warn: #b3261e; --feat: #1a7f37; --fix: #0b5fd0; --other: #a9b3bf; --glow: #dce9fb; --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(16, 24, 40, .05); }\n' +
+    '@media (prefers-color-scheme: dark) {\n' +
+    '  :root { --bg: #0d1014; --card: #151a20; --fg: #e8ebef; --muted: #9aa6b3; --line: #252c34; --accent: #6cb0ff; --pill: #1d252e; --warn: #ff8a80; --feat: #56d364; --fix: #6cb0ff; --other: #4d5865; --glow: #13243c; --shadow: 0 1px 2px rgba(0, 0, 0, .4); }\n' +
+    '}\n' +
+    '* { box-sizing: border-box; }\n' +
+    'body { margin: 0; background: var(--bg) linear-gradient(180deg, var(--glow), var(--bg) 24rem) no-repeat; color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }\n' +
+    'main { max-width: 50rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; }\n' +
+    '.eyebrow { margin: 0 0 .6rem; color: var(--accent); font: 600 .75rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }\n' +
+    'h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); font-weight: 800; line-height: 1.05; margin: 0 0 1rem; letter-spacing: -.035em; }\n' +
+    'h2 { font-size: 1.05rem; margin: 0; }\n' +
+    'p { margin: .5rem 0; }\n' +
+    'a { color: var(--accent); text-decoration: none; }\n' +
+    'a:hover { text-decoration: underline; }\n' +
+    ':focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: .25rem; }\n' +
+    'code, .sha { font: .85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }\n' +
+    'ul { list-style: none; margin: 0; padding: 0; }\n' +
+    '.lead { max-width: 40rem; font-size: 1.2rem; line-height: 1.5; }\n' +
+    '.lead + p { color: var(--muted); }\n' +
+    '.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 2rem 0 1rem; }\n' +
+    '.tiles li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); color: var(--muted); font-size: .85rem; }\n' +
+    '.tiles b { display: block; color: var(--fg); font-size: 2rem; font-weight: 750; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }\n' +
+    '.k-breaking { --k: var(--warn); }\n' +
+    '.k-features { --k: var(--feat); }\n' +
+    '.k-fixes { --k: var(--fix); }\n' +
+    '.k-other { --k: var(--other); }\n' +
+    '.mix { display: block; width: 100%; height: .6rem; margin: 1.25rem 0 .6rem; border-radius: .3rem; overflow: hidden; }\n' +
+    '.mix rect { fill: var(--k); }\n' +
+    '.legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0 0 1.25rem; color: var(--muted); font-size: .85rem; }\n' +
+    '.legend li::before { content: ""; display: inline-block; width: .6rem; height: .6rem; margin-right: .4rem; border-radius: 50%; background: var(--k); }\n' +
+    '.legend b { color: var(--fg); font-variant-numeric: tabular-nums; }\n' +
+    '.built, .files, footer { color: var(--muted); font-size: .9rem; }\n' +
+    '.files { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }\n' +
+    '.files a { padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); white-space: nowrap; }\n' +
+    '.files a:hover { border-color: var(--accent); text-decoration: none; }\n' +
+    '.release { margin: 3rem 0 1rem; font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; }\n' +
+    'section, details { margin: 0 0 1rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); }\n' +
+    'section.breaking { box-shadow: inset 4px 0 0 var(--warn), var(--shadow); }\n' +
+    'section.features { box-shadow: inset 4px 0 0 var(--feat), var(--shadow); }\n' +
+    'section.fixes { box-shadow: inset 4px 0 0 var(--fix), var(--shadow); }\n' +
+    '.head, summary { display: flex; align-items: center; gap: .6rem; padding: .85rem 0; }\n' +
+    '.head { border-bottom: 1px solid var(--line); }\n' +
+    '.head::before, summary::before { content: ""; flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--other); }\n' +
+    '.breaking .head::before { background: var(--warn); }\n' +
+    '.features .head::before { background: var(--feat); }\n' +
+    '.fixes .head::before { background: var(--fix); }\n' +
+    'summary { cursor: pointer; list-style: none; color: var(--muted); border-radius: .5rem; }\n' +
+    'summary::-webkit-details-marker { display: none; }\n' +
+    'summary::after { content: "show"; margin-left: auto; font-size: .8rem; }\n' +
+    'details[open] summary { border-bottom: 1px solid var(--line); }\n' +
+    'details[open] summary::after { content: "hide"; }\n' +
+    '.count { padding: .05rem .55rem; border-radius: .7rem; background: var(--pill); color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }\n' +
+    '.entry { padding: .6rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }\n' +
+    '.entry:last-child { border-bottom: 0; }\n' +
+    '.scope { display: inline-block; padding: 0 .5rem; border-radius: .6rem; background: var(--pill); color: var(--muted); font-size: .8rem; }\n' +
+    '.sha, .pr { margin-left: .35rem; color: var(--muted); white-space: nowrap; }\n' +
+    '.sha { padding: .1rem .4rem; border-radius: .35rem; background: var(--pill); }\n' +
+    '.pr { font-size: .85rem; }\n' +
+    '.note { margin: .35rem 0 0; padding-left: .75rem; border-left: 3px solid var(--warn); font-size: .9rem; }\n' +
+    'footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }\n' +
+    '.made { margin: 0 0 .75rem; color: var(--fg); font-weight: 700; font-size: 1rem; }\n' +
+    '.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; margin: 0 0 1.25rem; padding: 0; list-style: none; counter-reset: step; }\n' +
+    '.steps li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); counter-increment: step; }\n' +
+    '.steps li::before { content: counter(step); display: block; width: 1.6rem; height: 1.6rem; margin-bottom: .5rem; border-radius: 50%; background: var(--accent); color: var(--card); text-align: center; line-height: 1.6rem; font-weight: 700; }\n' +
+    '.steps b { color: var(--fg); }\n' +
+    '.latest { display: inline-block; margin: .75rem 0 0; padding: .35rem .9rem; border: 1px solid var(--line); border-radius: 1.2rem; background: var(--card); box-shadow: var(--shadow); font-size: .9rem; }\n' +
+    '.latest::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-right: .5rem; border-radius: 50%; background: var(--feat); }\n'
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:442:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '\n:root { color-scheme: light dark; --bg: #f7f9fb; --card: #ffffff; --fg: #14181d; --muted: #566270; --line: #e1e6ec; --accent: #0b5fd0; --pill: #edf1f6; --warn: #b3261e; --feat: #1a7f37; --fix: #0b5fd0; --other: #a9b3bf; --glow: #dce9fb; --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(16, 24, 40, .05); }\n@media (prefers-color-scheme: dark) {\n  :root { --bg: #0d1014; --card: #151a20; --fg: #e8ebef; --muted: #9aa6b3; --line: #252c34; --accent: #6cb0ff; --pill: #1d252e; --warn: #ff8a80; --feat: #56d364; --fix: #6cb0ff; --other: #4d5865; --glow: #13243c; --shadow: 0 1px 2px rgba(0, 0, 0, .4); }\n}\n* { box-sizing: border-box; }\nbody { margin: 0; background: var(--bg) linear-gradient(180deg, var(--glow), var(--bg) 24rem) no-repeat; color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }\nmain { max-width: 50rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; }\n.eyebrow { margin: 0 0 .6rem; color: var(--accent); font: 600 .75rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }\nh1 { font-size: clamp(2.4rem, 7vw, 3.4rem); font-weight: 800; line-height: 1.05; margin: 0 0 1rem; letter-spacing: -.035em; }\nh2 { font-size: 1.05rem; margin: 0; }\np { margin: .5rem 0; }\na { color: var(--accent); text-decoration: none; }\na:hover { text-decoration: underline; }\n:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: .25rem; }\ncode, .sha { font: .85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }\nul { list-style: none; margin: 0; padding: 0; }\n.lead { max-width: 40rem; font-size: 1.2rem; line-height: 1.5; }\n.lead + p { color: var(--muted); }\n.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 2rem 0 1rem; }\n.tiles li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); color: var(--muted); font-size: .85rem; }\n.tiles b { display: block; color: var(--fg); font-size: 2rem; font-weight: 750; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }\n.k-breaking { --k: var(--warn); }\n.k-features { --k: var(--feat); }\n.k-fixes { --k: var(--fix); }\n.k-other { --k: var(--other); }\n.mix { display: block; width: 100%; height: .6rem; margin: 1.25rem 0 .6rem; border-radius: .3rem; overflow: hidden; }\n.mix rect { fill: var(--k); }\n.legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0 0 1.25rem; color: var(--muted); font-size: .85rem; }\n.legend li::before { content: ""; display: inline-block; width: .6rem; height: .6rem; margin-right: .4rem; border-radius: 50%; background: var(--k); }\n.legend b { color: var(--fg); font-variant-numeric: tabular-nums; }\n.built, .files, footer { color: var(--muted); font-size: .9rem; }\n.files { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }\n.files a { padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); white-space: nowrap; }\n.files a:hover { border-color: var(--accent); text-decoration: none; }\n.release { margin: 3rem 0 1rem; font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; }\nsection, details { margin: 0 0 1rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); }\nsection.breaking { box-shadow: inset 4px 0 0 var(--warn), var(--shadow); }\nsection.features { box-shadow: inset 4px 0 0 var(--feat), var(--shadow); }\nsection.fixes { box-shadow: inset 4px 0 0 var(--fix), var(--shadow); }\n.head, summary { display: flex; align-items: center; gap: .6rem; padding: .85rem 0; }\n.head { border-bottom: 1px solid var(--line); }\n.head::before, summary::before { content: ""; flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--other); }\n.breaking .head::before { background: var(--warn); }\n.features .head::before { background: var(--feat); }\n.fixes .head::before { background: var(--fix); }\nsummary { cursor: pointer; list-style: none; color: var(--muted); border-radius: .5rem; }\nsummary::-webkit-details-marker { display: none; }\nsummary::after { content: "show"; margin-left: auto; font-size: .8rem; }\ndetails[open] summary { border-bottom: 1px solid var(--line); }\ndetails[open] summary::after { content: "hide"; }\n.count { padding: .05rem .55rem; border-radius: .7rem; background: var(--pill); color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }\n.entry { padding: .6rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }\n.entry:last-child { border-bottom: 0; }\n.scope { display: inline-block; padding: 0 .5rem; border-radius: .6rem; background: var(--pill); color: var(--muted); font-size: .8rem; }\n.sha, .pr { margin-left: .35rem; color: var(--muted); white-space: nowrap; }\n.sha { padding: .1rem .4rem; border-radius: .35rem; background: var(--pill); }\n.pr { font-size: .85rem; }\n.note { margin: .35rem 0 0; padding-left: .75rem; border-left: 3px solid var(--warn); font-size: .9rem; }\nfooter { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }\n.made { margin: 0 0 .75rem; color: var(--fg); font-weight: 700; font-size: 1rem; }\n.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; margin: 0 0 1.25rem; padding: 0; list-style: none; counter-reset: step; }\n.steps li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); counter-increment: step; }\n.steps li::before { content: counter(step); display: block; width: 1.6rem; height: 1.6rem; margin-bottom: .5rem; border-radius: 50%; background: var(--accent); color: var(--card); text-align: center; line-height: 1.6rem; font-weight: 700; }\n.steps b { color: var(--fg); }\n.latest { display: inline-block; margin: .75rem 0 0; padding: .35rem .9rem; border: 1px solid var(--line); border-radius: 1.2rem; background: var(--card); box-shadow: var(--shadow); font-size: .9rem; }\n.latest::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-right: .5rem; border-radius: 50%; background: var(--feat); }\n',
+    expected: /body \{[^}]*font: 1rem\/1\.55 /,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\build-site.test.ts:452:3
+✖ in forced colours the bar and the dots go, the legend and edges with a border stay (criterion 12) (0.2618ms)
+  AssertionError [ERR_ASSERTION]: the block
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:455:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\build-site.test.ts:462:3
+✖ the whole width of a folded card opens it; the bar has a gap between its parts (criteria 13, 14) (0.4319ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\ndetails \{ padding: 0; \}/. Input:
+  
+  '\n' +
+    ':root { color-scheme: light dark; --bg: #f7f9fb; --card: #ffffff; --fg: #14181d; --muted: #566270; --line: #e1e6ec; --accent: #0b5fd0; --pill: #edf1f6; --warn: #b3261e; --feat: #1a7f37; --fix: #0b5fd0; --other: #a9b3bf; --glow: #dce9fb; --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(16, 24, 40, .05); }\n' +
+    '@media (prefers-color-scheme: dark) {\n' +
+    '  :root { --bg: #0d1014; --card: #151a20; --fg: #e8ebef; --muted: #9aa6b3; --line: #252c34; --accent: #6cb0ff; --pill: #1d252e; --warn: #ff8a80; --feat: #56d364; --fix: #6cb0ff; --other: #4d5865; --glow: #13243c; --shadow: 0 1px 2px rgba(0, 0, 0, .4); }\n' +
+    '}\n' +
+    '* { box-sizing: border-box; }\n' +
+    'body { margin: 0; background: var(--bg) linear-gradient(180deg, var(--glow), var(--bg) 24rem) no-repeat; color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }\n' +
+    'main { max-width: 50rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; }\n' +
+    '.eyebrow { margin: 0 0 .6rem; color: var(--accent); font: 600 .75rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }\n' +
+    'h1 { font-size: clamp(2.4rem, 7vw, 3.4rem); font-weight: 800; line-height: 1.05; margin: 0 0 1rem; letter-spacing: -.035em; }\n' +
+    'h2 { font-size: 1.05rem; margin: 0; }\n' +
+    'p { margin: .5rem 0; }\n' +
+    'a { color: var(--accent); text-decoration: none; }\n' +
+    'a:hover { text-decoration: underline; }\n' +
+    ':focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: .25rem; }\n' +
+    'code, .sha { font: .85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }\n' +
+    'ul { list-style: none; margin: 0; padding: 0; }\n' +
+    '.lead { max-width: 40rem; font-size: 1.2rem; line-height: 1.5; }\n' +
+    '.lead + p { color: var(--muted); }\n' +
+    '.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 2rem 0 1rem; }\n' +
+    '.tiles li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); color: var(--muted); font-size: .85rem; }\n' +
+    '.tiles b { display: block; color: var(--fg); font-size: 2rem; font-weight: 750; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }\n' +
+    '.k-breaking { --k: var(--warn); }\n' +
+    '.k-features { --k: var(--feat); }\n' +
+    '.k-fixes { --k: var(--fix); }\n' +
+    '.k-other { --k: var(--other); }\n' +
+    '.mix { display: block; width: 100%; height: .6rem; margin: 1.25rem 0 .6rem; border-radius: .3rem; overflow: hidden; }\n' +
+    '.mix rect { fill: var(--k); }\n' +
+    '.legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0 0 1.25rem; color: var(--muted); font-size: .85rem; }\n' +
+    '.legend li::before { content: ""; display: inline-block; width: .6rem; height: .6rem; margin-right: .4rem; border-radius: 50%; background: var(--k); }\n' +
+    '.legend b { color: var(--fg); font-variant-numeric: tabular-nums; }\n' +
+    '.built, .files, footer { color: var(--muted); font-size: .9rem; }\n' +
+    '.files { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }\n' +
+    '.files a { padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); white-space: nowrap; }\n' +
+    '.files a:hover { border-color: var(--accent); text-decoration: none; }\n' +
+    '.release { margin: 3rem 0 1rem; font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; }\n' +
+    'section, details { margin: 0 0 1rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); }\n' +
+    'section.breaking { box-shadow: inset 4px 0 0 var(--warn), var(--shadow); }\n' +
+    'section.features { box-shadow: inset 4px 0 0 var(--feat), var(--shadow); }\n' +
+    'section.fixes { box-shadow: inset 4px 0 0 var(--fix), var(--shadow); }\n' +
+    '.head, summary { display: flex; align-items: center; gap: .6rem; padding: .85rem 0; }\n' +
+    '.head { border-bottom: 1px solid var(--line); }\n' +
+    '.head::before, summary::before { content: ""; flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--other); }\n' +
+    '.breaking .head::before { background: var(--warn); }\n' +
+    '.features .head::before { background: var(--feat); }\n' +
+    '.fixes .head::before { background: var(--fix); }\n' +
+    'summary { cursor: pointer; list-style: none; color: var(--muted); border-radius: .5rem; }\n' +
+    'summary::-webkit-details-marker { display: none; }\n' +
+    'summary::after { content: "show"; margin-left: auto; font-size: .8rem; }\n' +
+    'details[open] summary { border-bottom: 1px solid var(--line); }\n' +
+    'details[open] summary::after { content: "hide"; }\n' +
+    '.count { padding: .05rem .55rem; border-radius: .7rem; background: var(--pill); color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }\n' +
+    '.entry { padding: .6rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }\n' +
+    '.entry:last-child { border-bottom: 0; }\n' +
+    '.scope { display: inline-block; padding: 0 .5rem; border-radius: .6rem; background: var(--pill); color: var(--muted); font-size: .8rem; }\n' +
+    '.sha, .pr { margin-left: .35rem; color: var(--muted); white-space: nowrap; }\n' +
+    '.sha { padding: .1rem .4rem; border-radius: .35rem; background: var(--pill); }\n' +
+    '.pr { font-size: .85rem; }\n' +
+    '.note { margin: .35rem 0 0; padding-left: .75rem; border-left: 3px solid var(--warn); font-size: .9rem; }\n' +
+    'footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }\n' +
+    '.made { margin: 0 0 .75rem; color: var(--fg); font-weight: 700; font-size: 1rem; }\n' +
+    '.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; margin: 0 0 1.25rem; padding: 0; list-style: none; counter-reset: step; }\n' +
+    '.steps li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); counter-increment: step; }\n' +
+    '.steps li::before { content: counter(step); display: block; width: 1.6rem; height: 1.6rem; margin-bottom: .5rem; border-radius: 50%; background: var(--accent); color: var(--card); text-align: center; line-height: 1.6rem; font-weight: 700; }\n' +
+    '.steps b { color: var(--fg); }\n'
+  
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:464:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '\n:root { color-scheme: light dark; --bg: #f7f9fb; --card: #ffffff; --fg: #14181d; --muted: #566270; --line: #e1e6ec; --accent: #0b5fd0; --pill: #edf1f6; --warn: #b3261e; --feat: #1a7f37; --fix: #0b5fd0; --other: #a9b3bf; --glow: #dce9fb; --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(16, 24, 40, .05); }\n@media (prefers-color-scheme: dark) {\n  :root { --bg: #0d1014; --card: #151a20; --fg: #e8ebef; --muted: #9aa6b3; --line: #252c34; --accent: #6cb0ff; --pill: #1d252e; --warn: #ff8a80; --feat: #56d364; --fix: #6cb0ff; --other: #4d5865; --glow: #13243c; --shadow: 0 1px 2px rgba(0, 0, 0, .4); }\n}\n* { box-sizing: border-box; }\nbody { margin: 0; background: var(--bg) linear-gradient(180deg, var(--glow), var(--bg) 24rem) no-repeat; color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }\nmain { max-width: 50rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; }\n.eyebrow { margin: 0 0 .6rem; color: var(--accent); font: 600 .75rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }\nh1 { font-size: clamp(2.4rem, 7vw, 3.4rem); font-weight: 800; line-height: 1.05; margin: 0 0 1rem; letter-spacing: -.035em; }\nh2 { font-size: 1.05rem; margin: 0; }\np { margin: .5rem 0; }\na { color: var(--accent); text-decoration: none; }\na:hover { text-decoration: underline; }\n:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: .25rem; }\ncode, .sha { font: .85em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }\nul { list-style: none; margin: 0; padding: 0; }\n.lead { max-width: 40rem; font-size: 1.2rem; line-height: 1.5; }\n.lead + p { color: var(--muted); }\n.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 2rem 0 1rem; }\n.tiles li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); color: var(--muted); font-size: .85rem; }\n.tiles b { display: block; color: var(--fg); font-size: 2rem; font-weight: 750; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }\n.k-breaking { --k: var(--warn); }\n.k-features { --k: var(--feat); }\n.k-fixes { --k: var(--fix); }\n.k-other { --k: var(--other); }\n.mix { display: block; width: 100%; height: .6rem; margin: 1.25rem 0 .6rem; border-radius: .3rem; overflow: hidden; }\n.mix rect { fill: var(--k); }\n.legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0 0 1.25rem; color: var(--muted); font-size: .85rem; }\n.legend li::before { content: ""; display: inline-block; width: .6rem; height: .6rem; margin-right: .4rem; border-radius: 50%; background: var(--k); }\n.legend b { color: var(--fg); font-variant-numeric: tabular-nums; }\n.built, .files, footer { color: var(--muted); font-size: .9rem; }\n.files { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }\n.files a { padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); white-space: nowrap; }\n.files a:hover { border-color: var(--accent); text-decoration: none; }\n.release { margin: 3rem 0 1rem; font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; }\nsection, details { margin: 0 0 1rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); box-shadow: var(--shadow); }\nsection.breaking { box-shadow: inset 4px 0 0 var(--warn), var(--shadow); }\nsection.features { box-shadow: inset 4px 0 0 var(--feat), var(--shadow); }\nsection.fixes { box-shadow: inset 4px 0 0 var(--fix), var(--shadow); }\n.head, summary { display: flex; align-items: center; gap: .6rem; padding: .85rem 0; }\n.head { border-bottom: 1px solid var(--line); }\n.head::before, summary::before { content: ""; flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--other); }\n.breaking .head::before { background: var(--warn); }\n.features .head::before { background: var(--feat); }\n.fixes .head::before { background: var(--fix); }\nsummary { cursor: pointer; list-style: none; color: var(--muted); border-radius: .5rem; }\nsummary::-webkit-details-marker { display: none; }\nsummary::after { content: "show"; margin-left: auto; font-size: .8rem; }\ndetails[open] summary { border-bottom: 1px solid var(--line); }\ndetails[open] summary::after { content: "hide"; }\n.count { padding: .05rem .55rem; border-radius: .7rem; background: var(--pill); color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }\n.entry { padding: .6rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }\n.entry:last-child { border-bottom: 0; }\n.scope { display: inline-block; padding: 0 .5rem; border-radius: .6rem; background: var(--pill); color: var(--muted); font-size: .8rem; }\n.sha, .pr { margin-left: .35rem; color: var(--muted); white-space: nowrap; }\n.sha { padding: .1rem .4rem; border-radius: .35rem; background: var(--pill); }\n.pr { font-size: .85rem; }\n.note { margin: .35rem 0 0; padding-left: .75rem; border-left: 3px solid var(--warn); font-size: .9rem; }\nfooter { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }\n.made { margin: 0 0 .75rem; color: var(--fg); font-weight: 700; font-size: 1rem; }\n.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; margin: 0 0 1.25rem; padding: 0; list-style: none; counter-reset: step; }\n.steps li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--card); counter-increment: step; }\n.steps li::before { content: counter(step); display: block; width: 1.6rem; height: 1.6rem; margin-bottom: .5rem; border-radius: 50%; background: var(--accent); color: var(--card); text-align: center; line-height: 1.6rem; font-weight: 700; }\n.steps b { color: var(--fg); }\n',
+    expected: /\ndetails \{ padding: 0; \}/,
+    operator: 'match',
+    diff: 'simple'
+  }
