@@ -615,7 +615,7 @@ lost them the same way and passed. Found by reading the file, not by the test.
 ## After the submission: the page, a visual pass (T-047)
 
 The human: "let's do it nice and shiny". Asked what was meant, the answer was the live page.
-Ticket `tickets/T-047-page-polish.md`, issue #61.
+Ticket `tickets/T-047-page-polish.md`, issue #61, pull request #62.
 
 - **What the policy leaves to work with.** One hashed style, no `style` attribute, no font, no
   image. So: the system fonts, colour, a gradient, borders, shadows, spacing. Nearly all of the
