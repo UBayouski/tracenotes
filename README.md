@@ -3,12 +3,91 @@
 Release notes with receipts. Every line links to the commit or pull request it came from, and
 every version bump explains the rule behind it.
 
+**Live:** <https://ubayouski.github.io/tracenotes/> (its own release notes, rebuilt on every push)
+· **Release:** [v0.1.0](https://github.com/UBayouski/tracenotes/releases/tag/v0.1.0) (number and
+notes decided by tracenotes)
+
+[![The published page: tiles with the counts, then the notes by section](assets/page.png)](https://ubayouski.github.io/tracenotes/)
+
 Built during the [Qodo Hackathon 2026](https://hackathon.qodo.ai/), "Build a Software Factory
-in 30 Days". The tool is also the factory's own release-notes writer.
+in 30 Days". The repository is two things: the tool, and the factory that builds it (tickets,
+gates, agents, reviews). The factory runs the tool on itself in four places:
 
-## Status
+| Where | What tracenotes does there |
+|---|---|
+| Every pull request | `tracenotes check` on the pull request's commits, inside the required `check` job. A commit header that is not Conventional Commits blocks the merge. |
+| Every push to `main` | `tracenotes render` writes the notes of the whole history; GitHub Pages serves them with a link on every entry. |
+| Every version tag | `tracenotes version` computes the number from the commits since the last release. A tag with another number gets no release; the right one gets a GitHub Release with the notes `tracenotes render` writes. |
+| On request | The `release-notes-audit` skill proves for a git range that every commit is in the notes exactly once. |
 
-As of Day 10 of 23 (Nov 13). Working today, all from a `git log` stream on stdin:
+## Quick start
+
+Needs git and Node 24 or newer. No build step, no runtime dependencies, no account, no token.
+
+```sh
+git clone https://github.com/UBayouski/tracenotes.git
+cd tracenotes
+npm install          # development tools only (typescript and its types); nothing at runtime
+npm run check        # typecheck + tests, about 20 seconds
+```
+
+`npm run check` ends with a summary; `fail 0` is the result that counts (nearly 500 tests). Some
+skipped tests are normal: a few need POSIX file modes or a Linux shell and are skipped on
+Windows, one is for Windows only.
+
+There is no installed `tracenotes` binary: the tool is run as `node src/cli.ts <command>`, and
+Node 24 is needed because it runs the TypeScript files directly.
+
+Then run it on this repository's own history, from the last version tag to now. The lines are
+for bash (Git Bash on Windows). This is a demonstration, not the release procedure: a version
+tag counts as a release only if it has a GitHub Release (see the
+[releases](https://github.com/UBayouski/tracenotes/releases)), and `AGENTS.md` ("Releases") has
+the commands for choosing the next tag.
+
+```sh
+F='%H%x1f%an%x1f%aI%x1f%B%x1e'
+# the last version tag on this branch's own line, for example v0.1.0
+LAST=$(git describe --tags --abbrev=0 --first-parent --match 'v[0-9]*')
+
+# the notes of everything since the last release, every entry linked
+git log --format="$F" "$LAST"..HEAD | node src/cli.ts render --origin
+
+# the next version, with the rule and the commits that produced it
+git log --format="$F" "$LAST"..HEAD | node src/cli.ts version --current "${LAST#v}"
+
+# are all commit headers Conventional Commits? exit 1 if not
+# (git leaves the merge commits out, so the tool is told not to guess which ones are merges)
+git log --format="$F" --no-merges "$LAST"..HEAD | node src/cli.ts check --no-merge-skip
+```
+
+What comes out depends on what has been merged since that tag (right after a release nothing has: the
+stream is empty and each command says `error: empty git log stream on stdin`, exit 2). `render` prints Markdown with
+a link on every entry and ends with a line like `_4 of 5 commits shown; 1 merge commits
+ignored; 0 malformed records skipped._`: merge commits are counted and left out. `check` prints
+one line like `checked 4: 4 passed, 0 failed, 0 skipped, 0 malformed`. Right after
+`v0.1.0`, with one new feature merged, `version` started like this:
+
+```json
+{
+  "current": "0.1.0",
+  "next": "0.2.0",
+  "bump": "minor",
+  "rule": {
+    "id": "feat",
+    "description": "A new feature (type feat) with no breaking change bumps the minor version."
+  }
+}
+```
+
+`node src/cli.ts --help` prints the exact usage of every command.
+
+## Commands
+
+All but `parse` read a `git log` stream on stdin; tracenotes never runs git for the log itself.
+Breaking changes, features, fixes, performance changes and reverts get titled sections
+("Features", "Bug fixes", ...); every other commit type is a section named after the type as
+written, and commits that are not Conventional Commits
+are listed under "Unclassified".
 
 - `parse`: one Conventional Commits message into structured data (scope, breaking-change
   markers, footers, issue references, PR number from squash-merge subjects).
@@ -26,61 +105,9 @@ As of Day 10 of 23 (Nov 13). Working today, all from a `git log` stream on stdin
 - `--config <path>` on `group`, `render` and `version`: ignore patterns; ignored commits stay
   counted and a breaking change is never ignored.
 
-Not yet: running git for the log itself, selecting ranges by tag, writing `CHANGELOG.md`, the MCP server.
-`node src/cli.ts --help` prints the exact usage. The usage section below shows `parse` and
-`log` only.
+Not built: writing `CHANGELOG.md` into the repository, an MCP server.
 
-Published: on every push to `main`, tracenotes writes the release notes of this repository from
-its own history, and GitHub Pages serves them at <https://ubayouski.github.io/tracenotes/>:
-the page shows the notes, every entry linked to its commit, next to `notes.md`, `notes.json`,
-and `build.json` with the commit they were built from. Two outside
-monitors read those files on a schedule; see `FACTORY.md`.
-
-Where the factory runs on its own product: the required `check` job runs `tracenotes check` on
-the commits of every pull request; the Pages workflow publishes the notes above; the
-`release-notes-audit` skill proves for a range that every commit is in the notes once; and a
-version tag becomes a GitHub Release only when it is the version `tracenotes version` computes
-from the commits since the previous tag, with the notes `tracenotes render` writes for them
-(`.github/workflows/release.yml`).
-
-See `BACKLOG.md` for the plan, `journal/` for the daily log and `FACTORY.md` for how a change
-gets from a ticket to `main`.
-
-## Usage
-
-Requires Node 24 or newer. No build step, no runtime dependencies.
-
-```sh
-npm install
-node src/cli.ts parse "feat(parser)!: drop legacy footer syntax (#17)"
-```
-
-```json
-{
-  "raw": "feat(parser)!: drop legacy footer syntax (#17)",
-  "conventional": true,
-  "type": "feat",
-  "scope": "parser",
-  "breaking": true,
-  "subject": "drop legacy footer syntax",
-  "prNumber": 17,
-  "body": null,
-  "footers": [],
-  "breakingNotes": [],
-  "issueRefs": []
-}
-```
-
-Multi-line messages can be piped on stdin:
-
-```sh
-git log -1 --format=%B | node src/cli.ts parse
-```
-
-### From git history
-
-tracenotes does not run git itself. Pipe a log stream in a fixed format and it returns every
-commit in the range, parsed, plus any record it could not read:
+### The stream format
 
 ```sh
 git log --format='%H%x1f%an%x1f%aI%x1f%B%x1e' v0.1.0..HEAD | node src/cli.ts log
@@ -90,6 +117,40 @@ The fields are SHA, author, ISO 8601 date, and full message, separated by the AS
 separator; records end with the record separator. Output has `commits`, `malformed` (with a
 reason per record), and `count`, which always equals the two lengths added together. Nothing
 in the range is dropped silently.
+
+One message can also be given directly:
+
+```sh
+node src/cli.ts parse "feat(parser)!: drop legacy footer syntax (#17)"
+```
+
+## The factory
+
+`FACTORY.md` has the whole path from a ticket to `main` on one diagram, every gate with who
+decides, and the known gaps. `AGENTS.md` has the rules agents and contributors work under.
+`BACKLOG.md` is the plan, `tickets/` the tickets, `journal/` the daily log, `evidence/` the raw
+output behind every claim in the journal.
+
+In short: a ticket with a checked Investigation section → tests red first → `npm run check` →
+Qodo local review until no valid High or Medium finding is open → a human commits and opens the
+pull request → required checks and Qodo's review of the head → a human merges → Pages publishes,
+two outside monitors watch the published files.
+
+Running the tool and its tests needs nothing but the quick start. Running the factory on a fork
+needs things that are not in the repository, set up by a person:
+
+| What | Where | Needed for |
+|---|---|---|
+| Qodo: the CLI signed in, and the Qodo app on the repository | qodo.ai | Local reviews (gate 3) and the review of every pull request |
+| Secret `CLAUDE_CODE_OAUTH_TOKEN` and the Claude GitHub app | Repository settings → Secrets | The label lane (`agent-ticket.yml`) and `@claude` fixes (`agent-fix.yml`) |
+| Label `ready-for-agent` | Repository labels | Starting the label lane on an issue |
+| Branch protection on `main` requiring `check (ubuntu-latest)`, `check (windows-latest)`, `ticket-link` | Repository settings → Branches | Gate 5a being enforced, not only run |
+| GitHub Pages with source "GitHub Actions" | Repository settings → Pages | The published notes |
+| The two monitors | Checkly and Better Stack | Alerts when the published files lose the known entry |
+
+A release is made by a person: ask `tracenotes version` for the number, set it in
+`package.json` through a pull request, then push the tag `v<number>` on `main`. `AGENTS.md`
+("Releases") has the exact commands.
 
 ## Development
 
