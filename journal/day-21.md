@@ -159,6 +159,15 @@ of the title costs one more run of about 40 seconds; a retarget gets the run it 
 reason `ticket-link` was a separate workflow (edits should not rerun the test jobs) no longer
 holds, and the comments in both workflow files say so.
 
+At `289f712` (agent commit, fix round 2): `check (ubuntu-latest)`, `check (windows-latest)`
+and `ticket-link` green, merge state `CLEAN`. Qodo review 3 (complete at `289f712`;
+`review-3-extended.json`): no new finding; b7394c5f and 124b698b marked implemented; 6d3e3bd8
+(Low) reported, unchanged. No "Qodo approved" label, as predicted.
+
+Quality gate on the pull request: **MET** at `289f712`. Two fix rounds used of three. Not seen
+on GitHub: a retarget itself (this pull request has no other base to go to), and an edit of the
+body after this fix. Both now take the same path as a push, which is the path that works.
+
 ## The fresh ticket
 
 _To be filled in._
