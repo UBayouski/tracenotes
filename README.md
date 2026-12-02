@@ -67,7 +67,7 @@ ignored; 0 malformed records skipped._`: merge commits are counted and left out.
 one line like `checked 4: 4 passed, 0 failed, 0 skipped, 0 malformed`. Right after
 `v0.1.0`, with one new feature merged, `version` started like this:
 
-```json
+```text
 {
   "current": "0.1.0",
   "next": "0.2.0",
@@ -75,7 +75,9 @@ one line like `checked 4: 4 passed, 0 failed, 0 skipped, 0 malformed`. Right aft
   "rule": {
     "id": "feat",
     "description": "A new feature (type feat) with no breaking change bumps the minor version."
-  }
+  },
+  "triggers": [ ... the commits that produced it ... ],
+  "counts": { ... "ignored" counts the merge commits ... }
 }
 ```
 
@@ -110,7 +112,7 @@ Not built: writing `CHANGELOG.md` into the repository, an MCP server.
 ### The stream format
 
 ```sh
-git log --format='%H%x1f%an%x1f%aI%x1f%B%x1e' v0.1.0..HEAD | node src/cli.ts log
+git log --format='%H%x1f%an%x1f%aI%x1f%B%x1e' -5 | node src/cli.ts log     # the last five commits
 ```
 
 The fields are SHA, author, ISO 8601 date, and full message, separated by the ASCII unit

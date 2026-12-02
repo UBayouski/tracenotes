@@ -55,3 +55,23 @@ does not walk through the vendors' sign-up screens.
 
 The candidate README was copied into the clone, not cloned from GitHub. The clone step itself
 was not run by the fresh session. Linux and macOS were not tried.
+
+## Second pass, from GitHub (Dec 2, after the branch was pushed)
+
+Another fresh session, same instructions, starting in an empty folder: `git clone --branch
+t-045-readme-fresh-setup` of the repository at `1bb387c` (the branch option was the one allowed
+deviation, since the README was not on `main` yet). Qodo's local review had asked for this pass.
+
+Every step worked as written, exit 0: clone (2 s), `npm install` (3 packages), `npm run check`
+(475 tests, 472 pass, 0 fail, 3 skipped, 16 s), `LAST` = `v0.1.0`, `render` (6 entries, all
+linked, `_6 of 7 commits shown; 1 merge commits ignored; 0 malformed records skipped._`),
+`version` (first eight lines identical to the README, then `triggers` and `counts`), `check`
+(`checked 6: 6 passed, 0 failed, 0 skipped, 0 malformed`), the `log` and `parse` examples,
+`--help`. `assets/page.png` is in the clone: 82,387 bytes, 900 x 1000. `git status` empty at
+the end.
+
+Six small gaps; two fixed in the README (the `version` sample now shows that `triggers` and
+`counts` follow and what `ignored` counts; the `log` example no longer names `v0.1.0`). Left:
+`--help` writes `tracenotes <command>` while the README runs `node src/cli.ts` (the README says
+so beforehand); the `## Unreleased` heading of the notes is not explained; the check prints
+about 600 lines before its summary.

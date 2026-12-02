@@ -464,6 +464,16 @@ branch; planned once the branch is on GitHub.
 PR 55, https://github.com/UBayouski/tracenotes/pull/55, opened by the human (body `Closes #54`).
 The agent set the backlog row to `done (PR 55)`.
 
+At `1bb387c`: the three checks green; Qodo's review complete with no finding
+(`evidence/day21/pr55/review-1-extended.json`); the image finding of the local reviews did not
+come back, the file is in the branch.
+
+Second fresh pass, this time from GitHub (second half of
+`evidence/day21/t045/01-fresh-session-report.md`): a new session cloned the pushed branch into an
+empty folder and followed the README. Every step worked as written, clone included; the image
+is in the clone. Six small gaps, two fixed (the `version` sample shows what follows; the `log`
+example no longer names a tag).
+
 ## Where the human stepped in
 
 _To be filled in._
