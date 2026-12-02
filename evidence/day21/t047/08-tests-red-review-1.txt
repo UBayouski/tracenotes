@@ -1,0 +1,100 @@
+▶ buildSite
+  ✔ produces the four files, the notes exactly as render prints them (criterion 1) (180.3239ms)
+  ✔ build.json names the commit and the number of commits, and no time (criterion 3) (0.5952ms)
+  ✔ index.html links the three files and the repository (T-043 criterion 5) (0.6859ms)
+  ✔ refuses a stream without a commit (criterion 2) (0.3248ms)
+  ✔ refuses a stream with a malformed record (criterion 2) (0.1801ms)
+  ✔ refuses a stream that does not start at the commit being published (criterion 2) (0.1119ms)
+  ✔ refuses a stream whose records are not all commits (criterion 2) (0.2525ms)
+  ✔ refuses a stream that does not end with a terminated record (criterion 2) (0.2456ms)
+  ✔ a stream with CR LF after every record builds like the one with LF (criterion 2) (0.2953ms)
+  ✔ refuses a repository URL that render rejects (criterion 2) (0.1464ms)
+  ✔ refuses a commit that is not 40 lower-case hex characters, as received (criterion 2) (0.1598ms)
+✔ buildSite (184.3146ms)
+▶ index.html shows the release notes (T-043)
+  ✔ it shows the commit, the counts, every section and every entry with its links (criteria 1, 2) (0.451ms)
+  ✔ an entry without a scope has no scope element, one without a pull request no such link (criterion 1) (0.1409ms)
+  ✔ the breaking notes of an entry are shown under it (criterion 1) (0.3532ms)
+  ✔ text from a commit is escaped and adds no element (criterion 3) (0.2233ms)
+  ✔ control characters and direction marks are shown as visible text (criterion 3) (0.4984ms)
+  ✔ every other invisible character is shown too, above U+FFFF in braces (criterion 3) (0.2087ms)
+  ✔ letters outside ASCII and emoji stay as they are (criterion 3) (0.1386ms)
+  ✔ a breaking note of several lines keeps its lines (criterion 1) (0.1754ms)
+  ✔ the page runs no script and loads nothing; its policy names the hash of its style (criterion 4) (0.2782ms)
+  ✔ every link goes to one of the three files or below the repository URL (criterion 3) (0.2693ms)
+  ✔ the same input gives the same page, and the other three files do not depend on it (criterion 6) (0.691ms)
+✔ index.html shows the release notes (T-043) (3.7146ms)
+▶ index.html at a glance (T-044)
+  ✔ tiles show the numbers of the document (criterion 1) (0.5027ms)
+  ✔ the page says which commits are ignored as the product decides it (criterion 1) (0.178ms)
+  ✔ the three main sections are open and have their own accent; every section shows its count (criterion 2) (0.1605ms)
+  ✔ every other section is folded, closed, with its title and count in the summary (criterion 2) (0.1664ms)
+  ✔ a section title from a commit type is text, never a class (criteria 2, 5) (0.2284ms)
+  ✔ a strip says how the page is made and where else the factory runs its product (criterion 3) (0.3656ms)
+  ✔ it links the releases of the repository (criterion 4) (0.1937ms)
+  ✔ the fixed headings of the page are not counted as sections (criterion 5) (0.3231ms)
+✔ index.html at a glance (T-044) (2.3117ms)
+▶ index.html, the visual pass (T-047)
+  ✔ the header has a line above the title and the head a description (criterion 1) (0.2179ms)
+  ✔ a bar shows what the entries are, in numbers of entries (criterion 2) (0.1507ms)
+  ✔ a group without an entry is in neither the bar nor the legend; the widths add up (criterion 2) (0.2891ms)
+  ✔ a section a commit type only seems to name is counted as other (criteria 2, 5) (0.4427ms)
+  ✔ with no entry there is no bar and no legend (criterion 2) (0.1169ms)
+  ✔ the style has a focus outline and both colour schemes; nothing in it is loaded (criteria 4, 5) (0.2021ms)
+  ✖ the card of each main section has an edge in its own colour (goal) (0.5333ms)
+✖ index.html, the visual pass (T-047) (2.1387ms)
+▶ the latest release on the page (T-046)
+  ✔ with a release the page has one line naming it, linked to its release (criterion 1) (0.2274ms)
+  ✔ the policy still names the hash of the one style, which now has the rule for that line (criterion 1) (0.1764ms)
+  ✔ the file links can wrap: there is a space between them (criterion 4) (0.0676ms)
+  ✔ the other three files never change with the release (criterion 1) (0.1217ms)
+  ✔ without a release the page has no line for one and no style rule for it (criterion 1) (0.1069ms)
+  ✔ a release that is not v<major>.<minor>.<patch> is refused (criterion 1) (0.2525ms)
+  ✔ as a child process: --release reaches the page; a bad one exits 1 and writes nothing (criterion 1) (267.2389ms)
+✔ the latest release on the page (T-046) (268.3614ms)
+▶ pages.yml asks which tag is released before it builds (T-046)
+  ✔ the workflow still only reads the repository (criterion 2) (0.1688ms)
+  ✔ one step holds a token, it is the first, and it runs nothing from the repository (criterion 2) (0.1402ms)
+  ✔ the build passes --release only for the nearest released version tag on the commit's own line (criterion 2) (0.1022ms)
+✔ pages.yml asks which tag is released before it builds (T-046) (0.5057ms)
+▶ build-site command
+  ✔ writes the four files into a new directory (criteria 1, 5) (88.5874ms)
+  ✔ a refusal prints one line, exits 1 and writes nothing (criterion 2) (92.577ms)
+  ﹣ the directory and its files are readable by everyone (criterion 5) (0.049ms) # SKIP
+  ﹣ the modes are the same under a restrictive umask (criterion 5) (0.0578ms) # SKIP
+  ﹣ refuses an output path that is a link to nothing (criterion 5) (0.0199ms) # SKIP
+  ✔ refuses an output directory that exists, empty or not (criterion 5) (270.5129ms)
+  ✔ does not create missing parent directories (criterion 5) (92.747ms)
+  ✔ a write that fails part-way leaves nothing behind (criterion 5) (2.2579ms)
+  ✔ a stream with a leading byte order mark builds like the parser reads it (criterion 1) (0.3272ms)
+  ✔ input that is not valid UTF-8 is refused, not repaired (criterion 2, rule 6) (83.0395ms)
+  ✔ usage errors exit 2 and keep the value on one line (criteria 2, 5) (510.6583ms)
+✔ build-site command (1141.3028ms)
+ℹ tests 58
+ℹ suites 7
+ℹ pass 54
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 1735.3184
+
+✖ failing tests:
+
+test at tests\build-site.test.ts:409:3
+✖ the card of each main section has an edge in its own colour (goal) (0.5333ms)
+  AssertionError [ERR_ASSERTION]: breaking
+      at TestContext.<anonymous> (file:///D:/Projects/Qodo/dark_factory/tests/build-site.test.ts:412:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

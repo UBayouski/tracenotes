@@ -1,0 +1,3 @@
+round	kind	tool	model	effort	seconds	tokens	attempts	result
+1	challenge-1	codex	gpt-6.2-sol	high	202	81959	1	ok
+1	challenge-2	agy	gemini-4-neon-high	high	355	117700	1	ok

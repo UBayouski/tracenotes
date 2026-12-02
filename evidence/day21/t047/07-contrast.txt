@@ -1,0 +1,32 @@
+# contrast ratios of the colours in STYLE (WCAG relative luminance)
+# text: criterion 4 asks 4.5 or more
+  5.89 light muted on page #566270 #f7f9fb
+  5.06 light muted on glow #566270 #dce9fb
+  6.22 light muted on card #566270 #ffffff
+  5.48 light muted on pill #566270 #edf1f6
+ 16.89 light text on page #14181d #f7f9fb
+  4.80 light accent on glow #0b5fd0 #dce9fb
+  5.90 light accent on card #0b5fd0 #ffffff
+  5.20 light accent on pill (commit link) #0b5fd0 #edf1f6
+  5.90 light card on accent (step number) #ffffff #0b5fd0
+  7.70 dark muted on page #9aa6b3 #0d1014
+  6.30 dark muted on glow #9aa6b3 #13243c
+  7.06 dark muted on card #9aa6b3 #151a20
+  6.25 dark muted on pill #9aa6b3 #1d252e
+ 15.95 dark text on page #e8ebef #0d1014
+  6.91 dark accent on glow #6cb0ff #13243c
+  7.74 dark accent on card #6cb0ff #151a20
+  6.85 dark accent on pill (commit link) #6cb0ff #1d252e
+  7.74 dark card on accent (step number) #151a20 #6cb0ff
+# graphics (the bar, the dots): criterion 14 asks 3 or more against what is behind them
+  3.67 light other (bar, dots) on page #768390 #f7f9fb
+  3.87 light other on card #768390 #ffffff
+  4.81 light features on page #1a7f37 #f7f9fb
+  5.59 light fixes on page #0b5fd0 #f7f9fb
+  6.19 light breaking on page #b3261e #f7f9fb
+  4.47 dark other on page #6e7c8c #0d1014
+  4.10 dark other on card #6e7c8c #151a20
+  9.89 dark features on page #56d364 #0d1014
+  8.44 dark fixes on page #6cb0ff #0d1014
+  8.35 dark breaking on page #ff8a80 #0d1014
+# the parts of the bar next to each other differ little in lightness (features against fixes, light: 1.16); a gap in the colour of the page separates them, and the legend names each

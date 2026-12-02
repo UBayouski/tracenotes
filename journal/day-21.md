@@ -611,3 +611,90 @@ shell script written through a heredoc lost its backslashes, and the test that p
 lost them the same way and passed. Found by reading the file, not by the test.
 
 `npm run check`: 488 tests, 485 pass, 3 skipped.
+
+## After the submission: the page, a visual pass (T-047)
+
+The human: "let's do it nice and shiny". Asked what was meant, the answer was the live page.
+Ticket `tickets/T-047-page-polish.md`, issue #61.
+
+- **What the policy leaves to work with.** One hashed style, no `style` attribute, no font, no
+  image. So: the system fonts, colour, a gradient, borders, shadows, spacing. Nearly all of the
+  pass is the style constant and touches no markup and no existing test.
+- **One new thing with markup:** a bar under the tiles showing what the entries are (breaking,
+  features, bug fixes, other). Its widths cannot come from the style, so it is an inline SVG
+  whose rectangles carry the numbers of entries as attributes. Only numbers and fixed words
+  are written. With no entry there is no bar.
+- **Red first** for the markup (`evidence/day21/t047/01-tests-red.txt`, 5 failing). One
+  existing test changed, as the ticket says: the list of the page's fixed class names got the
+  new names.
+- **Looked at:** wide light, wide dark, 375 pixels, and the lower part with the folded
+  sections and the steps (`03` to `06`). Contrast of the palette computed (`07-contrast.txt`). `notes.json`, `notes.md` and `build.json` of a build of the real
+  history are identical to a build from `main`.
+- `assets/page.png` in the README is the new wide light picture.
+
+What a test cannot say here is whether it looks good. That is the human's call on the pictures.
+
+
+Qodo local review, issue #61 as the ticket (`evidence/day21/t047/local-review-1.json`, `-2.json`):
+
+| Review | Finding | Level | What it said | Outcome |
+|---|---|---|---|---|
+| 1 | 280da51b | Medium | The section cards were all alike but for a dot; the ticket said each has its own colour. | Each main section card has an edge in its own colour; test red first (`08-tests-red-review-1.txt`). The goal line of the ticket now says the folded ones stay neutral. |
+| 1 | a752179a | High | No page pictures under the evidence folder. | Not a fault of the change: the pictures are there, a local diff does not show binary files. Named in the context of review 2, which raised nothing. |
+
+One fix round; review 2 introduced nothing. Its comment asked to take the width of the bar from
+`counts.shown`; the bar keeps the sum of the entries it draws, which is the same number today
+and cannot disagree with its own rectangles.
+
+### The design, checked by two other models
+
+The human asked for the design to be validated with the sparring tool: a brief without the
+agent's own opinion, answered independently by Codex and by Antigravity
+(`evidence/day21/t047/10-design-review-*`; 557 seconds, about 200 000 tokens together). Before
+they ran, the agent said what it expected: sound, with gaps at the edges only (forced colours,
+small wording).
+
+Both called the design sound and both found what the agent had not:
+
+| Found by | What | Outcome |
+|---|---|---|
+| both | Links in text were told apart by colour alone: 1.05 to 1 against the muted text. A commit link looked like the scope label next to it. | Underlined; commit and pull request links in the link colour. |
+| both | The body font was 16 pixels, so the text ignored the reader's font size while the labels in `rem` grew. | `1rem`. |
+| both | The grids had a least width a phone at a large font cannot give; a long commit type or version number could not wrap. | `min(100%, …)`, wrapping on the titles and the release line. |
+| both | Forced colours: the bar becomes one block, dots and edges vanish. | A block for that mode: bar and dots out, legend stays, real borders. |
+| both | "1 features". | Singular for one. |
+| Antigravity | A folded card did not open at its left and right ends; no reaction to the pointer; the focus outline left the card; a radius rule bent the divider of an open section. | The control spans the card; outline inside; the rule removed. Seen in `06-page-folds-and-steps.png`. |
+| Antigravity | The grey of "other" was 2 to 1 against the page; the parts of the bar had no boundary. | A darker grey (3.67 or more), a gap between the parts. |
+| Antigravity | Weight 800 picks the black cut of Segoe UI on Windows. | 700. |
+| Codex | A commit link is announced as seven characters; "show" is read as part of the control's name. | `aria-label` on both links; the words replaced by a drawn mark that turns. |
+
+The human's decision: apply all. The ticket got criteria 8 to 14, each with the fault it
+answers. Tests red first (`09-tests-red-design-review.txt`, 10 failing). One more existing test
+changed, as the ticket says: the T-043 test that pins the two links of an entry.
+
+Not taken: deeper heading levels and the footer outside `main` (markup that earlier tickets
+pinned, for a gain nobody measured), a print style.
+
+What stays unverified, and both reviewers said the same of themselves: no screen reader, no
+Firefox or Safari, no real high-contrast session, no large font. Those criteria follow from
+the rules, not from a run.
+
+Lesson: the agent judged its own design from four pictures at the default settings, and every
+fault the reviewers found lives outside those pictures: another font size, another colour
+mode, another way of reading.
+
+
+
+Qodo local reviews 3 and 4, after the design fixes (`local-review-3.json`, `-4.json`):
+
+| Review | Finding | Level | What it said | Outcome |
+|---|---|---|---|---|
+| 3 | abbbd47e | Medium | An alternative text for the generated words "show" and "hide" is not read by every browser. | No generated words at all: a drawn mark that turns. Red first (`11-tests-red-review-3.txt`). |
+| 3 | 558a5f2d | Low | The dot of the release line was not hidden in forced colours. | Hidden, in the rules that come with that line. |
+| 4 | 778b39e7 | Medium | A gap of two pixels would cover a part of the bar two pixels wide. | One pixel. Red first (`12-tests-red-review-4.txt`). |
+| 4 | 8b67539f | Low | The three fixed titles were kept in two lists. | One list for the card accents and the bar. |
+| 4 | b20ee325 | Medium | A commit typed "Features" would be counted as a feature. | Not a fault: the product lower-cases a type, so its section is "features". Run through the CLI to see it; a test now holds it. No change of behaviour. |
+
+Three fix rounds after Qodo reviews (1, 3 and 4), the limit of the factory.
+
+`npm run check`: 503 tests, 500 pass, 3 skipped.
