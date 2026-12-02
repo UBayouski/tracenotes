@@ -348,11 +348,11 @@ describe('index.html, the visual pass (T-047)', () => {
   test('a bar shows what the entries are, in numbers of entries (criterion 2)', () => {
     const html = page(mixed, shas[0]!);
     assert.ok(html.includes(
-      '<svg class="mix" viewBox="0 0 5 1" preserveAspectRatio="none" role="img" aria-label="Of 5 entries: 1 breaking, 1 feature, 1 bug fix, 2 other">' +
-      '<rect class="k-breaking" x="0" width="1" height="1"/>' +
-      '<rect class="k-features" x="1" width="1" height="1"/>' +
-      '<rect class="k-fixes" x="2" width="1" height="1"/>' +
-      '<rect class="k-other" x="3" width="2" height="1"/>' +
+      '<svg class="mix" viewBox="0 0 1000 1" preserveAspectRatio="none" role="img" aria-label="Of 5 entries: 1 breaking, 1 feature, 1 bug fix, 2 other">' +
+      '<rect class="k-breaking" x="0" width="200" height="1"/>' +
+      '<rect class="k-features" x="200" width="200" height="1"/>' +
+      '<rect class="k-fixes" x="400" width="200" height="1"/>' +
+      '<rect class="k-other" x="600" width="400" height="1"/>' +
       '</svg>\n' +
       '<ul class="legend">\n' +
       '<li class="k-breaking"><b>1</b> breaking</li>\n' +
@@ -367,9 +367,9 @@ describe('index.html, the visual pass (T-047)', () => {
   test('a group without an entry is in neither the bar nor the legend; the widths add up (criterion 2)', () => {
     const html = page(stream, head);
     assert.ok(html.includes(
-      '<svg class="mix" viewBox="0 0 2 1" preserveAspectRatio="none" role="img" aria-label="Of 2 entries: 1 feature, 1 bug fix">' +
-      '<rect class="k-features" x="0" width="1" height="1"/>' +
-      '<rect class="k-fixes" x="1" width="1" height="1"/>' +
+      '<svg class="mix" viewBox="0 0 1000 1" preserveAspectRatio="none" role="img" aria-label="Of 2 entries: 1 feature, 1 bug fix">' +
+      '<rect class="k-features" x="0" width="500" height="1"/>' +
+      '<rect class="k-fixes" x="500" width="500" height="1"/>' +
       '</svg>',
     ), html);
     assert.equal(html.includes('k-breaking"'), false);
@@ -378,8 +378,8 @@ describe('index.html, the visual pass (T-047)', () => {
     const many = record(shas[0]!, 'docs: a') + record(shas[1]!, 'chore: b') + record(shas[2]!, 'no type at all') + record(shas[3]!, 'fix: c');
     const wide = page(many, shas[0]!);
     const widths = [...wide.matchAll(/<rect class="k-[a-z]+" x="(\d+)" width="(\d+)" height="1"\/>/g)].map(m => [Number(m[1]), Number(m[2])]);
-    assert.deepEqual(widths, [[0, 1], [1, 3]], 'one fix, then three others (two types and one unclassified)');
-    assert.ok(wide.includes('viewBox="0 0 4 1"'));
+    assert.deepEqual(widths, [[0, 250], [250, 750]], 'one fix, then three others (two types and one unclassified)');
+    assert.ok(wide.includes('viewBox="0 0 1000 1"'));
   });
 
   test('a section a commit type only seems to name is counted as other (criteria 2, 5)', () => {
@@ -398,6 +398,40 @@ describe('index.html, the visual pass (T-047)', () => {
     assert.ok(html.includes('aria-label="Of 3 entries: 1 breaking, 1 feature, 1 other"'), html);
     const alone = page(record(shas[0]!, 'Features: odd type'), shas[0]!);
     assert.ok(alone.includes('aria-label="Of 1 entry: 1 other"'), alone);
+  });
+
+  // PR 62 review finding 3dd826e3: a bar as wide as the number of entries gives one entry among
+  // hundreds less than a pixel. The bar is 1000 wide; a part is its share in thousandths and
+  // never less than 20, a fiftieth of the bar; the largest part gives up what the small ones take.
+  test('a small group keeps a part of the bar that can be seen (criterion 2)', () => {
+    const sha = (i: number) => i.toString(16).padStart(40, '0');
+    let many = '';
+    for (let i = 0; i < 399; i += 1) many += record(sha(i), `feat: thing ${i}`);
+    many += record(sha(399), 'fix: the only one');
+    const html = page(many, sha(0));
+    assert.ok(html.includes('aria-label="Of 400 entries: 399 features, 1 bug fix"'), 'the label and the legend keep the true numbers');
+    assert.ok(html.includes('<rect class="k-features" x="0" width="980" height="1"/><rect class="k-fixes" x="980" width="20" height="1"/>'), /<svg[^>]*>.*<\/svg>/.exec(html)![0]);
+    assert.ok(html.includes('<li class="k-fixes"><b>1</b> bug fix</li>'));
+  });
+
+  test('the parts always fill the bar exactly, whatever the rounding (criterion 2)', () => {
+    const sha = (i: number) => i.toString(16).padStart(40, '0');
+    for (const [feats, fixes, others] of [[1, 1, 1], [2, 1, 4], [7, 0, 6], [1, 250, 3], [33, 33, 34], [1, 1, 998]] as const) {
+      let s = '';
+      let i = 0;
+      for (let n = 0; n < feats; n += 1) s += record(sha(i++), 'feat: a');
+      for (let n = 0; n < fixes; n += 1) s += record(sha(i++), 'fix: b');
+      for (let n = 0; n < others; n += 1) s += record(sha(i++), 'docs: c');
+      const html = page(s, sha(0));
+      const parts = [...html.matchAll(/<rect class="k-[a-z]+" x="(\d+)" width="(\d+)" height="1"\/>/g)].map(m => [Number(m[1]), Number(m[2])] as const);
+      let x = 0;
+      for (const [at, width] of parts) {
+        assert.equal(at, x, 'each part starts where the one before ends');
+        assert.ok(width >= 20, `${feats}/${fixes}/${others}: ${width}`);
+        x += width;
+      }
+      assert.equal(x, 1000, `${feats}/${fixes}/${others}`);
+    }
   });
 
   // Qodo local review finding 778b39e7: a gap of two pixels would cover a part two pixels wide.

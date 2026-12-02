@@ -698,3 +698,14 @@ Qodo local reviews 3 and 4, after the design fixes (`local-review-3.json`, `-4.j
 Three fix rounds after Qodo reviews (1, 3 and 4), the limit of the factory.
 
 `npm run check`: 503 tests, 500 pass, 3 skipped.
+
+### On the pull request (PR 62)
+
+Checks green at `0394957`. Qodo's review at that head: one open finding, informational.
+
+| Finding | What it said | Outcome |
+|---|---|---|
+| 3dd826e3 | The bar was as wide as the number of entries, so one entry among several hundred would be less than a pixel and the gap line could cover it. | The human's decision: fix it. The bar is 1000 units wide; a part is its share in thousandths and never less than 20; the largest part gives up the difference. Label and legend keep the true numbers. Red first (`evidence/day21/t047/13-tests-red-pr62-review.txt`, 4 failing). Criterion 2 of the ticket changed with that decision and says so. |
+| b20ee325 | The finding of local review 4 about a commit typed "Features", raised again. | Shown as outdated by Qodo at the head; not a fault (see above). |
+
+`npm run check`: 505 tests, 502 pass, 3 skipped.

@@ -205,9 +205,13 @@ function entryHtml(entry: NotesEntry): string {
  * The bar under the tiles (T-047): what the entries are, as one inline picture and a legend.
  *
  * @returns The lines of the bar and its legend; none when the notes have no entry. The widths
- *          are numbers of entries: an attribute of the picture, since the policy of the page
- *          allows no style attribute. Only numbers and fixed words are written.
+ *          are shares of the entries: an attribute of the picture, since the policy of the page
+ *          allows no style attribute. The label and the legend carry the true numbers. Only
+ *          numbers and fixed words are written.
  */
+const MIX_WIDTH = 1000;
+const MIX_LEAST = 20;
+
 function mixHtml(notes: NotesDocument): string[] {
   const entriesOf = (title: string) => notes.sections
     .filter(section => section.title === title)
@@ -220,15 +224,23 @@ function mixHtml(notes: NotesDocument): string[] {
   groups.push({ cls: 'k-other', words: 'other', n: total - groups.reduce((sum, group) => sum + group.n, 0) });
   const present = groups.filter(group => group.n > 0);
   if (present.length === 0) return [];
+  // A part is its share of the entries in thousandths of the bar, and never less than
+  // MIX_LEAST: one entry among hundreds would otherwise be less than a pixel wide (PR 62 review
+  // finding 3dd826e3). The largest part gives up what the small ones take and what rounding
+  // leaves, so the parts fill the bar exactly. With at most four parts the largest is a quarter
+  // of the bar or more and cannot fall below the least.
+  const widths = present.map(group => Math.max(MIX_LEAST, Math.round(group.n * MIX_WIDTH / total)));
+  const largest = present.reduce((best, group, i) => (group.n > present[best]!.n ? i : best), 0);
+  widths[largest]! += MIX_WIDTH - widths.reduce((sum, width) => sum + width, 0);
   let x = 0;
-  const rects = present.map(group => {
-    const rect = `<rect class="${group.cls}" x="${x}" width="${group.n}" height="1"/>`;
-    x += group.n;
+  const rects = present.map((group, i) => {
+    const rect = `<rect class="${group.cls}" x="${x}" width="${widths[i]}" height="1"/>`;
+    x += widths[i]!;
     return rect;
   });
   const label = `Of ${total} ${total === 1 ? 'entry' : 'entries'}: ${present.map(group => `${group.n} ${group.words}`).join(', ')}`;
   return [
-    `<svg class="mix" viewBox="0 0 ${total} 1" preserveAspectRatio="none" role="img" aria-label="${label}">${rects.join('')}</svg>`,
+    `<svg class="mix" viewBox="0 0 ${MIX_WIDTH} 1" preserveAspectRatio="none" role="img" aria-label="${label}">${rects.join('')}</svg>`,
     '<ul class="legend">',
     ...present.map(group => `<li class="${group.cls}"><b>${group.n}</b> ${group.words}</li>`),
     '</ul>',

@@ -49,7 +49,11 @@ T-046 (`evidence/day21/t046/03-page-with-release.png`, `06-page-375-after.png`).
    `<head>` has `<meta name="description">` with one fixed sentence.
 2. A bar under the tiles: an inline `<svg class="mix">` with one `<rect>` for each of breaking
    changes, features, bug fixes and other that has at least one entry, in that order. The
-   widths are the numbers of entries and add up to `counts.shown`; the `viewBox` is that wide.
+   bar is 1000 units wide. The width of a part is its share of the entries in thousandths,
+   and never less than 20 (a fiftieth of the bar); the largest part gives up the difference, so
+   the parts fill the bar exactly. *(Changed Dec 2 on the pull request by the human's decision
+   "Fix it", for review finding 3dd826e3: the widths were the numbers of entries themselves, so
+   one entry among hundreds would have been less than a pixel wide.)*
    It has `role="img"` and an `aria-label` that says the same numbers in words. Under it a
    legend, `<ul class="legend">`, with the same groups and numbers. A group with no entry is in
    neither. With no entry at all there is no bar and no legend.
