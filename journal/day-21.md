@@ -712,7 +712,7 @@ Checks green at `0394957`. Qodo's review at that head: one open finding, informa
 
 ## After the submission: a favicon (T-048)
 
-The human: "can we add favicon?". Ticket `tickets/T-048-favicon.md`, issue #63.
+The human: "can we add favicon?". Ticket `tickets/T-048-favicon.md`, issue #63, pull request #64.
 
 - **Not free.** The policy of the page refuses every image, an icon included. The agent laid
   out two ways: a fifth file and `img-src 'self'`, or the icon inside the page as a `data:` URL

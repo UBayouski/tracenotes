@@ -53,7 +53,7 @@ change through one of these tickets. Tickets are specified in `tickets/` as they
 | T-045 | README: from a clean checkout to a working tool, followed by a fresh agent session; what the factory needs outside the repository | Final 3 days, Dec 2 (issue #54) | done (PR 55) |
 | T-046 | Loose ends of the final run: the page names the latest release and wraps at a phone width; the bot no longer ends a subject with an issue number; how the product became part of the factory (`FACTORY.md`); README examples | After the submission, Dec 2 (issue #59; inside the approval guard) | done (PR 60) |
 | T-047 | The published page, a visual pass: header, cards, a bar of what the entries are, sections as cards, links as buttons; still one file, no script | After the submission, Dec 2 (issue #61; inside the approval guard) | done (PR 62) |
-| T-048 | The published page has a favicon: one fixed SVG inside the page as a data: URL; the policy allows data: images for it | After the submission, Dec 2 (issue #63; inside the approval guard) | planned |
+| T-048 | The published page has a favicon: one fixed SVG inside the page as a data: URL; the policy allows data: images for it | After the submission, Dec 2 (issue #63; inside the approval guard) | done (PR 64) |
 
 Process-only days: Day 02 (AGENTS.md), Day 22 (reproducibility pass), Day 23 (submission).
 
