@@ -335,6 +335,12 @@ all Medium, after four clean-ending local reviews of the same files.
 Red first: `evidence/day21/pr51/02-tests-red-review-1.txt` (7 of 38 through Git Bash). After:
 `03-check-green.txt`.
 
+The fix commit `aafed6b` was red on Linux only (`evidence/day21/pr51/04-linux-red.txt`): the new
+first-parent check piped `git rev-list` into `grep -q`. grep stops at the first match, git is
+ended by the closed pipe, and under `pipefail` that reads as "not on main". Git Bash on Windows
+did not show it. The list now goes through a file. Caught by the Linux job before any tag: the
+same fault in the real run would have refused the first release.
+
 ## The fresh ticket
 
 _To be filled in._

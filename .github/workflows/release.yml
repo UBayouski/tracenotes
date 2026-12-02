@@ -84,7 +84,10 @@ jobs:
           fi
           # Main's own line, not any ancestor: a commit that came in through a merged branch
           # is not where the next release looks for the previous one.
-          if ! git rev-list --first-parent refs/remotes/origin/main | grep -qxF -- "$commit"; then
+          # Through a file, not a pipe: grep -q stops at the first match, git is then ended by
+          # the closed pipe, and with pipefail that reads as "not found".
+          git rev-list --first-parent refs/remotes/origin/main > "$RUNNER_TEMP/main-line"
+          if ! grep -qxF -- "$commit" "$RUNNER_TEMP/main-line"; then
             echo "error: the commit of tag $TAG is not on the first-parent line of main" >&2
             exit 1
           fi
